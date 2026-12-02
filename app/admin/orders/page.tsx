@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback, useRef, useEffect } from 'react';
+import { use, useState, useCallback, useRef, useEffect } from 'react';
 import { Icon } from '@iconify/react';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { OrderListItem } from '@/components/admin/orders/order-list-item';
@@ -99,11 +99,19 @@ async function fetchOrders(params: {
   return response.json();
 }
 
-export default function OrdersPage() {
+export default function OrdersPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
   const queryClient = useQueryClient();
   
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
-  const [statusFilter, setStatusFilter] = useState<OrderStatus | ''>('');
+  // Deep links from the dashboard, e.g. /admin/orders?status=processing
+  const initialStatus = use(searchParams).status;
+  const [statusFilter, setStatusFilter] = useState<OrderStatus | ''>(() =>
+    statusTabs.some((t) => t.value === initialStatus) ? (initialStatus as OrderStatus) : '',
+  );
   const [dateFilter, setDateFilter] = useState<DateFilter>('');
   const [searchQuery, setSearchQuery] = useState('');
   const [showExportMenu, setShowExportMenu] = useState(false);

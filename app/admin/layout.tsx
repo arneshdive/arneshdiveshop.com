@@ -36,9 +36,16 @@ export default function AdminLayout({
           {/* Main Content Area */}
           <div className="flex-1 flex flex-col h-screen overflow-y-auto">
             {/* Page Content */}
-            <main className="flex-1 flex flex-col min-h-0 p-6 lg:p-8">
+            {/* No bottom padding here: `main` is height-locked (min-h-0) so
+                full-height pages like Orders can scroll internally, which
+                means taller pages overflow it and its padding-bottom would
+                sit behind the content. The spacer below is a real box, so it
+                lands after the content on tall pages and still reserves the
+                gap on full-height ones. */}
+            <main className="flex-1 flex flex-col min-h-0 px-6 pt-6 lg:px-8 lg:pt-8">
               <div className="w-full max-w-[1440px] mx-auto flex-1 flex flex-col min-h-0">
                 {children}
+                <div aria-hidden className="h-6 lg:h-8 shrink-0" />
               </div>
             </main>
           </div>

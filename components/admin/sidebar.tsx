@@ -8,7 +8,8 @@ import { useQuery } from '@tanstack/react-query';
 import { Logo } from '@/components/layout/logo';
 
 const navItems = [
-  { href: '/admin', label: 'Dashboard', icon: 'solar:chart-2-linear' },
+  { href: '/admin', label: 'Dashboard', icon: 'solar:home-2-linear' },
+  { href: '/admin/analytics', label: 'Analitik', icon: 'solar:chart-2-linear' },
   { href: '/admin/products', label: 'Produk', icon: 'solar:box-linear' },
   { href: '/admin/categories', label: 'Kategori', icon: 'solar:folder-linear' },
   { href: '/admin/brands', label: 'Merek', icon: 'solar:tag-linear' },

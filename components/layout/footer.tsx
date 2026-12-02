@@ -7,6 +7,7 @@ import { NewsletterForm } from '@/components/layout/newsletter-form';
 import { AnimatedUnderline } from '@/components/ui/animated-underline';
 import { AdminFooterLink } from '@/components/layout/admin-footer-link';
 import { siteConfig } from '@/config/site';
+import { formatPhone } from '@/lib/phone';
 
 const paymentBadges = [
   { label: 'Visa', icon: 'logos:visa' },
@@ -73,7 +74,7 @@ export async function Footer() {
                   href={`https://wa.me/${settings.whatsapp}`}
                   className="max-w-full text-base font-medium leading-relaxed text-neutral-200 [overflow-wrap:anywhere] hover:text-white hover:underline underline-offset-4 transition-colors rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-300 focus-visible:ring-offset-4 focus-visible:ring-offset-neutral-900"
                 >
-                  {settings.phone}
+                  {formatPhone(settings.phone)}
                 </a>
                 <a
                   href={`mailto:${settings.email}`}

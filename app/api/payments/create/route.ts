@@ -7,9 +7,9 @@ import {
   type CheckoutSessionWithCart,
 } from '@/lib/queries/checkout';
 import { getPaymentProvider, type PaymentProviderName } from '@/lib/payment';
-import { db, orders, payments, orderItems, orderStatusHistory } from '@/lib/db';
+import { db, orders, payments, orderItems, orderStatusHistory, cartItems } from '@/lib/db';
 import { eq } from 'drizzle-orm';
-import { createAccountFromCheckout } from '@/lib/auth/seamless-signup';
+import { createAccountFromCheckout, LoginRequiredError } from '@/lib/auth/seamless-signup';
 import { calculateShippingRates } from '@/lib/shipping/calculator';
 import { calculateInternationalShippingRates } from '@/lib/shipping/fedex';
 import { sendOrderEmail } from '@/lib/email';
@@ -22,6 +22,7 @@ import {
   type MidtransPaymentMetadata,
 } from '@/lib/payment/midtrans-outcome';
 import { syncMidtransPayment } from '@/lib/payment/midtrans-sync';
+
 
 const createPaymentSchema = z.object({
   checkoutSessionId: z.string().min(1, 'Checkout session ID is required'),
@@ -105,13 +106,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (!session.cart || session.cart.items.length === 0) {
-      return NextResponse.json(
-        { error: 'Cart is empty' },
-        { status: 400 }
-      );
-    }
-
     // Shipping destination determines payment currency (same coupling the
     // checkout UI enforces): Indonesia -> Midtrans only, any other country ->
     // PayPal only. Enforced server-side too, not just as a UI constraint.
@@ -130,7 +124,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (provider === 'paypal') {
-      const hasUnpricedItem = session.cart.items.some(
+      const hasUnpricedItem = (session.cart?.items ?? []).some(
         (item) => resolveItemPriceCents(item, provider) === null
       );
       if (hasUnpricedItem) {
@@ -150,6 +144,7 @@ export async function POST(request: NextRequest) {
         where: eq(orders.idempotencyKey, checkoutSessionId),
         with: {
           payments: true,
+          items: true,
         },
       });
     let existingOrder = await findExisting();
@@ -231,9 +226,11 @@ export async function POST(request: NextRequest) {
             postalCode: session.countryCode === 'ID' ? (session.rajaongkirPostalCode || '') : (session.postalCode || ''),
             country: session.country,
           },
+          // From the order itself - the cart is already empty (or holds
+          // newer shopping), and Midtrans requires items to sum to the total.
           itemDetails:
             retryProvider === 'midtrans'
-              ? buildItemDetails(session, existingOrder.shippingCents, session.shippingMethod)
+              ? buildItemDetailsFromOrder(existingOrder.items, existingOrder.shippingCents, session.shippingMethod)
               : undefined,
         });
 
@@ -290,6 +287,15 @@ export async function POST(request: NextRequest) {
       // 'completed' by the webhook - treat as no longer payable.
       return NextResponse.json(
         { error: 'Checkout session has already been paid' },
+        { status: 400 }
+      );
+    }
+
+    // Only a NEW order needs a cart: the cart is emptied as soon as an order
+    // is created, so a retry for an existing order (above) must not need it.
+    if (!session.cart || session.cart.items.length === 0) {
+      return NextResponse.json(
+        { error: 'Cart is empty' },
         { status: 400 }
       );
     }
@@ -511,10 +517,19 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    // Payment attempt is now in flight - the checkout session stays
-    // editable-but-locked until the Midtrans webhook confirms the outcome.
-    // Completing the session and clearing the cart happens there, not here.
     await markCheckoutSessionPaymentPending(checkoutSessionId);
+
+    // The order now holds these items: empty the cart right away (like
+    // marketplaces do). Leaving it full until payment let a shopper who came
+    // back from Midtrans check the same cart out again - a duplicate order.
+    // Unpaid orders are paid from "Pesanan Saya", not by re-checking-out.
+    if (session.cartId) {
+      try {
+        await db.delete(cartItems).where(eq(cartItems.cartId, session.cartId));
+      } catch (error) {
+        console.error('Failed to empty cart after creating order:', orderNumber, error);
+      }
+    }
 
     // Send order confirmation email with payment link
     await sendOrderEmail(session.email, {
@@ -545,6 +560,12 @@ export async function POST(request: NextRequest) {
       },
     });
   } catch (error) {
+    if (error instanceof LoginRequiredError) {
+      return NextResponse.json(
+        { error: 'Email sudah terdaftar. Masuk dulu untuk melanjutkan.', code: 'LOGIN_REQUIRED' },
+        { status: 409 }
+      );
+    }
     console.error('Error creating payment:', error);
     return NextResponse.json(
       { error: 'Failed to create payment transaction' },
@@ -586,6 +607,27 @@ function buildItemDetails(
     {
       id: `shipping-${session.shippingMethod || 'standard'}`,
       name: truncateForMidtrans(`Pengiriman: ${shippingLabel || session.shippingMethod || 'Standar'}`),
+      price: shippingCents,
+      quantity: 1,
+    },
+  ];
+}
+
+function buildItemDetailsFromOrder(
+  items: { productId: string | null; name: string; priceCents: number; quantity: number }[],
+  shippingCents: number,
+  shippingLabel?: string | null
+) {
+  return [
+    ...items.map((item) => ({
+      id: item.productId ?? 'item',
+      name: truncateForMidtrans(item.name),
+      price: item.priceCents,
+      quantity: item.quantity,
+    })),
+    {
+      id: `shipping-${shippingLabel || 'standard'}`,
+      name: truncateForMidtrans(`Pengiriman: ${shippingLabel || 'Standar'}`),
       price: shippingCents,
       quantity: 1,
     },

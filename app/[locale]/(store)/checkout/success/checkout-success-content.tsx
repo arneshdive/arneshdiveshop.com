@@ -14,6 +14,7 @@ import { formatRupiah, formatDate } from '@/lib/utils/format';
 import { productImageUrl } from '@/lib/utils/product-image';
 import { orderStatusConfig } from '@/lib/constants/order-status';
 import type { OrderStatus, PaymentStatus } from '@/lib/db/schema';
+import { formatPhone } from '@/lib/phone';
 
 interface OrderItem {
   id: string;
@@ -56,6 +57,7 @@ interface Order {
   shippingFirstName: string;
   shippingLastName: string;
   shippingPhone: string | null;
+  shippingCountryCode?: string | null;
   shippingAddress1: string;
   shippingAddress2: string | null;
   shippingCity: string;
@@ -291,7 +293,7 @@ export function CheckoutSuccessContent() {
                 </div>
                 <div>
                   <p className="text-sm text-neutral-400 mb-1">{t('success.phoneLabel')}</p>
-                  <p className="font-medium">{order.shippingPhone || order.customer.phone || '-'}</p>
+                  <p className="font-medium">{formatPhone(order.shippingPhone || order.customer.phone, order.shippingCountryCode) || '-'}</p>
                 </div>
               </div>
             </div>

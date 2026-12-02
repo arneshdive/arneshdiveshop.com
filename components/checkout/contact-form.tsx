@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { Input } from '@/components/admin/input';
 import { useCheckoutStore } from '@/lib/store/checkout';
 import { checkoutFormSchema, getFieldI18nKey } from '@/lib/validations/checkout';
-import { formatPhoneInput } from '@/lib/utils/format';
+import { LocalizedPhoneInput } from '@/components/ui/localized-phone-input';
 
 // Shared field-error markup: shown once a field is touched (blurred) and
 // still fails, or immediately if it fails on a format rule (not "required")
@@ -31,7 +31,9 @@ export function ContactForm() {
   const firstNameErrorKey = getFieldI18nKey(validation, 'firstName');
   const lastNameErrorKey = getFieldI18nKey(validation, 'lastName');
   const showEmailError = (touched.email && !!emailErrorKey) || emailErrorKey === 'contact.emailInvalid';
-  const showPhoneError = (touched.phone && !!phoneErrorKey) || phoneErrorKey === 'contact.phoneInvalid';
+  // Only after leaving the field: while typing, a half-entered number is
+  // always "invalid" and flagging it on every keystroke is just noise.
+  const showPhoneError = touched.phone && !!phoneErrorKey;
 
   return (
     <div className="pb-8 mb-8 border-b border-neutral-200">
@@ -57,7 +59,8 @@ export function ContactForm() {
         </div>
         <div>
           <label className="block text-sm font-medium text-neutral-700 mb-2">
-            {t('contact.lastNameLabel')} <span className="text-red-500">*</span>
+            {t('contact.lastNameLabel')}{' '}
+            <span className="text-neutral-400 font-normal">({t('shipping.optionalTag')})</span>
           </label>
           <Input
             type="text"
@@ -93,20 +96,12 @@ export function ContactForm() {
           <label className="block text-sm font-medium text-neutral-700 mb-2">
             {t('contact.phoneLabel')} <span className="text-red-500">*</span>
           </label>
-          <Input
-            type="tel"
+          <LocalizedPhoneInput
             value={data.phone}
-            onChange={(e) => {
-              const formatted = data.countryCode === 'ID'
-                ? formatPhoneInput(e.target.value)
-                : e.target.value;
-              setField('phone', formatted);
-            }}
+            onChange={(value) => setField('phone', value)}
             onBlur={() => setTouched('phone')}
             placeholder={t('contact.phonePlaceholder')}
-            className={`py-3 rounded-xl ${
-              showPhoneError ? 'border-red-400 focus:border-red-500 focus:ring-red-500' : ''
-            }`}
+            invalid={showPhoneError}
           />
           {showPhoneError && phoneErrorKey && <FieldError message={t(phoneErrorKey)} />}
         </div>

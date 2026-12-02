@@ -69,6 +69,11 @@
       "spearfishing": "Spearfishing",
       "surfing": "Surfing",
       "swimming": "Swimming"
+    },
+    "phoneInput": {
+      "search": "Cari negara atau kode...",
+      "noResults": "Negara tidak ditemukan",
+      "chooseCountry": "Pilih kode negara"
     }
   },
   "auth": {
@@ -413,6 +418,11 @@
           "description": "Hubungi customer service kami jika ada pertanyaan tentang pesanan Anda.",
           "whatsapp": "Chat via WhatsApp"
         }
+      },
+      "payAgain": {
+        "label": "Bayar Lagi",
+        "opening": "Membuka pembayaran...",
+        "failed": "Gagal membuka pembayaran. Coba lagi."
       }
     },
     "settings": {
@@ -442,7 +452,8 @@
         "emailHint": "Alamat email digunakan untuk login dan tidak dapat diubah",
         "phone": "Nomor Telepon",
         "save": "Simpan Perubahan",
-        "saving": "Menyimpan..."
+        "saving": "Menyimpan...",
+        "phoneInvalid": "Format nomor telepon tidak valid"
       },
       "security": {
         "title": "Keamanan",
@@ -514,7 +525,7 @@
       "incompleteTitle": "Lengkapi data yang diperlukan",
       "incompleteDescription": "Field berikut harus diisi: {fields}",
       "fieldEmail": "Email",
-      "fieldPhone": "No. Telepon",
+      "fieldPhone": "Nomor Telepon",
       "fieldFirstName": "Nama Depan",
       "fieldLastName": "Nama Belakang",
       "fieldIntlCity": "Kota",
@@ -546,9 +557,9 @@
       "emailPlaceholder": "email@contoh.com",
       "emailRequired": "Email wajib diisi",
       "emailInvalid": "Format email tidak valid",
-      "phoneLabel": "No. Telepon",
-      "phonePlaceholder": "0812-3456-7890",
-      "phoneRequired": "No. Telepon wajib diisi",
+      "phoneLabel": "Nomor Telepon",
+      "phonePlaceholder": "812-3456-7890",
+      "phoneRequired": "Nomor telepon wajib diisi",
       "phoneInvalid": "Format nomor telepon tidak valid"
     },
     "shipping": {
@@ -572,7 +583,8 @@
       "address1Required": "Alamat lengkap wajib diisi",
       "address2Label": "Detail Tambahan",
       "optionalTag": "opsional",
-      "address2Placeholder": "Patokan, catatan untuk kurir..."
+      "address2Placeholder": "Patokan, catatan untuk kurir...",
+      "address1TooShort": "Alamat terlalu pendek (minimal 5 karakter)"
     },
     "shippingMethod": {
       "title": "Metode Pengiriman",
@@ -601,7 +613,12 @@
       "errors": {
         "loadFailed": "Gagal memuat alamat tersimpan",
         "saveFailed": "Gagal menyimpan alamat"
-      }
+      },
+      "incomplete": "Alamat ini belum lengkap. Klik \"Ubah\" untuk melengkapinya.",
+      "edit": "Ubah",
+      "saveFirst": "Simpan alamat ini dulu untuk melanjutkan",
+      "loginHint": "Sudah punya akun? Masuk untuk memakai alamat tersimpan",
+      "login": "Masuk"
     },
     "summary": {
       "title": "Ringkasan",
@@ -670,6 +687,20 @@
         "creditCard": "Kartu Kredit",
         "bankTransfer": "Transfer Bank"
       }
+    },
+    "otp": {
+      "title": "Verifikasi email Anda",
+      "description": "Email {email} sudah terdaftar. Kami mengirim kode 6 digit ke email tersebut. Masukkan kodenya untuk melanjutkan pembayaran.",
+      "codeLabel": "Kode verifikasi",
+      "verify": "Verifikasi",
+      "verifying": "Memverifikasi...",
+      "resend": "Kirim ulang kode",
+      "sending": "Mengirim kode...",
+      "resent": "Kode baru sudah dikirim.",
+      "cancel": "Batal",
+      "sendFailed": "Gagal mengirim kode. Coba lagi.",
+      "verifyFailed": "Kode tidak valid. Coba lagi.",
+      "cartChanged": "Keranjang Anda digabung dengan keranjang di akun Anda. Periksa ringkasan pesanan, lalu klik Bayar."
     }
   },
   "home": {

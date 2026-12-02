@@ -16,6 +16,12 @@ vi.mock('@/lib/db', () => ({
 
 vi.mock('@/lib/auth/otp', () => ({ verifyOtp: vi.fn() }));
 
+vi.mock('next/headers', () => ({
+  cookies: vi.fn(async () => ({ get: (name: string) => (name === 'guest_id' ? { value: 'guest-1' } : undefined) })),
+}));
+
+vi.mock('@/lib/queries/cart', () => ({ transferGuestCartToUser: vi.fn().mockResolvedValue(undefined) }));
+
 vi.mock('@/lib/auth/session', () => ({
   createSession: vi.fn().mockResolvedValue('signed.jwt'),
   setSessionCookie: vi.fn().mockResolvedValue(undefined),
@@ -33,6 +39,7 @@ import { db } from '@/lib/db';
 import { verifyOtp } from '@/lib/auth/otp';
 import { getSession, createSession } from '@/lib/auth/session';
 import { recordFailedAttempt } from '@/lib/auth/rate-limit';
+import { transferGuestCartToUser } from '@/lib/queries/cart';
 import { POST } from './route';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -72,6 +79,15 @@ describe('POST /api/auth/verify-otp', () => {
       user: { id: 'user-1', role: 'admin' },
     });
     expect(createSession).toHaveBeenCalledWith({ userId: 'user-1', role: 'admin' });
+    // cart filled before signing in (e.g. checkout OTP step) moves to the account
+    expect(transferGuestCartToUser).toHaveBeenCalledWith('guest-1', 'user-1');
+  });
+
+  it('still signs in if moving the guest cart fails', async () => {
+    (verifyOtp as any).mockResolvedValue({ ok: true });
+    (transferGuestCartToUser as any).mockRejectedValueOnce(new Error('db down'));
+    const response = await POST(post(validBody));
+    expect(response.status).toBe(200);
   });
 
   it('reports a spent code as success when this browser is the one that spent it', async () => {

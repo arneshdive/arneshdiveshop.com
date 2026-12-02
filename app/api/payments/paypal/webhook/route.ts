@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getPayPalProvider } from '@/lib/payment/paypal';
-import { db, orders, payments, cartItems } from '@/lib/db';
+import { db, orders, payments } from '@/lib/db';
 import { eq } from 'drizzle-orm';
 import {
   getCheckoutSessionById,
@@ -148,9 +148,8 @@ export async function POST(request: NextRequest) {
           }
 
           await completeCheckoutSession(checkoutSession.id);
-          if (checkoutSession.cartId) {
-            await db.delete(cartItems).where(eq(cartItems.cartId, checkoutSession.cartId));
-          }
+          // Cart was already emptied when the order was created - it may hold
+          // the customer's next shopping by now, so leave it alone.
         } else if (paymentStatus === 'failed' || paymentStatus === 'expired' || paymentStatus === 'cancelled') {
           await revertCheckoutSessionToPending(checkoutSession.id);
         }

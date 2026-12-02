@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { Icon } from '@iconify/react';
 import { AnimatedButton } from '@/components/ui/animated-button';
 import { DestinationSearch } from '@/components/checkout/destination-search';
+import { LocalizedPhoneInput } from '@/components/ui/localized-phone-input';
+import { isValidPhone } from '@/lib/phone';
 
 interface Address {
   id: string;
@@ -32,7 +34,7 @@ export function AddressForm({ initialData, onSave, onCancel }: AddressFormProps)
   // Form state
   const [name, setName] = useState(initialData?.name || '');
   const [fullName, setFullName] = useState(
-    initialData ? `${initialData.firstName} ${initialData.lastName}` : ''
+    initialData ? `${initialData.firstName} ${initialData.lastName}`.trim() : ''
   );
   const [phone, setPhone] = useState(initialData?.phone || '');
   const [address1, setAddress1] = useState(initialData?.address1 || '');
@@ -45,6 +47,7 @@ export function AddressForm({ initialData, onSave, onCancel }: AddressFormProps)
     province: string;
     city?: string;
     district?: string;
+    postalCode?: string;
     fullName: string;
   } | null>(
     initialData?.rajaongkirCityId ? {
@@ -53,12 +56,26 @@ export function AddressForm({ initialData, onSave, onCancel }: AddressFormProps)
       province: initialData.rajaongkirProvince ?? '',
       city: initialData.rajaongkirCity ?? undefined,
       district: initialData.rajaongkirDistrict ?? undefined,
+      postalCode: initialData.rajaongkirPostalCode ?? undefined,
       fullName: initialData.rajaongkirCityName ?? '',
     } : null
   );
 
+  // Errors only show after the first save attempt / leaving the phone field.
+  const [showErrors, setShowErrors] = useState(false);
+  const [phoneTouched, setPhoneTouched] = useState(false);
+
+  const phoneOk = isValidPhone(phone);
+  const address1Ok = address1.trim().length >= 5;
+  const isValid = Boolean(name.trim() && fullName.trim() && phoneOk && destination && address1Ok);
+
   const handleSave = () => {
-    const nameParts = fullName.trim().split(' ');
+    if (!isValid) {
+      setShowErrors(true);
+      return;
+    }
+    // Single names are fine (lastName stays ''), checkout doesn't require one.
+    const nameParts = fullName.trim().split(/\s+/);
     const firstName = nameParts[0] || '';
     const lastName = nameParts.slice(1).join(' ') || '';
 
@@ -75,10 +92,9 @@ export function AddressForm({ initialData, onSave, onCancel }: AddressFormProps)
       rajaongkirCity: destination?.city,
       rajaongkirDistrict: destination?.district,
       rajaongkirSubdistrict: destination?.name,
+      rajaongkirPostalCode: destination?.postalCode,
     });
   };
-
-  const isValid = name.trim() && fullName.trim() && phone.trim() && destination && address1.trim();
 
   return (
     <div className="bg-neutral-50 p-8 rounded-xl">
@@ -99,6 +115,7 @@ export function AddressForm({ initialData, onSave, onCancel }: AddressFormProps)
             placeholder="contoh: Rumah, Kantor, Kos"
             className="w-full max-w-xs px-4 py-3 bg-white border border-neutral-200 rounded-xl text-sm focus:border-neutral-900 focus:outline-none transition-colors"
           />
+          {showErrors && !name.trim() && <p className="text-xs text-red-500 mt-1.5">Nama alamat wajib diisi</p>}
         </div>
 
         {/* Receiver Name */}
@@ -113,6 +130,7 @@ export function AddressForm({ initialData, onSave, onCancel }: AddressFormProps)
             placeholder="Nama lengkap penerima"
             className="w-full max-w-md px-4 py-3 bg-white border border-neutral-200 rounded-xl text-sm focus:border-neutral-900 focus:outline-none transition-colors"
           />
+          {showErrors && !fullName.trim() && <p className="text-xs text-red-500 mt-1.5">Nama penerima wajib diisi</p>}
         </div>
 
         {/* Phone */}
@@ -120,13 +138,18 @@ export function AddressForm({ initialData, onSave, onCancel }: AddressFormProps)
           <label className="block text-xs uppercase tracking-wider text-neutral-500 mb-2">
             Nomor Telepon <span className="text-red-500">*</span>
           </label>
-          <input
-            type="tel"
+          <LocalizedPhoneInput
             value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            placeholder="+62 812-XXXX-XXXX"
-            className="w-full max-w-xs px-4 py-3 bg-white border border-neutral-200 rounded-xl text-sm focus:border-neutral-900 focus:outline-none transition-colors"
+            onChange={setPhone}
+            onBlur={() => setPhoneTouched(true)}
+            invalid={(showErrors || phoneTouched) && !phoneOk}
+            className="max-w-sm"
           />
+          {(showErrors || phoneTouched) && !phoneOk && (
+            <p className="text-xs text-red-500 mt-1.5">
+              {phone.trim() ? 'Format nomor telepon tidak valid' : 'Nomor telepon wajib diisi'}
+            </p>
+          )}
         </div>
 
         {/* Destination Search */}
@@ -139,6 +162,7 @@ export function AddressForm({ initialData, onSave, onCancel }: AddressFormProps)
             onSelect={(dest) => setDestination(dest)}
             placeholder="Cari kelurahan atau kecamatan..."
           />
+          {showErrors && !destination && <p className="text-xs text-red-500 mt-1.5">Kelurahan/Kecamatan wajib dipilih</p>}
           <p className="text-xs text-neutral-400 mt-2">
             Ketik nama kelurahan atau kecamatan tujuan pengiriman
           </p>
@@ -173,6 +197,11 @@ export function AddressForm({ initialData, onSave, onCancel }: AddressFormProps)
             rows={2}
             className="w-full px-4 py-3 bg-white border border-neutral-200 rounded-xl text-sm focus:border-neutral-900 focus:outline-none transition-colors resize-none"
           />
+          {showErrors && !address1Ok && (
+            <p className="text-xs text-red-500 mt-1.5">
+              {address1.trim() ? 'Alamat terlalu pendek (minimal 5 karakter)' : 'Alamat lengkap wajib diisi'}
+            </p>
+          )}
         </div>
 
         {/* Additional Details */}
@@ -193,12 +222,12 @@ export function AddressForm({ initialData, onSave, onCancel }: AddressFormProps)
       <div className="flex gap-3 mt-8">
         <AnimatedButton
           onClick={handleSave}
-          disabled={!isValid}
           className="px-6 py-2.5 text-sm"
         >
           Simpan Alamat
         </AnimatedButton>
         <button
+          type="button"
           onClick={onCancel}
           className="px-6 py-2.5 text-sm text-neutral-600 hover:text-neutral-900 transition-colors"
         >

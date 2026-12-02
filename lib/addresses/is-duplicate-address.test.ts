@@ -40,4 +40,9 @@ describe('isDuplicateAddress', () => {
     const candidate = { ...saved, phone: null };
     expect(isDuplicateAddress([{ ...saved, phone: '' }], candidate)).toBe(true);
   });
+
+  it('treats the same number in different formats as a duplicate', () => {
+    expect(isDuplicateAddress([saved], { ...saved, phone: '+6281234567890' })).toBe(true);
+    expect(isDuplicateAddress([saved], { ...saved, phone: '6281234567890' })).toBe(true);
+  });
 });

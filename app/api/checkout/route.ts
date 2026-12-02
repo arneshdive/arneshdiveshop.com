@@ -15,6 +15,23 @@ import { getCartByUserId, getCartByGuestId } from '@/lib/queries/cart';
 import { getCountryName } from '@/lib/shipping/countries';
 import { isValidCheckoutPhone, normalizeCheckoutPhone } from '@/lib/utils/validators';
 import { z } from 'zod';
+import { db, users } from '@/lib/db';
+import { eq } from 'drizzle-orm';
+import { checkRateLimit, recordFailedAttempt, getRateLimitHeaders } from '@/lib/auth/rate-limit';
+
+function getClientIp(request: NextRequest): string {
+  const forwarded = request.headers.get('x-forwarded-for');
+  if (forwarded) return forwarded.split(',')[0]?.trim() ?? 'unknown';
+  return request.headers.get('x-real-ip') ?? 'unknown';
+}
+
+async function isRegisteredEmail(email: string): Promise<boolean> {
+  const user = await db.query.users.findFirst({
+    where: eq(users.email, email.trim().toLowerCase()),
+    columns: { id: true },
+  });
+  return Boolean(user);
+}
 
 const GUEST_COOKIE_NAME = 'guest_id';
 
@@ -23,8 +40,8 @@ const checkoutSessionSchema = z
   .object({
     email: z.string().email('Email tidak valid'),
     phone: z.string().min(1, 'Nomor telepon tidak valid'),
-    fullName: z.string().min(2, 'Nama minimal 2 karakter'),
-    address1: z.string().min(5, 'Alamat minimal 5 karakter'),
+    fullName: z.string().trim().min(1, 'Nama wajib diisi'),
+    address1: z.string().trim().min(5, 'Alamat minimal 5 karakter'),
     address2: z.string().optional(),
     notes: z.string().max(500).optional(),
     // Destination country - 'ID' (default) uses the RajaOngkir fields below,
@@ -146,6 +163,34 @@ export async function POST(request: NextRequest) {
     }
 
     const data = result.data;
+
+    // Not signed in but the email belongs to an account: they must verify it
+    // (email OTP) first. Signing them in on the strength of a typed email
+    // would let anyone open someone else's account. The client shows the
+    // OTP step on this code and retries once signed in.
+    //
+    // That answer reveals the email has an account, so it's rate-limited per
+    // IP: each "registered" answer counts, and once spent, every signed-out
+    // checkout from that IP gets the same 429 - registered or not - so the
+    // endpoint stops being an account-lookup oracle. Shoppers with a new
+    // email never spend attempts.
+    if (!session) {
+      const rateKey = `checkout-registered-email:${getClientIp(request)}`;
+      const limit = await checkRateLimit(rateKey);
+      if (!limit.allowed) {
+        return NextResponse.json(
+          { error: 'Terlalu banyak percobaan. Coba lagi nanti.' },
+          { status: 429, headers: getRateLimitHeaders(limit) }
+        );
+      }
+      if (await isRegisteredEmail(data.email)) {
+        await recordFailedAttempt(rateKey);
+        return NextResponse.json(
+          { error: 'Email sudah terdaftar. Masuk dulu untuk melanjutkan.', code: 'LOGIN_REQUIRED' },
+          { status: 409 }
+        );
+      }
+    }
 
     // Get current cart
     const cart = session

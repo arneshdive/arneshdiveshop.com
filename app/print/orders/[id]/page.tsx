@@ -6,6 +6,7 @@ import { Logo } from '@/components/layout/logo';
 import { formatRupiah, formatDate, toTitleCase } from '@/lib/utils/format';
 import { orderStatusConfig } from '@/lib/constants/order-status';
 import type { OrderStatus, PaymentStatus } from '@/lib/db/schema';
+import { formatPhone } from '@/lib/phone';
 
 interface PrintOrder {
   id: string;
@@ -21,6 +22,8 @@ interface PrintOrder {
   createdAt: string;
   shippingFirstName: string;
   shippingLastName: string;
+  shippingPhone: string | null;
+  shippingCountryCode?: string | null;
   shippingAddress1: string;
   shippingAddress2: string | null;
   shippingCity: string;
@@ -121,7 +124,7 @@ export default function OrderPrintPage({ params }: { params: Promise<{ id: strin
             <h2 className="text-[9px] font-semibold uppercase tracking-wider text-neutral-500 mb-1.5">Pelanggan</h2>
             <p className="font-medium text-neutral-900">{order.customer.firstName} {order.customer.lastName}</p>
             <p className="text-neutral-600">{order.customer.email}</p>
-            {order.customer.phone && <p className="text-neutral-600">{order.customer.phone}</p>}
+            {order.customer.phone && <p className="text-neutral-600">{formatPhone(order.customer.phone)}</p>}
           </div>
           <div>
             <h2 className="text-[9px] font-semibold uppercase tracking-wider text-neutral-500 mb-1.5">Alamat Pengiriman</h2>
@@ -132,6 +135,7 @@ export default function OrderPrintPage({ params }: { params: Promise<{ id: strin
             <p className="text-neutral-600">
               {toTitleCase(order.shippingCity)}{order.shippingState && `, ${toTitleCase(order.shippingState)}`} {order.shippingPostalCode}
             </p>
+            {order.shippingPhone && <p className="text-neutral-600">{formatPhone(order.shippingPhone, order.shippingCountryCode)}</p>}
             {order.trackingNumber && (
               <p className="text-neutral-600 mt-1">Resi: {order.trackingNumber}</p>
             )}

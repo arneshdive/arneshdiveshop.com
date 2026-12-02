@@ -12,6 +12,8 @@ import { orderStatusConfig } from '@/lib/constants/order-status';
 import { formatRupiah, formatDate, formatDateTime, toTitleCase } from '@/lib/utils/format';
 import { productImageUrl } from '@/lib/utils/product-image';
 import type { OrderStatus, PaymentStatus } from '@/lib/db/schema';
+import { formatPhone } from '@/lib/phone';
+import { PayAgainButton, showPayAgain } from '@/components/account/pay-again-button';
 
 interface OrderItem {
   id: string;
@@ -60,6 +62,7 @@ interface Order {
   shippingFirstName: string;
   shippingLastName: string;
   shippingPhone: string | null;
+  shippingCountryCode?: string | null;
   shippingAddress1: string;
   shippingAddress2: string | null;
   shippingCity: string;
@@ -366,6 +369,20 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
         </div>
       )}
 
+      {showPayAgain(order) && (
+        <div className="bg-neutral-50 rounded-2xl p-6 mb-8">
+          <PayAgainButton
+            orderId={order.id}
+            className="w-full py-3 text-sm uppercase tracking-wider"
+            onDone={async () => {
+              const response = await fetch(`/api/orders/${order.id}`, { cache: 'no-store' }).catch(() => null);
+              const data = await response?.json().catch(() => null);
+              if (data?.order) setOrder(data.order);
+            }}
+          />
+        </div>
+      )}
+
       {/* Items Section */}
       <div className="mb-8">
         <h2 className="text-lg font-semibold tracking-tight mb-4">{t('orders.detail.items.title')}</h2>
@@ -533,7 +550,7 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
               <p className="text-sm text-neutral-500 mb-1">{t('orders.detail.shipping.recipient')}</p>
               <p className="font-medium">{customerName}</p>
               {order.shippingPhone && (
-                <p className="text-sm text-neutral-400">{order.shippingPhone}</p>
+                <p className="text-sm text-neutral-400">{formatPhone(order.shippingPhone, order.shippingCountryCode)}</p>
               )}
             </div>
             <div>

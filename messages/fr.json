@@ -69,6 +69,11 @@
       "spearfishing": "Pêche Sous-Marine",
       "surfing": "Surf",
       "swimming": "Natation"
+    },
+    "phoneInput": {
+      "search": "Rechercher un pays ou un indicatif...",
+      "noResults": "Aucun pays trouvé",
+      "chooseCountry": "Choisir l'indicatif du pays"
     }
   },
   "auth": {
@@ -413,6 +418,11 @@
           "description": "Contactez notre service client si vous avez des questions sur votre commande.",
           "whatsapp": "Discuter via WhatsApp"
         }
+      },
+      "payAgain": {
+        "label": "Payer à nouveau",
+        "opening": "Ouverture du paiement...",
+        "failed": "Impossible d'ouvrir le paiement. Réessayez."
       }
     },
     "settings": {
@@ -442,7 +452,8 @@
         "emailHint": "Votre e-mail est utilisé pour la connexion et ne peut pas être modifié",
         "phone": "Numéro de Téléphone",
         "save": "Enregistrer les Modifications",
-        "saving": "Enregistrement..."
+        "saving": "Enregistrement...",
+        "phoneInvalid": "Numéro de téléphone invalide"
       },
       "security": {
         "title": "Sécurité",
@@ -547,7 +558,7 @@
       "emailRequired": "L'e-mail est requis",
       "emailInvalid": "Format d'e-mail invalide",
       "phoneLabel": "Numéro de Téléphone",
-      "phonePlaceholder": "0812-3456-7890",
+      "phonePlaceholder": "812-3456-7890",
       "phoneRequired": "Le numéro de téléphone est requis",
       "phoneInvalid": "Format de numéro de téléphone invalide"
     },
@@ -572,7 +583,8 @@
       "address1Required": "L'adresse complète est requise",
       "address2Label": "Détails Supplémentaires",
       "optionalTag": "facultatif",
-      "address2Placeholder": "Point de repère, notes pour le livreur..."
+      "address2Placeholder": "Point de repère, notes pour le livreur...",
+      "address1TooShort": "L'adresse est trop courte (5 caractères minimum)"
     },
     "shippingMethod": {
       "title": "Mode de Livraison",
@@ -601,7 +613,12 @@
       "errors": {
         "loadFailed": "Échec du chargement des adresses enregistrées",
         "saveFailed": "Échec de l'enregistrement de l'adresse"
-      }
+      },
+      "incomplete": "Cette adresse est incomplète. Cliquez sur « Modifier » pour la compléter.",
+      "edit": "Modifier",
+      "saveFirst": "Enregistrez d'abord cette adresse pour continuer",
+      "loginHint": "Vous avez déjà un compte ? Connectez-vous pour utiliser vos adresses enregistrées",
+      "login": "Se connecter"
     },
     "summary": {
       "title": "Récapitulatif",
@@ -670,6 +687,20 @@
         "creditCard": "Carte de Crédit",
         "bankTransfer": "Virement Bancaire"
       }
+    },
+    "otp": {
+      "title": "Vérifiez votre e-mail",
+      "description": "{email} a déjà un compte. Nous avons envoyé un code à 6 chiffres à cette adresse. Saisissez-le pour continuer vers le paiement.",
+      "codeLabel": "Code de vérification",
+      "verify": "Vérifier",
+      "verifying": "Vérification...",
+      "resend": "Renvoyer le code",
+      "sending": "Envoi du code...",
+      "resent": "Un nouveau code a été envoyé.",
+      "cancel": "Annuler",
+      "sendFailed": "Impossible d'envoyer le code. Réessayez.",
+      "verifyFailed": "Code invalide. Réessayez.",
+      "cartChanged": "Votre panier a été fusionné avec celui de votre compte. Vérifiez le récapitulatif, puis cliquez sur Payer."
     }
   },
   "home": {

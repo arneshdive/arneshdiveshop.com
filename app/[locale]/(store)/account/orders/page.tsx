@@ -13,6 +13,7 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { formatRupiah, formatDate } from '@/lib/utils/format';
 import { productImageUrl } from '@/lib/utils/product-image';
 import type { OrderStatus } from '@/lib/db/schema';
+import { PayAgainButton, showPayAgain } from '@/components/account/pay-again-button';
 
 interface OrderItem {
   id: string;
@@ -180,7 +181,7 @@ export default function OrdersPage() {
         <div className="space-y-8">
           {orders.map((order, index) => (
             <div key={order.id} className={index !== orders.length - 1 ? 'border-b border-neutral-200 pb-8' : ''}>
-              <OrderCard order={order} />
+              <OrderCard order={order} onChanged={() => refetch()} />
             </div>
           ))}
         </div>
@@ -191,9 +192,10 @@ export default function OrdersPage() {
 
 interface OrderCardProps {
   order: Order;
+  onChanged?: () => void;
 }
 
-function OrderCard({ order }: OrderCardProps) {
+function OrderCard({ order, onChanged }: OrderCardProps) {
   const t = useTranslations('account');
   const [failedImages, setFailedImages] = useState<Set<string>>(new Set());
 
@@ -294,6 +296,9 @@ function OrderCard({ order }: OrderCardProps) {
             <AnimatedButton onClick={handleBayarSekarang} className="px-5 py-2.5 text-sm">
               {t('orders.payNow')}
             </AnimatedButton>
+          )}
+          {showPayAgain(order) && (
+            <PayAgainButton orderId={order.id} onDone={onChanged} className="px-5 py-2.5 text-sm" />
           )}
           {order.status === 'shipped' && (
             <AnimatedButton variant="outline" className="px-4 py-2 text-sm">

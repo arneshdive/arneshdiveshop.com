@@ -5,7 +5,7 @@ import { Icon } from '@iconify/react';
 import { toast } from 'sonner';
 import { AnimatedButton } from '@/components/ui/animated-button';
 import { Input, Textarea } from '@/components/admin/input';
-import { formatPhoneInput } from '@/lib/utils/format';
+import { PhoneInput } from '@/components/ui/phone-input';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { COUNTRIES } from '@/lib/shipping/countries';
 
@@ -234,27 +234,23 @@ export default function SettingsPage() {
               onChange={(e) => setSettings({ ...settings, email: e.target.value })}
               placeholder="email@tokoanda.com"
             />
-            <Input
-              label="Telepon"
-              value={settings.phone}
-              onChange={(e) => {
-                const formatted = formatPhoneInput(e.target.value);
-                setSettings({ ...settings, phone: formatted });
-              }}
-              placeholder="0812-3456-7890"
-            />
+            <div>
+              <label className="block text-xs text-neutral-500 mb-1.5">Telepon</label>
+              <PhoneInput
+                value={settings.phone}
+                onChange={(phone) => setSettings({ ...settings, phone })}
+              />
+            </div>
           </div>
 
           <div className="grid sm:grid-cols-2 gap-4">
-            <Input
-              label="WhatsApp (tanpa +)"
-              value={settings.whatsapp}
-              onChange={(e) => {
-                const formatted = formatPhoneInput(e.target.value);
-                setSettings({ ...settings, whatsapp: formatted });
-              }}
-              placeholder="0812-3456-7890"
-            />
+            <div>
+              <label className="block text-xs text-neutral-500 mb-1.5">WhatsApp</label>
+              <PhoneInput
+                value={settings.whatsapp}
+                onChange={(whatsapp) => setSettings({ ...settings, whatsapp })}
+              />
+            </div>
           </div>
 
           <Textarea

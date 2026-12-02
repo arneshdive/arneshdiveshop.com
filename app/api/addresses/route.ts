@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getSession } from '@/lib/auth/session';
 import { getCustomerAddresses, createAddress } from '@/lib/queries/addresses';
 import { getCustomerIdByUserId as getCustomerId } from '@/lib/queries/profile';
+import { toE164 } from '@/lib/phone';
 
 // ============================================================================
 // GET /api/addresses - List user's addresses
@@ -53,17 +54,22 @@ export async function POST(request: NextRequest) {
       name,
       firstName,
       lastName,
-      phone,
       address1,
       rajaongkirCityId,
       rajaongkirCityName,
     } = body;
 
-    if (!name || !firstName || !phone || !address1 || !rajaongkirCityId || !rajaongkirCityName) {
+    if (!name || !firstName || !body.phone || !address1 || !rajaongkirCityId || !rajaongkirCityName) {
       return NextResponse.json(
         { error: 'Missing required fields' },
         { status: 400 }
       );
+    }
+
+    // Stored as E.164 ("+6281234567890") - see lib/phone.
+    const phone = toE164(body.phone);
+    if (!phone) {
+      return NextResponse.json({ error: 'Nomor telepon tidak valid' }, { status: 400 });
     }
 
     // Get or verify customer

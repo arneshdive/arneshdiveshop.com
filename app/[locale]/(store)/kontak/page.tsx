@@ -8,6 +8,7 @@ import { ContactForm } from './contact-form';
 import { getPublicShopSettings } from '@/lib/queries/settings';
 import { USPSection } from '@/components/layout/usp-section';
 import { siteConfig } from '@/config/site';
+import { formatPhone } from '@/lib/phone';
 
 interface KontakPageProps {
   params: Promise<{ locale: string }>;
@@ -99,7 +100,7 @@ export default async function KontakPage() {
                     rel="noopener noreferrer"
                     className="text-base font-medium text-neutral-900 hover:underline"
                   >
-                    {settings.phone}
+                    {formatPhone(settings.phone)}
                   </a>
                   <p className="text-sm text-neutral-500 mt-1">{t('info.whatsappNote')}</p>
                 </div>

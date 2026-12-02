@@ -69,6 +69,11 @@
       "spearfishing": "Pesca Submarina",
       "surfing": "Surf",
       "swimming": "Natación"
+    },
+    "phoneInput": {
+      "search": "Buscar país o código...",
+      "noResults": "No se encontró el país",
+      "chooseCountry": "Elegir código de país"
     }
   },
   "auth": {
@@ -413,6 +418,11 @@
           "description": "Contacta a nuestro servicio al cliente si tienes preguntas sobre tu pedido.",
           "whatsapp": "Chatear por WhatsApp"
         }
+      },
+      "payAgain": {
+        "label": "Pagar de nuevo",
+        "opening": "Abriendo el pago...",
+        "failed": "No se pudo abrir el pago. Inténtalo de nuevo."
       }
     },
     "settings": {
@@ -442,7 +452,8 @@
         "emailHint": "Tu correo electrónico se usa para iniciar sesión y no se puede cambiar",
         "phone": "Número de Teléfono",
         "save": "Guardar Cambios",
-        "saving": "Guardando..."
+        "saving": "Guardando...",
+        "phoneInvalid": "Número de teléfono no válido"
       },
       "security": {
         "title": "Seguridad",
@@ -547,7 +558,7 @@
       "emailRequired": "El correo electrónico es obligatorio",
       "emailInvalid": "Formato de correo electrónico no válido",
       "phoneLabel": "Número de Teléfono",
-      "phonePlaceholder": "0812-3456-7890",
+      "phonePlaceholder": "812-3456-7890",
       "phoneRequired": "El número de teléfono es obligatorio",
       "phoneInvalid": "Formato de número de teléfono no válido"
     },
@@ -572,7 +583,8 @@
       "address1Required": "La dirección completa es obligatoria",
       "address2Label": "Detalles Adicionales",
       "optionalTag": "opcional",
-      "address2Placeholder": "Punto de referencia, notas para el mensajero..."
+      "address2Placeholder": "Punto de referencia, notas para el mensajero...",
+      "address1TooShort": "La dirección es demasiado corta (mínimo 5 caracteres)"
     },
     "shippingMethod": {
       "title": "Método de Envío",
@@ -601,7 +613,12 @@
       "errors": {
         "loadFailed": "No se pudieron cargar las direcciones guardadas",
         "saveFailed": "No se pudo guardar la dirección"
-      }
+      },
+      "incomplete": "Esta dirección está incompleta. Haz clic en \"Editar\" para completarla.",
+      "edit": "Editar",
+      "saveFirst": "Guarda esta dirección primero para continuar",
+      "loginHint": "¿Ya tienes cuenta? Inicia sesión para usar tus direcciones guardadas",
+      "login": "Iniciar sesión"
     },
     "summary": {
       "title": "Resumen",
@@ -670,6 +687,20 @@
         "creditCard": "Tarjeta de Crédito",
         "bankTransfer": "Transferencia Bancaria"
       }
+    },
+    "otp": {
+      "title": "Verifica tu correo",
+      "description": "{email} ya tiene una cuenta. Enviamos un código de 6 dígitos a ese correo. Introdúcelo para continuar con el pago.",
+      "codeLabel": "Código de verificación",
+      "verify": "Verificar",
+      "verifying": "Verificando...",
+      "resend": "Reenviar código",
+      "sending": "Enviando código...",
+      "resent": "Se envió un código nuevo.",
+      "cancel": "Cancelar",
+      "sendFailed": "No se pudo enviar el código. Inténtalo de nuevo.",
+      "verifyFailed": "Código no válido. Inténtalo de nuevo.",
+      "cartChanged": "Tu carrito se combinó con el guardado en tu cuenta. Revisa el resumen y haz clic en Pagar."
     }
   },
   "home": {

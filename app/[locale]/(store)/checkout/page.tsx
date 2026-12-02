@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useTranslations } from 'next-intl';
 import { EmptyCart } from '@/components/cart/empty-cart';
 import { Link, useRouter } from '@/i18n/navigation';
+import { usePathname } from 'next/navigation';
 import { Icon } from '@iconify/react';
 import { toast } from 'sonner';
 import { AnimatedButton } from '@/components/ui/animated-button';
@@ -12,23 +13,29 @@ import { ShippingAddressForm } from '@/components/checkout/shipping-address-form
 import { ShippingMethodSelector } from '@/components/checkout/shipping-method-selector';
 import { SavedAddressSelector } from '@/components/checkout/saved-address-selector';
 import { OrderSummaryCard } from '@/components/checkout/order-summary-card';
+import { CheckoutOtpDialog } from '@/components/checkout/checkout-otp-dialog';
 import { USPSection } from '@/components/layout/usp-section';
 import { useCartStore, useCartSync } from '@/lib/store/cart';
-import { useCheckoutStore } from '@/lib/store/checkout';
+import { useCheckoutStore, getCheckoutSessionKey } from '@/lib/store/checkout';
 import { checkoutFormSchema } from '@/lib/validations/checkout';
 import { track } from '@/lib/analytics/track';
 
 export default function CheckoutPage() {
   const router = useRouter();
+  // Full path incl. locale prefix - the auth page redirects to it verbatim.
+  const pathname = usePathname();
   const t = useTranslations('checkout');
 
   // Sync cart on mount
   useCartSync();
   
   const { items, getTotalCents } = useCartStore();
-  const { data, setField } = useCheckoutStore();
+  const { data, setField, setData } = useCheckoutStore();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isCreatingSession, setIsCreatingSession] = useState(false);
+  // Signed-out shopper used an email that already has an account -> verify it
+  // with an emailed code before paying (server answers 409 LOGIN_REQUIRED).
+  const [isOtpOpen, setIsOtpOpen] = useState(false);
+  const [verifiedByOtp, setVerifiedByOtp] = useState(false);
   const [paymentProvider, setPaymentProvider] = useState<'midtrans' | 'paypal'>('midtrans');
 
   // Shipping destination determines payment currency, same as established
@@ -116,103 +123,13 @@ export default function CheckoutPage() {
     return { isValid: false, missingFields };
   }, [data, t]);
 
-  // Create checkout session when form is valid
-  const createCheckoutSession = useCallback(async () => {
-    const { isValid } = validateForm();
-    if (!isValid || data.checkoutSessionId) return;
+  type SubmitOptions = {
+    /** Redirect this tab instead of opening a new one (after the OTP step,
+     *  where there's no click left to open a tab without a popup blocker). */
+    sameTab?: boolean;
+  };
 
-    setIsCreatingSession(true);
-    try {
-      const response = await fetch('/api/checkout/', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: data.email,
-          phone: data.phone,
-          fullName: `${data.firstName} ${data.lastName}`.trim(),
-          // Street address
-          address1: data.address1,
-          address2: data.address2,
-          notes: data.notes,
-          countryCode: data.countryCode,
-          // RajaOngkir destination (domestic)
-          rajaongkirCityId: data.rajaongkirCityId,
-          rajaongkirCityName: data.rajaongkirCityName,
-          rajaongkirProvince: data.rajaongkirProvince,
-          rajaongkirCity: data.rajaongkirCity,
-          rajaongkirDistrict: data.rajaongkirDistrict,
-          rajaongkirSubdistrict: data.rajaongkirSubdistrict,
-          rajaongkirPostalCode: data.rajaongkirPostalCode,
-          // Generic city/province/postalCode - domestic mirrors RajaOngkir,
-          // international uses the plain city/state/postal code fields
-          city: data.countryCode === 'ID' ? (data.rajaongkirCity || data.rajaongkirDistrict) : data.intlCity,
-          province: data.countryCode === 'ID' ? data.rajaongkirProvince : data.intlState,
-          postalCode: data.countryCode === 'ID' ? data.rajaongkirPostalCode : data.intlPostalCode,
-          shippingMethod: data.shippingMethod,
-        }),
-      });
-
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.error || t('errors.createSessionFailed'));
-      }
-
-      const result = await response.json();
-      setField('checkoutSessionId', result.checkoutSession.id);
-    } catch (error) {
-      console.error('Error creating checkout session:', error);
-    } finally {
-      setIsCreatingSession(false);
-    }
-  }, [data, setField, validateForm, t]);
-
-  // Update shipping method on the server
-  const updateShippingMethod = useCallback(async (shippingMethod: typeof data.shippingMethod) => {
-    if (!data.checkoutSessionId) return;
-
-    try {
-      const response = await fetch('/api/checkout/', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ shippingMethod }),
-      });
-
-      if (!response.ok) {
-        // Session is stale (already paid / payment in flight / expired) -
-        // drop it so the next render creates a fresh one (with the current
-        // shipping method already included), instead of getting stuck.
-        setField('checkoutSessionId', null);
-        const error = await response.json();
-        throw new Error(error.error || t('errors.updateShippingFailed'));
-      }
-    } catch (error) {
-      console.error('Error updating shipping method:', error);
-    }
-  }, [data.checkoutSessionId, setField, t]);
-
-  // Auto-create session when form becomes valid
-  useEffect(() => {
-    const { isValid } = validateForm();
-    if (isValid && !data.checkoutSessionId && !isCreatingSession) {
-      // Side effect triggered by form validity, not by render.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      createCheckoutSession();
-    }
-  }, [validateForm, data.checkoutSessionId, isCreatingSession, createCheckoutSession]);
-
-  // Track previous shipping method to detect changes
-  const [prevShippingMethod, setPrevShippingMethod] = useState(data.shippingMethod);
-  
-  // Update shipping method on server when it changes
-  useEffect(() => {
-    if (data.checkoutSessionId && data.shippingMethod !== prevShippingMethod) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setPrevShippingMethod(data.shippingMethod);
-      updateShippingMethod(data.shippingMethod);
-    }
-  }, [data.shippingMethod, data.checkoutSessionId, prevShippingMethod, updateShippingMethod]);
-
-  const handleSubmit = async (provider: 'midtrans' | 'paypal') => {
+  const handleSubmit = async (provider: 'midtrans' | 'paypal', opts: SubmitOptions = {}) => {
     const { isValid, missingFields } = validateForm();
     if (!isValid) {
       toast.error(t('validation.incompleteTitle'), {
@@ -225,16 +142,19 @@ export default function CheckoutPage() {
     track('checkout_started', { itemCount: items.length, totalCents: getTotalCents() });
 
     // Open new tab synchronously (before async operations) to avoid popup blockers
-    const paymentTab = window.open('', '_blank');
+    const paymentTab = opts.sameTab ? null : window.open('', '_blank');
     if (paymentTab) {
       paymentTab.document.write(`<html><head><title>${t('paymentTab.title')}</title></head><body style="display:flex;align-items:center;justify-content:center;height:100vh;margin:0;font-family:system-ui,sans-serif;color:#666;"><p>${t('paymentTab.processing')}</p></body></html>`);
     }
 
     try {
-      // Ensure we have a checkout session
-      let sessionId = data.checkoutSessionId;
+      // Reuse the existing checkout session only if it was created with the
+      // exact contact/address now on screen (so a retry after a failed payment
+      // reuses the same order). Any change -> fresh session, otherwise the
+      // order would ship to the previously entered/selected address.
+      const sessionKey = getCheckoutSessionKey(data);
+      let sessionId = data.checkoutSessionKey === sessionKey ? data.checkoutSessionId : null;
       if (!sessionId) {
-        // Create session if not exists
         const createResponse = await fetch('/api/checkout/', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -242,10 +162,12 @@ export default function CheckoutPage() {
             email: data.email,
             phone: data.phone,
             fullName: `${data.firstName} ${data.lastName}`.trim(),
+            // Street address
             address1: data.address1,
             address2: data.address2,
             notes: data.notes,
             countryCode: data.countryCode,
+            // RajaOngkir destination (domestic)
             rajaongkirCityId: data.rajaongkirCityId,
             rajaongkirCityName: data.rajaongkirCityName,
             rajaongkirProvince: data.rajaongkirProvince,
@@ -253,6 +175,8 @@ export default function CheckoutPage() {
             rajaongkirDistrict: data.rajaongkirDistrict,
             rajaongkirSubdistrict: data.rajaongkirSubdistrict,
             rajaongkirPostalCode: data.rajaongkirPostalCode,
+            // Generic city/province/postalCode - domestic mirrors RajaOngkir,
+            // international uses the plain city/state/postal code fields
             city: data.countryCode === 'ID' ? (data.rajaongkirCity || data.rajaongkirDistrict) : data.intlCity,
             province: data.countryCode === 'ID' ? data.rajaongkirProvince : data.intlState,
             postalCode: data.countryCode === 'ID' ? data.rajaongkirPostalCode : data.intlPostalCode,
@@ -262,12 +186,18 @@ export default function CheckoutPage() {
 
         if (!createResponse.ok) {
           const error = await createResponse.json();
+          if (error.code === 'LOGIN_REQUIRED') {
+            paymentTab?.close();
+            setIsSubmitting(false);
+            setIsOtpOpen(true);
+            return;
+          }
           throw new Error(error.error || t('errors.createSessionFailed'));
         }
 
         const createResult = await createResponse.json();
-        sessionId = createResult.checkoutSession.id;
-        setField('checkoutSessionId', sessionId);
+        sessionId = createResult.checkoutSession.id as string;
+        setData({ checkoutSessionId: sessionId, checkoutSessionKey: sessionKey });
       }
 
       // Ensure shipping method is updated
@@ -293,6 +223,13 @@ export default function CheckoutPage() {
 
       if (!paymentResponse.ok) {
         const error = await paymentResponse.json();
+        if (error.code === 'LOGIN_REQUIRED') {
+          setData({ checkoutSessionId: null, checkoutSessionKey: null });
+          paymentTab?.close();
+          setIsSubmitting(false);
+          setIsOtpOpen(true);
+          return;
+        }
         if (paymentResponse.status === 400 || paymentResponse.status === 404) {
           // Session is invalid/already paid, not a transient failure -
           // reusing it again would just fail the same way.
@@ -304,10 +241,23 @@ export default function CheckoutPage() {
       const paymentResult = await paymentResponse.json();
       const { redirectUrl } = paymentResult.data;
 
-      // Navigate the payment tab to Midtrans
-      if (paymentTab) {
-        paymentTab.location.href = redirectUrl;
+      // The order now holds these items and the server emptied the cart -
+      // mirror that locally, and forget the session so the next checkout
+      // (with new items) starts fresh. Unpaid orders are paid from
+      // "Pesanan Saya", not by checking out again.
+      useCartStore.setState({ items: [] });
+      setData({ checkoutSessionId: null, checkoutSessionKey: null });
+
+      // No tab (same-tab mode, or the popup was blocked): go to the payment
+      // page right here - before, a blocked popup meant the shopper never
+      // saw the payment page at all.
+      if (!paymentTab) {
+        window.location.assign(redirectUrl);
+        return;
       }
+
+      // Navigate the payment tab to Midtrans
+      paymentTab.location.href = redirectUrl;
 
       toast.success(t('toast.paymentOpenedTitle'), {
         description: t('toast.paymentOpenedDescription'),
@@ -371,6 +321,17 @@ export default function CheckoutPage() {
                 <SavedAddressSelector />
               ) : (
                 <>
+                  {viewer === 'guest' && !verifiedByOtp && (
+                    <p className="mb-8 rounded-xl bg-neutral-50 px-4 py-3 text-sm text-neutral-600">
+                      {t('savedAddress.loginHint')}{' '}
+                      <Link
+                        href={`/auth?redirect=${encodeURIComponent(pathname)}`}
+                        className="font-medium text-neutral-900 underline underline-offset-2"
+                      >
+                        {t('savedAddress.login')}
+                      </Link>
+                    </p>
+                  )}
                   <ContactForm />
                   <ShippingAddressForm />
                 </>
@@ -380,14 +341,12 @@ export default function CheckoutPage() {
               <div className="mt-8">
                 <AnimatedButton
                   onClick={() => handleSubmit(paymentProvider)}
-                  disabled={isSubmitting || isCreatingSession}
+                  disabled={isSubmitting}
                   className="w-full py-4 text-base"
                 >
-                  {isCreatingSession
-                    ? t('preparingSession')
-                    : isSubmitting
-                      ? t('processingPayment')
-                      : paymentProvider === 'paypal' ? t('payPaypal') : t('payLocal')} <Icon icon="solar:arrow-right-linear" className="w-5 h-5" />
+                  {isSubmitting
+                    ? t('processingPayment')
+                    : paymentProvider === 'paypal' ? t('payPaypal') : t('payLocal')} <Icon icon="solar:arrow-right-linear" className="w-5 h-5" />
                 </AnimatedButton>
               </div>
 
@@ -415,6 +374,31 @@ export default function CheckoutPage() {
       <div className="max-w-[1440px] mx-auto px-6 lg:px-12">
         <hr className="border-neutral-200" />
       </div>
+
+      <CheckoutOtpDialog
+        email={data.email}
+        isOpen={isOtpOpen}
+        onClose={() => setIsOtpOpen(false)}
+        onVerified={async () => {
+          setIsOtpOpen(false);
+          setVerifiedByOtp(true);
+          // Signed in now, and the server merged the guest cart into the
+          // account's cart. Reload it: if the account already had items, the
+          // cart changed and the shopper must see that before paying.
+          // Otherwise go straight to payment (this tab - no click left to
+          // open a new one without a popup blocker).
+          const signature = (list: typeof items) =>
+            list.map((i) => `${i.productId}|${i.variantId ?? ''}|${i.quantity}`).sort().join(',');
+          const before = signature(useCartStore.getState().items);
+          useCartStore.setState({ isSynced: false, isLoading: false });
+          await useCartStore.getState().checkAuthAndSync();
+          if (signature(useCartStore.getState().items) !== before) {
+            toast.info(t('otp.cartChanged'));
+            return;
+          }
+          handleSubmit(paymentProvider, { sameTab: true });
+        }}
+      />
 
       <section className="relative z-10 -mb-16 lg:-mb-20">
         <USPSection />

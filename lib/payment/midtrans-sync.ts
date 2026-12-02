@@ -13,7 +13,7 @@
  * callers race only one wins and only the winner runs side effects (emails etc.).
  */
 import { and, eq, inArray } from 'drizzle-orm';
-import { db, orders, payments, orderStatusHistory, cartItems, checkoutSessions } from '@/lib/db';
+import { db, orders, payments, orderStatusHistory, checkoutSessions } from '@/lib/db';
 import type { PaymentStatus, OrderStatus } from '@/lib/db/schema';
 import { sendOrderEmail } from '@/lib/email';
 import { getMidtransProvider, type MidtransTransactionStatus } from './midtrans';
@@ -261,9 +261,8 @@ async function runSideEffects(order: OrderForEffects, paymentStatus: PaymentStat
         .update(checkoutSessions)
         .set({ status: 'completed', updatedAt: new Date() })
         .where(eq(checkoutSessions.id, session.id));
-      if (session.cartId) {
-        await db.delete(cartItems).where(eq(cartItems.cartId, session.cartId));
-      }
+      // Cart was already emptied when the order was created - don't touch it
+      // here: by now it may hold the customer's next shopping.
     }
 
     const email = session?.email ?? order.customer?.email;

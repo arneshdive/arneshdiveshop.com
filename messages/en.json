@@ -69,6 +69,11 @@
       "spearfishing": "Spearfishing",
       "surfing": "Surfing",
       "swimming": "Swimming"
+    },
+    "phoneInput": {
+      "search": "Search country or code...",
+      "noResults": "No country found",
+      "chooseCountry": "Choose country code"
     }
   },
   "auth": {
@@ -413,6 +418,11 @@
           "description": "Contact our customer service if you have any questions about your order.",
           "whatsapp": "Chat via WhatsApp"
         }
+      },
+      "payAgain": {
+        "label": "Pay Again",
+        "opening": "Opening payment...",
+        "failed": "Could not open payment. Please try again."
       }
     },
     "settings": {
@@ -442,7 +452,8 @@
         "emailHint": "Your email is used to log in and cannot be changed",
         "phone": "Phone Number",
         "save": "Save Changes",
-        "saving": "Saving..."
+        "saving": "Saving...",
+        "phoneInvalid": "Invalid phone number"
       },
       "security": {
         "title": "Security",
@@ -547,7 +558,7 @@
       "emailRequired": "Email is required",
       "emailInvalid": "Invalid email format",
       "phoneLabel": "Phone Number",
-      "phonePlaceholder": "0812-3456-7890",
+      "phonePlaceholder": "812-3456-7890",
       "phoneRequired": "Phone number is required",
       "phoneInvalid": "Invalid phone number format"
     },
@@ -572,7 +583,8 @@
       "address1Required": "Full address is required",
       "address2Label": "Additional Details",
       "optionalTag": "optional",
-      "address2Placeholder": "Landmark, notes for courier..."
+      "address2Placeholder": "Landmark, notes for courier...",
+      "address1TooShort": "Address is too short (at least 5 characters)"
     },
     "shippingMethod": {
       "title": "Shipping Method",
@@ -601,7 +613,12 @@
       "errors": {
         "loadFailed": "Failed to load saved addresses",
         "saveFailed": "Failed to save address"
-      }
+      },
+      "incomplete": "This address is incomplete. Click \"Edit\" to complete it.",
+      "edit": "Edit",
+      "saveFirst": "Save this address first to continue",
+      "loginHint": "Already have an account? Sign in to use your saved addresses",
+      "login": "Sign in"
     },
     "summary": {
       "title": "Summary",
@@ -670,6 +687,20 @@
         "creditCard": "Credit Card",
         "bankTransfer": "Bank Transfer"
       }
+    },
+    "otp": {
+      "title": "Verify your email",
+      "description": "{email} already has an account. We sent a 6-digit code to that email. Enter it to continue to payment.",
+      "codeLabel": "Verification code",
+      "verify": "Verify",
+      "verifying": "Verifying...",
+      "resend": "Resend code",
+      "sending": "Sending code...",
+      "resent": "A new code has been sent.",
+      "cancel": "Cancel",
+      "sendFailed": "Could not send the code. Please try again.",
+      "verifyFailed": "Invalid code. Please try again.",
+      "cartChanged": "Your cart was merged with the cart saved in your account. Review the order summary, then click Pay."
     }
   },
   "home": {

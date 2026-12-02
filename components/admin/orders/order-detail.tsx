@@ -9,6 +9,7 @@ import { orderStatusConfig } from '@/lib/constants/order-status';
 import { cn } from '@/lib/utils/cn';
 import { productImageUrl } from '@/lib/utils/product-image';
 import type { OrderStatus } from '@/lib/db/schema';
+import { formatPhone } from '@/lib/phone';
 
 type PaymentStatus = 'pending' | 'paid' | 'failed' | 'expired' | 'cancelled' | 'refunded';
 
@@ -61,6 +62,7 @@ interface ApiOrder {
   shippingFirstName: string;
   shippingLastName: string;
   shippingPhone: string | null;
+  shippingCountryCode?: string | null;
   shippingAddress1: string;
   shippingAddress2: string | null;
   shippingCity: string;
@@ -442,7 +444,7 @@ export function OrderDetail({ order, onStatusUpdate }: OrderDetailProps) {
             {order.customer.phone && (
               <div className="flex items-center gap-2 text-sm text-neutral-600">
                 <Icon icon="solar:phone-linear" className="w-4 h-4 text-neutral-400" />
-                <span>{order.customer.phone}</span>
+                <span>{formatPhone(order.customer.phone)}</span>
               </div>
             )}
           </div>
@@ -485,6 +487,9 @@ export function OrderDetail({ order, onStatusUpdate }: OrderDetailProps) {
         <p className="text-sm text-neutral-600">
           {toTitleCase(order.shippingCity)}{order.shippingState && `, ${toTitleCase(order.shippingState)}`} {order.shippingPostalCode}
         </p>
+        {order.shippingPhone && (
+          <p className="text-sm text-neutral-600 mt-2">{formatPhone(order.shippingPhone, order.shippingCountryCode)}</p>
+        )}
       </div>
 
       {/* Order Items */}

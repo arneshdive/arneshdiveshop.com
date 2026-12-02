@@ -7,6 +7,8 @@ import { cn } from '@/lib/utils/cn';
 import { useCheckoutStore } from '@/lib/store/checkout';
 import { AddressForm } from '@/components/account/address-form';
 import { mapAddressToCheckoutFields } from '@/lib/checkout/map-address-to-checkout-fields';
+import { checkoutFormSchema } from '@/lib/validations/checkout';
+import { formatPhone } from '@/lib/phone';
 
 interface Address {
   id: string;
@@ -26,21 +28,80 @@ interface Address {
   isDefault: boolean;
 }
 
+// Saved addresses are always Indonesian (RajaOngkir). Reset the destination
+// country too: a country picked earlier as a guest is persisted in the store,
+// and without this the checkout kept asking for an international city/postcode
+// that the saved-address view has no field for.
+const DOMESTIC_DESTINATION = {
+  countryCode: 'ID',
+  country: 'Indonesia',
+  intlCity: '',
+  intlState: '',
+  intlPostalCode: '',
+} as const;
+
+// Address fields cleared while the shopper is typing a new/edited address, so
+// "Bayar" can't silently go ahead with the previously selected address.
+const EMPTY_ADDRESS = {
+  firstName: '',
+  lastName: '',
+  phone: '',
+  address1: '',
+  address2: '',
+  rajaongkirCityId: null,
+  rajaongkirCityName: null,
+  rajaongkirProvince: null,
+  rajaongkirCity: null,
+  rajaongkirDistrict: null,
+  rajaongkirSubdistrict: null,
+  rajaongkirPostalCode: null,
+};
+
 export function SavedAddressSelector() {
   const t = useTranslations('checkout');
-  const { setData } = useCheckoutStore();
+  const { data, setData } = useCheckoutStore();
 
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [isAddingNew, setIsAddingNew] = useState(false);
+  const [editingAddress, setEditingAddress] = useState<Address | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
   const selectAddress = useCallback((address: Address) => {
     setSelectedId(address.id);
-    setData(mapAddressToCheckoutFields(address));
+    setData({ ...mapAddressToCheckoutFields(address), ...DOMESTIC_DESTINATION });
   }, [setData]);
+
+  // Whether a saved address has everything checkout needs (e.g. an old
+  // address saved with a malformed phone). Incomplete ones get an "Ubah"
+  // prompt instead of leaving the shopper stuck.
+  const isComplete = useCallback(
+    (address: Address) =>
+      checkoutFormSchema.safeParse({
+        ...data,
+        ...mapAddressToCheckoutFields(address),
+        ...DOMESTIC_DESTINATION,
+        // email comes from the account, not the address
+        email: data.email || 'placeholder@example.com',
+      }).success,
+    [data]
+  );
+
+  const openForm = (address: Address | null) => {
+    setError(null);
+    setData(EMPTY_ADDRESS);
+    if (address) setEditingAddress(address);
+    else setIsAddingNew(true);
+  };
+
+  const closeForm = () => {
+    setIsAddingNew(false);
+    setEditingAddress(null);
+    const previous = addresses.find((a) => a.id === selectedId) ?? addresses[0];
+    if (previous) selectAddress(previous);
+  };
 
   // Load saved addresses on mount
   useEffect(() => {
@@ -62,13 +123,29 @@ export function SavedAddressSelector() {
         setAddresses(fetchedAddresses);
 
         if (fetchedAddresses.length === 0) {
+          setData(EMPTY_ADDRESS);
           setIsAddingNew(true);
         } else {
+          // Prefer the address this checkout was already using (e.g. back
+          // from Midtrans without paying, or just typed before signing in);
+          // switching to the default address there silently changed the
+          // destination and created a second order.
+          const current = useCheckoutStore.getState().data;
+          const norm = (v: string | null | undefined) => (v ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
+          const inUse = fetchedAddresses.find(
+            (a) =>
+              !!current.rajaongkirCityId &&
+              a.rajaongkirCityId === current.rajaongkirCityId &&
+              norm(a.address1) === norm(current.address1)
+          );
           const defaultAddress = fetchedAddresses.find((a) => a.isDefault) ?? fetchedAddresses[0]!;
-          selectAddress(defaultAddress);
+          selectAddress(inUse ?? defaultAddress);
         }
       } catch (err) {
         if (!isCancelled) {
+          // Don't let an address left over in browser storage be paid for
+          // without being shown.
+          setData(EMPTY_ADDRESS);
           setError(err instanceof Error ? err.message : t('savedAddress.errors.loadFailed'));
         }
       } finally {
@@ -84,28 +161,32 @@ export function SavedAddressSelector() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleSaveNewAddress = async (addressData: Partial<Address>) => {
+  const handleSaveAddress = async (addressData: Partial<Address>) => {
     setIsSaving(true);
     setError(null);
+    const editing = editingAddress;
 
     try {
-      const response = await fetch('/api/addresses', {
-        method: 'POST',
+      const response = await fetch(editing ? `/api/addresses/${editing.id}` : '/api/addresses', {
+        method: editing ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(addressData),
       });
 
       if (!response.ok) {
-        const errorBody = await response.json();
+        const errorBody = await response.json().catch(() => ({}));
         throw new Error(errorBody.error || t('savedAddress.errors.saveFailed'));
       }
 
       const result = await response.json();
-      const newAddress: Address = result.address;
+      const saved: Address = result.address;
 
-      setAddresses((prev) => [newAddress, ...prev]);
-      selectAddress(newAddress);
+      setAddresses((prev) =>
+        editing ? prev.map((a) => (a.id === saved.id ? saved : a)) : [saved, ...prev]
+      );
+      selectAddress(saved);
       setIsAddingNew(false);
+      setEditingAddress(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : t('savedAddress.errors.saveFailed'));
     } finally {
@@ -125,16 +206,20 @@ export function SavedAddressSelector() {
     );
   }
 
-  if (isAddingNew) {
+  if (isAddingNew || editingAddress) {
     return (
       <div className="pb-8 mb-8 border-b border-neutral-200">
         <h2 className="text-lg font-semibold tracking-tight mb-6">{t('shipping.title')}</h2>
         {error && <p className="text-sm text-red-500 mb-4">{error}</p>}
         <AddressForm
-          onSave={handleSaveNewAddress}
-          onCancel={() => setIsAddingNew(false)}
+          key={editingAddress?.id ?? 'new'}
+          initialData={editingAddress}
+          onSave={handleSaveAddress}
+          onCancel={closeForm}
         />
-        {isSaving && <p className="text-sm text-neutral-500 mt-3">{t('savedAddress.saving')}</p>}
+        <p className="text-sm text-neutral-500 mt-3">
+          {isSaving ? t('savedAddress.saving') : t('savedAddress.saveFirst')}
+        </p>
       </div>
     );
   }
@@ -145,7 +230,7 @@ export function SavedAddressSelector() {
         <h2 className="text-lg font-semibold tracking-tight">{t('shipping.title')}</h2>
         <button
           type="button"
-          onClick={() => setIsAddingNew(true)}
+          onClick={() => openForm(null)}
           className="text-sm font-medium text-neutral-600 hover:text-neutral-900 transition-colors inline-flex items-center gap-1.5"
         >
           <Icon icon="solar:add-circle-linear" className="w-4 h-4" />
@@ -158,6 +243,7 @@ export function SavedAddressSelector() {
       <div className="space-y-3">
         {addresses.map((address) => {
           const isSelected = selectedId === address.id;
+          const complete = isComplete(address);
           const locationParts = [
             address.rajaongkirSubdistrict,
             address.rajaongkirDistrict,
@@ -201,9 +287,19 @@ export function SavedAddressSelector() {
                       {t('savedAddress.defaultBadge')}
                     </span>
                   )}
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      openForm(address);
+                    }}
+                    className="ml-auto text-xs font-medium text-neutral-500 hover:text-neutral-900 underline underline-offset-2"
+                  >
+                    {t('savedAddress.edit')}
+                  </button>
                 </div>
-                <p className="font-medium text-sm">{address.firstName} {address.lastName}</p>
-                <p className="text-sm text-neutral-500">{address.phone}</p>
+                <p className="font-medium text-sm">{`${address.firstName} ${address.lastName}`.trim()}</p>
+                <p className="text-sm text-neutral-500">{formatPhone(address.phone)}</p>
                 <p className="text-sm text-neutral-600 leading-relaxed">
                   {address.address1}
                   {address.address2 && <>, {address.address2}</>}
@@ -211,6 +307,12 @@ export function SavedAddressSelector() {
                   {location}
                   {address.rajaongkirPostalCode && <> {address.rajaongkirPostalCode}</>}
                 </p>
+                {!complete && (
+                  <p className="mt-2 text-xs text-red-500 flex items-center gap-1.5">
+                    <Icon icon="solar:danger-circle-linear" className="w-4 h-4 shrink-0" />
+                    {t('savedAddress.incomplete')}
+                  </p>
+                )}
               </div>
             </label>
           );

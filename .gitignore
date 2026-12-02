@@ -54,3 +54,4 @@ vitest.config.ts.timestamp-*
 
 # claude code local state (settings + worktree scratch)
 /.claude/
+phone-backfill-snapshot-*.json

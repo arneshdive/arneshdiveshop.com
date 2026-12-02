@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { cookies } from 'next/headers';
+import { transferGuestCartToUser } from '@/lib/queries/cart';
 import { z } from 'zod';
 import { db, users, type User } from '@/lib/db';
 import { eq } from 'drizzle-orm';
@@ -158,6 +160,15 @@ export async function POST(request: NextRequest) {
 
     await setSessionCookie(token);
     await clearAttempts(rateLimitKey);
+
+    // Bring along whatever they put in the cart before signing in (e.g. the
+    // OTP step in checkout). Best-effort: never fail the sign-in over it.
+    try {
+      const guestId = (await cookies()).get('guest_id')?.value;
+      if (guestId) await transferGuestCartToUser(guestId, user.id);
+    } catch (error) {
+      console.error('Failed to move guest cart to user:', error);
+    }
 
     return signedInResponse(user, emailVerified);
   } catch (error) {

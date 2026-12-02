@@ -23,6 +23,14 @@ vi.mock('@/lib/queries/cart', () => ({
   getCartByGuestId: mocks.getCart,
 }));
 vi.mock('@/lib/queries/checkout', () => mocks);
+const findUser = vi.hoisted(() => vi.fn());
+const rate = vi.hoisted(() => ({ allowed: true, record: vi.fn() }));
+vi.mock('@/lib/auth/rate-limit', () => ({
+  checkRateLimit: vi.fn(async () => ({ allowed: rate.allowed, remaining: 5, resetIn: 0 })),
+  recordFailedAttempt: rate.record,
+  getRateLimitHeaders: () => ({}),
+}));
+vi.mock('@/lib/db', () => ({ db: { query: { users: { findFirst: findUser } } }, users: { email: 'email' } }));
 
 import { POST } from './route';
 
@@ -70,12 +78,44 @@ describe('checkout address and phone contract', () => {
     mocks.getCheckoutSessionByGuestId.mockResolvedValue(null);
     mocks.createCheckoutSession.mockResolvedValue({ id: 'checkout-1' });
     mocks.getCheckoutSessionById.mockResolvedValue({ id: 'checkout-1' });
+    findUser.mockResolvedValue(undefined);
+    rate.allowed = true;
+  });
+
+  it('rate-limits signed-out checkouts once registered-email answers are spent', async () => {
+    rate.allowed = false;
+    const response = await post(domestic);
+    expect(response.status).toBe(429);
+    expect(mocks.createCheckoutSession).not.toHaveBeenCalled();
+  });
+
+  it('counts only registered-email answers against the limit', async () => {
+    await post(domestic);
+    expect(rate.record).not.toHaveBeenCalled();
+    findUser.mockResolvedValue({ id: 'user-1' });
+    await post(domestic);
+    expect(rate.record).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks a signed-out shopper to verify an already-registered email', async () => {
+    findUser.mockResolvedValue({ id: 'user-1' });
+    const response = await post(domestic);
+    expect(response.status).toBe(409);
+    expect((await response.json()).code).toBe('LOGIN_REQUIRED');
+    expect(mocks.createCheckoutSession).not.toHaveBeenCalled();
+  });
+
+  it('lets a signed-in shopper through even though their email is registered', async () => {
+    findUser.mockResolvedValue({ id: 'user-1' });
+    mocks.getSession.mockResolvedValue({ userId: 'user-1', role: 'customer' });
+    mocks.getCheckoutSessionByUserId.mockResolvedValue(null);
+    expect((await post(domestic)).status).toBe(200);
   });
 
   it('accepts the domestic UI payload with a null generic postal code', async () => {
     expect((await post(domestic)).status).toBe(200);
     expect(mocks.createCheckoutSession).toHaveBeenCalledWith(expect.objectContaining({
-      phone: '6281234567890',
+      phone: '+6281234567890',
       rajaongkirCityId: '501',
       postalCode: undefined,
     }));
@@ -107,7 +147,7 @@ describe('checkout address and phone contract', () => {
 
   it.each([
     ['ID', '0812-3456-7890', true],
-    ['ID', '+44 20 7946 0958', false],
+    ['ID', '+44 20 7946 0958', true], // any country's number is allowed for domestic shipping
     ['GB', '+44 (20) 7946 0958', true],
     ['SG', '6123 4567', true],
     ['GB', 'not-a-phone', false],

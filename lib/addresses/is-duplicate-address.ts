@@ -1,3 +1,5 @@
+import { isSamePhone } from '@/lib/phone';
+
 export interface AddressForDuplicateCheck {
   address1: string;
   rajaongkirCityId: string;
@@ -21,6 +23,7 @@ export function isDuplicateAddress(
     (address) =>
       normalize(address.address1) === normalize(candidate.address1) &&
       address.rajaongkirCityId === candidate.rajaongkirCityId &&
-      normalize(address.phone) === normalize(candidate.phone)
+      // "0812..." and "+62812..." are the same number
+      isSamePhone(address.phone, candidate.phone)
   );
 }

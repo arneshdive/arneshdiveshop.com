@@ -5,6 +5,8 @@ import { useTranslations } from 'next-intl';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { AnimatedButton } from '@/components/ui/animated-button';
 import { toast } from 'sonner';
+import { LocalizedPhoneInput } from '@/components/ui/localized-phone-input';
+import { isValidPhone } from '@/lib/phone';
 
 // Types matching API response
 interface UserProfile {
@@ -104,6 +106,9 @@ export default function SettingsPage() {
   const handleSave = () => {
     updateMutation.mutate({ firstName, lastName, phone });
   };
+
+  // Legacy values like "0812..." are valid too (lib/phone reads every format).
+  const phoneInvalid = phone.trim() !== '' && !isValidPhone(phone);
 
   const hasChanges = 
     firstName !== (profile?.firstName || '') ||
@@ -227,17 +232,20 @@ export default function SettingsPage() {
           <label className="block text-xs uppercase tracking-wider text-neutral-500 mb-2">
             {t('settings.profile.phone')} <span className="text-red-500">*</span>
           </label>
-          <input
-            type="tel"
+          <LocalizedPhoneInput
             value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            className="w-full md:max-w-md px-4 py-3 bg-white border border-neutral-200 rounded-xl text-sm focus:border-neutral-900 focus:outline-none transition-colors"
+            onChange={setPhone}
+            invalid={phoneInvalid}
+            className="md:max-w-md"
           />
+          {phoneInvalid && (
+            <p className="text-xs text-red-500 mt-1.5">{t('settings.profile.phoneInvalid')}</p>
+          )}
         </div>
 
         <AnimatedButton
           onClick={handleSave}
-          disabled={!hasChanges || updateMutation.isPending}
+          disabled={!hasChanges || phoneInvalid || updateMutation.isPending}
           className="px-6 py-2.5 text-sm w-full sm:w-auto"
         >
           {updateMutation.isPending ? t('settings.profile.saving') : t('settings.profile.save')}

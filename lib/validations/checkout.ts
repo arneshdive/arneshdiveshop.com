@@ -23,16 +23,21 @@ export const checkoutFormSchema = z
     firstName: z
       .string()
       .refine((v) => v.trim().length > 0, { params: { i18nKey: 'contact.firstNameRequired' } }),
-    lastName: z
-      .string()
-      .refine((v) => v.trim().length > 0, { params: { i18nKey: 'contact.lastNameRequired' } }),
+    // Optional: many Indonesians have a single name. Requiring it made saved
+    // addresses with an empty last name impossible to check out with.
+    lastName: z.string(),
     countryCode: z.string(),
     rajaongkirCityId: z.string().nullable(),
     intlCity: z.string(),
     intlPostalCode: z.string(),
     address1: z
       .string()
-      .refine((v) => v.trim().length > 0, { params: { i18nKey: 'shipping.address1Required' } }),
+      .refine((v) => v.trim().length > 0, { params: { i18nKey: 'shipping.address1Required' } })
+      // Same minimum as the server (app/api/checkout/route.ts) - a mismatch
+      // here meant a silent 400 at payment time.
+      .refine((v) => v.trim().length === 0 || v.trim().length >= 5, {
+        params: { i18nKey: 'shipping.address1TooShort' },
+      }),
   })
   .superRefine((data, ctx) => {
     if (data.phone.trim() && !isValidCheckoutPhone(data.phone, data.countryCode)) {

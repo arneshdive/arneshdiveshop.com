@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getSession } from '@/lib/auth/session';
 import { updateAddress, deleteAddress, getAddressById } from '@/lib/queries/addresses';
 import { getCustomerIdByUserId } from '@/lib/queries/profile';
+import { toE164 } from '@/lib/phone';
 
 // ============================================================================
 // GET /api/addresses/[id] - Get single address
@@ -65,11 +66,22 @@ export async function PUT(
 
     const body = await request.json();
 
+    // Phone is optional on update (e.g. only toggling isDefault), but if it's
+    // sent it must be valid; stored as E.164 - see lib/phone.
+    let phone: string | undefined;
+    if (body.phone !== undefined) {
+      const normalized = toE164(body.phone);
+      if (!normalized) {
+        return NextResponse.json({ error: 'Nomor telepon tidak valid' }, { status: 400 });
+      }
+      phone = normalized;
+    }
+
     const address = await updateAddress(id, customerId, {
       name: body.name,
       firstName: body.firstName,
       lastName: body.lastName,
-      phone: body.phone,
+      phone,
       address1: body.address1,
       address2: body.address2,
       rajaongkirCityId: body.rajaongkirCityId,

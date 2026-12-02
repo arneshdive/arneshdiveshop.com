@@ -1,31 +1,23 @@
+import { isValidPhone, toE164 } from '@/lib/phone';
+
 export function isValidEmail(email: string): boolean {
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   return emailRegex.test(email);
 }
 
-export function isValidPhone(phone: string): boolean {
-  // Indonesian mobile: 08xxxxxxxxxx or +62 8xxxxxxxxx
-  const phoneRegex = /^(\+62|62|0)8[1-9][0-9]{7,10}$/;
-  return phoneRegex.test(phone.replace(/\s|-/g, ''));
-}
-
-/** Checkout keeps Indonesian mobile rules locally and accepts overseas numbers
- * without changing their calling code. Formatting characters are ignored. */
-export function normalizeCheckoutPhone(phone: string, countryCode: string): string {
-  const compact = phone.trim().replace(/[\s().-]/g, '');
-  if (countryCode !== 'ID') return compact;
-
-  let digits = compact.replace(/^\+/, '');
-  if (digits.startsWith('0')) digits = `62${digits.slice(1)}`;
-  if (!digits.startsWith('62')) digits = `62${digits}`;
-  return digits;
-}
-
+/**
+ * Checkout phone rules - delegate to lib/phone (single source of truth).
+ * The phone input sends E.164 ("+6281234567890"); `countryCode` (the shipping
+ * country) is only used to read older values typed without a country code.
+ * Any country's number is accepted, e.g. an expat in Bali with a +44 number.
+ */
 export function isValidCheckoutPhone(phone: string, countryCode: string): boolean {
-  const normalized = normalizeCheckoutPhone(phone, countryCode);
-  return countryCode === 'ID'
-    ? isValidPhone(normalized)
-    : /^\+?\d{7,15}$/.test(normalized);
+  return isValidPhone(phone, countryCode);
+}
+
+/** E.164 for storage. Only call after `isValidCheckoutPhone` passed. */
+export function normalizeCheckoutPhone(phone: string, countryCode: string): string {
+  return toE164(phone, countryCode) ?? phone.trim();
 }
 
 export function isValidPostalCode(code: string): boolean {

@@ -1,5 +1,6 @@
 import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils/cn';
+import { formatPhone } from '@/lib/phone';
 
 interface Address {
   id: string;
@@ -59,7 +60,7 @@ export function AddressCard({ address, onSetDefault, onEdit, onDelete }: Address
       <p className="font-medium mb-1">
         {address.firstName} {address.lastName}
       </p>
-      <p className="text-sm text-neutral-500 mb-2">{address.phone}</p>
+      <p className="text-sm text-neutral-500 mb-2">{formatPhone(address.phone)}</p>
       <p className="text-sm text-neutral-600 leading-relaxed">
         {address.address1}
         {address.address2 && <>, {address.address2}</>}

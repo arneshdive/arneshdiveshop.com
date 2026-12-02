@@ -30,6 +30,11 @@ export interface CheckoutData {
   intlPostalCode: string;
   // API session tracking
   checkoutSessionId: string | null;
+  // Fingerprint of the contact/address fields the session above was created
+  // with (see getCheckoutSessionKey). If the shopper changes address after a
+  // session exists, the keys differ and a fresh session is created, so the
+  // order never ships to a previously selected address.
+  checkoutSessionKey: string | null;
 }
 
 interface TouchedFields {
@@ -78,7 +83,16 @@ const initialData: CheckoutData = {
   intlState: '',
   intlPostalCode: '',
   checkoutSessionId: null,
+  checkoutSessionKey: null,
 };
+
+export function getCheckoutSessionKey(data: CheckoutData): string {
+  return JSON.stringify([
+    data.email, data.phone, data.firstName, data.lastName,
+    data.address1, data.address2, data.notes, data.countryCode,
+    data.rajaongkirCityId, data.intlCity, data.intlState, data.intlPostalCode,
+  ]);
+}
 
 const initialTouched: TouchedFields = {
   email: false,

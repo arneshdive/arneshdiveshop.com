@@ -4,7 +4,7 @@ import { db } from '@/lib/db';
 import { shopSettings } from '@/lib/db/schema';
 import { eq } from 'drizzle-orm';
 import { validateCourierCodes } from '@/lib/queries/settings';
-import { normalizeWhatsAppNumber } from '@/lib/utils/format';
+import { toE164, toWhatsAppDigits } from '@/lib/phone';
 
 // GET /api/admin/settings - Fetch shop settings
 export async function GET() {
@@ -65,12 +65,21 @@ export async function PUT(request: Request) {
       }
     }
 
+    if (body.phone && !toE164(body.phone)) {
+      return NextResponse.json({ error: 'Nomor telepon toko tidak valid' }, { status: 400 });
+    }
+    if (body.whatsapp && !toE164(body.whatsapp)) {
+      return NextResponse.json({ error: 'Nomor WhatsApp tidak valid' }, { status: 400 });
+    }
+
     const updateData = {
       storeName: body.storeName,
       email: body.email,
-      phone: body.phone,
-      // Normalize WhatsApp: remove dashes, convert 08xx to 628xx
-      whatsapp: body.whatsapp ? normalizeWhatsAppNumber(body.whatsapp) : undefined,
+      // Phone stored as E.164 like every other phone (lib/phone); an
+      // unparseable value is kept as typed rather than silently dropped.
+      phone: body.phone ? (toE164(body.phone) ?? undefined) : body.phone,
+      // WhatsApp stays digits-only ("6281234567890") - it's used in wa.me links
+      whatsapp: body.whatsapp ? toWhatsAppDigits(body.whatsapp) : undefined,
       businessHours: body.businessHours,
       rajaongkirCityId: body.rajaongkirCityId || null,
       rajaongkirCityName: body.rajaongkirCityName || null,

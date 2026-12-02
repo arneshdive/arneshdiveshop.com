@@ -10,6 +10,7 @@ import { Pagination } from '@/components/ui/pagination';
 import { formatDistanceToNow, format } from 'date-fns';
 import { id as idLocale } from 'date-fns/locale';
 import type { UserRole } from '@/lib/db/schema';
+import { formatPhone } from '@/lib/phone';
 
 function formatRelativeTime(dateString: Date | string): string {
   return formatDistanceToNow(new Date(dateString), { addSuffix: true, locale: idLocale });
@@ -380,7 +381,7 @@ function UserDetailDrawer({
                       {user.customer.phone && (
                         <div className="flex items-center gap-3">
                           <Icon icon="solar:phone-linear" className="w-4 h-4 text-neutral-400" />
-                          <span className="text-sm text-neutral-700">{user.customer.phone}</span>
+                          <span className="text-sm text-neutral-700">{formatPhone(user.customer.phone)}</span>
                         </div>
                       )}
                     </div>

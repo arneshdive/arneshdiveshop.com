@@ -1,4 +1,4 @@
-import { db, carts, cartItems, products, productVariants } from '@/lib/db';
+import { db, carts, cartItems, checkoutSessions, products, productVariants } from '@/lib/db';
 import { eq, and, isNull, asc } from 'drizzle-orm';
 
 const MAX_QUANTITY = 99;
@@ -388,10 +388,23 @@ export async function transferGuestCartToUser(
   // Get or create user cart
   const userCartId = await getOrCreateCart(userId);
 
-  // Transfer items
+  // Transfer items (quantities add up if the user's cart already has them).
+  // One unavailable product mustn't drop the rest.
   for (const item of guestCart.items) {
-    await addCartItem(userCartId, item.productId, item.variantId || undefined, item.quantity);
+    try {
+      await addCartItem(userCartId, item.productId, item.variantId || undefined, item.quantity);
+    } catch (error) {
+      console.error('Skipped guest cart item on transfer:', item.productId, error);
+    }
   }
+
+  // Checkout sessions reference the cart (no ON DELETE), so the delete below
+  // would fail - and the next sign-in would add the same items again. Point
+  // them at the user's cart, which now holds those items.
+  await db
+    .update(checkoutSessions)
+    .set({ cartId: userCartId, updatedAt: new Date() })
+    .where(eq(checkoutSessions.cartId, guestCart.id));
 
   // Delete guest cart
   await db.delete(carts).where(eq(carts.id, guestCart.id));

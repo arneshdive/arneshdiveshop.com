@@ -7,13 +7,21 @@ import {
   type CheckoutSessionWithCart,
 } from '@/lib/queries/checkout';
 import { getPaymentProvider, type PaymentProviderName } from '@/lib/payment';
-import { db, orders, payments, orderItems } from '@/lib/db';
+import { db, orders, payments, orderItems, orderStatusHistory } from '@/lib/db';
 import { eq } from 'drizzle-orm';
 import { createAccountFromCheckout } from '@/lib/auth/seamless-signup';
 import { calculateShippingRates } from '@/lib/shipping/calculator';
 import { calculateInternationalShippingRates } from '@/lib/shipping/fedex';
 import { sendOrderEmail } from '@/lib/email';
 import { saveAddressFromOrder } from '@/lib/queries/addresses';
+import { MIDTRANS_EXPIRY_HOURS } from '@/lib/payment/midtrans';
+import {
+  currentAttempt,
+  midtransOrderIdFor,
+  paymentDeadline,
+  type MidtransPaymentMetadata,
+} from '@/lib/payment/midtrans-outcome';
+import { syncMidtransPayment } from '@/lib/payment/midtrans-sync';
 
 const createPaymentSchema = z.object({
   checkoutSessionId: z.string().min(1, 'Checkout session ID is required'),
@@ -137,16 +145,39 @@ export async function POST(request: NextRequest) {
     // IDEMPOTENCY CHECK: Reuse or re-open an existing order/payment
     // ============================================================
     // Use checkoutSessionId as the idempotency key
-    const existingOrder = await db.query.orders.findFirst({
-      where: eq(orders.idempotencyKey, checkoutSessionId),
-      with: {
-        payments: true,
-      },
-    });
-    const existingPayment = existingOrder?.payments[0];
+    const findExisting = () =>
+      db.query.orders.findFirst({
+        where: eq(orders.idempotencyKey, checkoutSessionId),
+        with: {
+          payments: true,
+        },
+      });
+    let existingOrder = await findExisting();
+    let existingPayment = existingOrder?.payments[0];
+
+    // Before handing back a "still pending" Midtrans transaction, ask Midtrans
+    // whether it actually is - it may have expired or even been paid already.
+    if (existingOrder && existingPayment?.provider === 'midtrans' && existingPayment.status === 'pending') {
+      try {
+        const sync = await syncMidtransPayment(existingOrder.id, { source: 'checkout' });
+        if (sync.changed) {
+          existingOrder = await findExisting();
+          existingPayment = existingOrder?.payments[0];
+        }
+      } catch (error) {
+        console.error('Midtrans sync before payment reuse failed:', error);
+      }
+    }
 
     if (existingOrder && existingPayment) {
-      if (existingPayment.status === 'pending') {
+      // A pending Snap transaction past its deadline can't be paid any more
+      // (Midtrans would just show "expired") - open a new attempt instead.
+      const pendingButOverdue =
+        existingPayment.status === 'pending' &&
+        existingPayment.provider === 'midtrans' &&
+        paymentDeadline(existingPayment).getTime() <= Date.now();
+
+      if (existingPayment.status === 'pending' && !pendingButOverdue) {
         // Previous Snap transaction is still open (user closed the popup
         // without paying) - hand back the same token instead of creating
         // a duplicate order.
@@ -165,7 +196,12 @@ export async function POST(request: NextRequest) {
         }
       }
 
-      if (existingPayment.status === 'failed' || existingPayment.status === 'expired') {
+      if (
+        existingPayment.status === 'failed' ||
+        existingPayment.status === 'expired' ||
+        existingPayment.status === 'cancelled' ||
+        pendingButOverdue
+      ) {
         // Previous transaction was denied/expired - open a fresh transaction
         // against the SAME order, using the SAME provider/currency it was
         // originally created with (switching provider mid-order would mean
@@ -173,8 +209,14 @@ export async function POST(request: NextRequest) {
         const retryProvider = existingPayment.provider as PaymentProviderName;
         const retryCurrency = existingOrder.currency as 'IDR' | 'USD';
         const paymentProvider = getPaymentProvider(retryProvider);
+        // Midtrans rejects a reused order_id, so each retry is a new attempt.
+        const previousMetadata = (existingPayment.metadata ?? {}) as MidtransPaymentMetadata;
+        const attempt = retryProvider === 'midtrans' ? currentAttempt(previousMetadata) + 1 : 1;
+        const providerOrderId =
+          retryProvider === 'midtrans' ? midtransOrderIdFor(existingOrder.id, attempt) : undefined;
         const transaction = await paymentProvider.createTransaction({
           orderId: existingOrder.id,
+          providerOrderId,
           orderNumber: existingOrder.orderNumber,
           amountCents: existingOrder.totalCents,
           currency: retryCurrency,
@@ -200,21 +242,35 @@ export async function POST(request: NextRequest) {
           .set({
             status: 'pending',
             providerTransactionId: transaction.providerTransactionId,
+            paymentMethod: null,
+            paidAt: null,
+            expiredAt:
+              retryProvider === 'midtrans'
+                ? new Date(Date.now() + MIDTRANS_EXPIRY_HOURS * 60 * 60 * 1000)
+                : null,
             metadata: {
               snapToken: transaction.token,
               redirectUrl: transaction.redirectUrl,
+              ...(retryProvider === 'midtrans' ? { midtransOrderId: providerOrderId, attempt } : {}),
             },
             updatedAt: new Date(),
           })
           .where(eq(payments.id, existingPayment.id));
 
-        // The webhook cancelled the order on the prior failure/expiry -
-        // a new transaction is now in flight, so reopen it.
+        // The prior failure/expiry cancelled the order - a new transaction
+        // is now in flight, so reopen it.
         if (existingOrder.status === 'cancelled') {
-          await db
-            .update(orders)
-            .set({ status: 'pending_payment', updatedAt: new Date() })
-            .where(eq(orders.id, existingOrder.id));
+          await db.batch([
+            db
+              .update(orders)
+              .set({ status: 'pending_payment', updatedAt: new Date() })
+              .where(eq(orders.id, existingOrder.id)),
+            db.insert(orderStatusHistory).values({
+              orderId: existingOrder.id,
+              status: 'pending_payment',
+              note: 'Customer mencoba membayar ulang',
+            }),
+          ]);
         }
 
         await markCheckoutSessionPaymentPending(checkoutSessionId);
@@ -444,9 +500,14 @@ export async function POST(request: NextRequest) {
       provider,
       providerTransactionId: transaction.providerTransactionId,
       idempotencyKey: idempotencyKeyPayment,
+      expiredAt:
+        provider === 'midtrans'
+          ? new Date(Date.now() + MIDTRANS_EXPIRY_HOURS * 60 * 60 * 1000)
+          : null,
       metadata: {
         snapToken: transaction.token,
         redirectUrl: transaction.redirectUrl,
+        ...(provider === 'midtrans' ? { midtransOrderId: orderId, attempt: 1 } : {}),
       },
     });
 

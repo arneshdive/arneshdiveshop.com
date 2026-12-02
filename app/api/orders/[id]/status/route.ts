@@ -91,32 +91,29 @@ export async function PATCH(
       }, { status: 400 });
     }
     
-    // Update order status and create audit entry in a transaction
-    const result = await db.transaction(async (tx) => {
-      // Update order status
-      const [updatedOrder] = await tx
+    // Update order status and create audit entry atomically. The neon-http
+    // driver has no db.transaction() (it throws), but db.batch() runs both
+    // statements in one DB transaction.
+    const [[result]] = await db.batch([
+      db
         .update(orders)
         .set({
           status: newStatus,
           updatedAt: new Date(),
         })
         .where(eq(orders.id, orderId))
-        .returning();
-      
-      if (!updatedOrder) {
-        throw new Error('Failed to update order');
-      }
-      
-      // Create audit history entry
-      await tx.insert(orderStatusHistory).values({
+        .returning(),
+      db.insert(orderStatusHistory).values({
         orderId,
         status: newStatus,
         note: note || null,
         changedBy: session.userId,
-      });
-      
-      return updatedOrder;
-    });
+      }),
+    ]);
+
+    if (!result) {
+      throw new Error('Failed to update order');
+    }
     
     return NextResponse.json({ 
       order: result,

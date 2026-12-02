@@ -5,6 +5,7 @@ import {
   listOrders,
   getCustomerIdByUserId,
 } from '@/lib/queries/orders';
+import { refreshPendingMidtransOrders } from '@/lib/payment/midtrans-sync';
 
 // ============================================================================
 // GET /api/orders - List orders
@@ -22,7 +23,11 @@ export async function GET(request: NextRequest) {
     
     // Admin can see all orders
     if (session?.role === 'admin' || session?.role === 'super_admin') {
-      const result = await listOrders({ page, pageSize, status });
+      let result = await listOrders({ page, pageSize, status });
+      // Refresh still-pending Midtrans payments on this page, then re-read.
+      if (await refreshPendingMidtransOrders(result.orders, 'admin')) {
+        result = await listOrders({ page, pageSize, status });
+      }
       return NextResponse.json(result);
     }
     
@@ -40,13 +45,12 @@ export async function GET(request: NextRequest) {
         });
       }
       
-      const result = await listOrders({
-        page,
-        pageSize,
-        customerId,
-        status,
-      });
-      
+      const query = { page, pageSize, customerId, status };
+      let result = await listOrders(query);
+      if (await refreshPendingMidtransOrders(result.orders, 'customer')) {
+        result = await listOrders(query);
+      }
+
       return NextResponse.json(result);
     }
     

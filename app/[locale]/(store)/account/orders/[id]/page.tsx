@@ -149,6 +149,26 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
     fetchOrder();
   }, [resolvedParams.id, t]);
 
+  // While payment is pending, re-check quietly (the API asks Midtrans) so the
+  // page flips to "paid"/"expired" without a manual reload.
+  const pendingPayment =
+    order?.status === 'pending_payment' && order.payments[0]?.status === 'pending';
+  useEffect(() => {
+    if (!pendingPayment) return;
+    const interval = setInterval(async () => {
+      if (document.visibilityState !== 'visible') return;
+      try {
+        const response = await fetch(`/api/orders/${resolvedParams.id}`, { cache: 'no-store' });
+        if (!response.ok) return;
+        const data = await response.json();
+        if (data.order) setOrder(data.order);
+      } catch {
+        // Ignore - next tick will try again.
+      }
+    }, 20000);
+    return () => clearInterval(interval);
+  }, [pendingPayment, resolvedParams.id]);
+
   // Loading state
   if (loading) {
     return (

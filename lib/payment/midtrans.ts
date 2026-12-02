@@ -4,7 +4,6 @@ import type {
   CreateTransactionInput,
   CreateTransactionResult,
   WebhookPayload,
-  WebhookResult,
   PaymentStatusType,
 } from './types';
 
@@ -45,6 +44,67 @@ interface TransactionRequestBody {
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { Snap, CoreApi } = require('midtrans-client');
+
+/** How long a Snap transaction stays payable. Also stored as payments.expiredAt. */
+export const MIDTRANS_EXPIRY_HOURS = 24;
+
+/**
+ * Midtrans sends timestamps as "YYYY-MM-DD HH:mm:ss" in Jakarta time (WIB, UTC+7)
+ * with no offset. Returns null for anything unparseable.
+ */
+export function parseMidtransTime(value: unknown): Date | null {
+  if (typeof value !== 'string' || !value.trim()) return null;
+  const date = new Date(`${value.trim().replace(' ', 'T')}+07:00`);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+/**
+ * Normalized result of Midtrans' GET /v2/<order_id>/status.
+ */
+export interface MidtransTransactionStatus {
+  orderId: string;
+  transactionStatus: string;
+  statusCode: string | undefined;
+  paymentType: string | undefined;
+  transactionId: string | undefined;
+  grossAmount: string | undefined;
+  fraudStatus: string | undefined;
+  transactionTime: Date | null;
+  settlementTime: Date | null;
+  expiryTime: Date | null;
+  vaNumbers: { bank: string; va_number: string }[] | undefined;
+  permataVaNumber: string | undefined;
+  billKey: string | undefined;
+  billerCode: string | undefined;
+}
+
+/**
+ * Map a raw Midtrans HTTP notification body (snake_case, as Midtrans sends it)
+ * to our WebhookPayload. Returns null when required fields are missing.
+ */
+export function parseMidtransNotification(body: unknown): WebhookPayload | null {
+  if (!body || typeof body !== 'object') return null;
+  const b = body as Record<string, unknown>;
+  const str = (v: unknown) => (typeof v === 'string' ? v : typeof v === 'number' ? String(v) : undefined);
+
+  const orderId = str(b.order_id);
+  const transactionStatus = str(b.transaction_status);
+  const grossAmount = str(b.gross_amount);
+  const signatureKey = str(b.signature_key);
+  if (!orderId || !transactionStatus || !grossAmount || !signatureKey) return null;
+
+  return {
+    orderId,
+    transactionId: str(b.transaction_id) ?? '',
+    transactionStatus,
+    paymentType: str(b.payment_type) ?? '',
+    grossAmount,
+    fraudStatus: str(b.fraud_status),
+    statusCode: str(b.status_code),
+    signatureKey,
+    transactionTime: str(b.transaction_time) ?? '',
+  };
+}
 
 /**
  * Midtrans Snap API Client
@@ -89,7 +149,7 @@ class MidtransProvider implements PaymentProvider {
 
     const parameter: TransactionRequestBody = {
       transaction_details: {
-        order_id: input.orderId,
+        order_id: input.providerOrderId ?? input.orderId,
         gross_amount: grossAmount,
       },
       customer_details: {
@@ -128,10 +188,9 @@ class MidtransProvider implements PaymentProvider {
       callbacks: {
         finish: `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/checkout/callback`,
       },
-      // Custom expiry (24 hours)
       expiry: {
         unit: 'hours',
-        duration: 24,
+        duration: MIDTRANS_EXPIRY_HOURS,
       },
     };
 
@@ -145,7 +204,7 @@ class MidtransProvider implements PaymentProvider {
       return {
         token: transaction.token,
         redirectUrl: transaction.redirect_url,
-        providerTransactionId: input.orderId, // Midtrans uses order_id as transaction reference
+        providerTransactionId: input.providerOrderId ?? input.orderId, // Midtrans uses order_id as transaction reference
       };
     } catch (error) {
       console.error('Midtrans createTransaction error:', error);
@@ -159,20 +218,19 @@ class MidtransProvider implements PaymentProvider {
    */
   verifyWebhookSignature(payload: WebhookPayload): boolean {
     const { orderId, grossAmount, transactionStatus, signatureKey } = payload;
-    
-    // Status code mapping for verified status
-    const statusCode = this.getStatusCode(transactionStatus);
-    
+
+    // Midtrans signs the status_code it actually sent; only guess it from the
+    // transaction status if the notification somehow lacks one.
+    const statusCode = payload.statusCode ?? this.getStatusCode(transactionStatus);
+
     // Build the signature string: order_id + status_code + gross_amount + server_key
     const signatureString = `${orderId}${statusCode}${grossAmount}${this.serverKey}`;
-    
-    // Compute SHA-512 hash
-    const computedSignature = crypto
-      .createHash('sha512')
-      .update(signatureString)
-      .digest('hex');
 
-    return computedSignature === signatureKey;
+    const computed = crypto.createHash('sha512').update(signatureString).digest('hex');
+    if (typeof signatureKey !== 'string' || signatureKey.length !== computed.length) {
+      return false;
+    }
+    return crypto.timingSafeEqual(Buffer.from(computed), Buffer.from(signatureKey));
   }
 
   /**
@@ -221,19 +279,35 @@ class MidtransProvider implements PaymentProvider {
   }
 
   /**
-   * Get transaction status from Midtrans API
-   * Used for manual sync when webhook fails
+   * Get transaction status from Midtrans' Core API.
+   * Returns null when Midtrans has no transaction for this order_id - which is
+   * the normal case when the customer never picked a payment method in Snap.
    */
-  async getTransactionStatus(orderId: string) {
-    const response = await this.coreApi.transaction.status(orderId);
+  async getTransactionStatus(orderId: string): Promise<MidtransTransactionStatus | null> {
+    let response;
+    try {
+      response = await this.coreApi.transaction.status(orderId);
+    } catch (error) {
+      const httpStatus = Number((error as { httpStatusCode?: unknown })?.httpStatusCode);
+      if (httpStatus === 404) return null;
+      throw error;
+    }
 
     return {
+      orderId: response.order_id ?? orderId,
       transactionStatus: response.transaction_status,
+      statusCode: response.status_code,
       paymentType: response.payment_type,
       transactionId: response.transaction_id,
-      transactionTime: response.transaction_time,
       grossAmount: response.gross_amount,
       fraudStatus: response.fraud_status,
+      transactionTime: parseMidtransTime(response.transaction_time),
+      settlementTime: parseMidtransTime(response.settlement_time),
+      expiryTime: parseMidtransTime(response.expiry_time),
+      vaNumbers: Array.isArray(response.va_numbers) ? response.va_numbers : undefined,
+      permataVaNumber: response.permata_va_number,
+      billKey: response.bill_key,
+      billerCode: response.biller_code,
     };
   }
 
@@ -271,41 +345,5 @@ export function getMidtransProvider(): MidtransProvider {
   return midtransProvider;
 }
 
-/**
- * Process webhook notification from Midtrans
- */
-export async function processWebhookNotification(
-  payload: WebhookPayload,
-  provider: PaymentProvider = getMidtransProvider()
-): Promise<WebhookResult> {
-  // Verify signature
-  const isSignatureValid = provider.verifyWebhookSignature(payload);
-  
-  if (!isSignatureValid) {
-    return {
-      success: false,
-      orderId: payload.orderId,
-      transactionId: payload.transactionId,
-      paymentStatus: 'failed',
-      error: 'Invalid webhook signature',
-    };
-  }
-
-  // Map payment status
-  const paymentStatus = provider.mapTransactionStatus(
-    payload.transactionStatus,
-    payload.fraudStatus
-  );
-
-  return {
-    success: true,
-    orderId: payload.orderId,
-    transactionId: payload.transactionId,
-    paymentStatus,
-    paymentMethod: payload.paymentType,
-    paidAt: paymentStatus === 'paid' ? new Date(payload.transactionTime) : undefined,
-  };
-}
-
 // Re-export types
-export type { PaymentProvider, CreateTransactionInput, CreateTransactionResult, WebhookPayload, WebhookResult, PaymentStatusType };
+export type { PaymentProvider, CreateTransactionInput, CreateTransactionResult, WebhookPayload, PaymentStatusType };

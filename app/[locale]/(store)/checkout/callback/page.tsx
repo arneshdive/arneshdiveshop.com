@@ -13,39 +13,51 @@ function CheckoutCallbackContent() {
   const router = useRouter();
   const t = useTranslations('checkout');
   const [status, setStatus] = useState<PaymentStatus>('loading');
-  const [orderId, setOrderId] = useState<string | null>(null);
+  // Retry attempts are sent to Midtrans as "<orderId>_r<n>".
+  const orderId = searchParams.get('order_id')?.split('_r')[0] ?? null;
 
-  // Derive payment status once from Midtrans redirect params and drive the
-  // UI state from them. These setState calls run synchronously in the effect
-  // because the callback page only needs to parse the URL a single time.
-  /* eslint-disable react-hooks/set-state-in-effect */
+  // The redirect URL's ?transaction_status= is only a hint - anyone can type
+  // it. The real status comes from our API, which asks Midtrans directly.
+  // While it's still pending (e.g. a VA not paid yet), keep checking for a bit.
   useEffect(() => {
-    const orderIdParam = searchParams.get('order_id');
-    const transactionStatus = searchParams.get('transaction_status');
-    const statusCode = searchParams.get('status_code');
-
-    if (!orderIdParam) {
+    if (!orderId) {
       router.push('/account');
       return;
     }
+    const id = orderId;
 
-    setOrderId(orderIdParam);
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let attempts = 0;
 
-    // Determine payment status from Midtrans callback params
-    if (transactionStatus === 'settlement' || transactionStatus === 'capture') {
-      setStatus('success');
-    } else if (transactionStatus === 'pending') {
-      setStatus('pending');
-    } else if (['deny', 'cancel', 'expire'].includes(transactionStatus || '')) {
-      setStatus('failed');
-    } else if (statusCode === '200' || statusCode === '201') {
-      // Fallback: 200 = success, 201 = pending
-      setStatus(statusCode === '200' ? 'success' : 'pending');
-    } else {
-      setStatus('failed');
+    async function check() {
+      attempts++;
+      let next: PaymentStatus = 'pending';
+      try {
+        const response = await fetch(`/api/orders/${encodeURIComponent(id)}`, { cache: 'no-store' });
+        if (response.ok) {
+          const data = await response.json();
+          const paymentStatus: string | undefined = data.order?.payments?.[0]?.status;
+          if (paymentStatus === 'paid') next = 'success';
+          else if (paymentStatus === 'pending' || !paymentStatus) next = 'pending';
+          else next = 'failed';
+        }
+      } catch {
+        // Network hiccup - show pending rather than guessing.
+      }
+      if (cancelled) return;
+      setStatus(next);
+      if (next === 'pending' && attempts < 12) {
+        timer = setTimeout(check, 5000);
+      }
     }
-  }, [searchParams, router]);
-  /* eslint-enable react-hooks/set-state-in-effect */
+
+    check();
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+    };
+  }, [orderId, router]);
 
   if (status === 'loading') {
     return (

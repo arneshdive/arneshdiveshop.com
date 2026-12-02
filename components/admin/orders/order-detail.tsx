@@ -10,7 +10,16 @@ import { cn } from '@/lib/utils/cn';
 import { productImageUrl } from '@/lib/utils/product-image';
 import type { OrderStatus } from '@/lib/db/schema';
 
-type PaymentStatus = 'pending' | 'paid' | 'failed' | 'expired';
+type PaymentStatus = 'pending' | 'paid' | 'failed' | 'expired' | 'cancelled' | 'refunded';
+
+const paymentStatusLabel: Record<PaymentStatus, { label: string; className: string }> = {
+  pending: { label: 'Menunggu', className: 'text-amber-600' },
+  paid: { label: 'Dibayar', className: 'text-green-600' },
+  failed: { label: 'Gagal', className: 'text-red-600' },
+  expired: { label: 'Kadaluarsa', className: 'text-red-600' },
+  cancelled: { label: 'Dibatalkan', className: 'text-red-600' },
+  refunded: { label: 'Dikembalikan', className: 'text-neutral-500' },
+};
 
 // Valid status transitions
 // Note: pending_payment -> processing is NOT allowed manually
@@ -191,12 +200,13 @@ export function OrderDetail({ order, onStatusUpdate }: OrderDetailProps) {
       }
 
       const result = await response.json();
-      
-      if (result.message === 'Status sudah sinkron dengan Midtrans') {
-        toast.info(result.message);
-      } else {
-        toast.success(`Status diperbarui: ${result.previousPaymentStatus} → ${result.newPaymentStatus}`);
+
+      if (result.changed) {
+        const label = paymentStatusLabel[result.paymentStatus as PaymentStatus]?.label ?? result.paymentStatus;
+        toast.success(`Status pembayaran diperbarui: ${label}`);
         onStatusUpdate?.();
+      } else {
+        toast.info(result.message);
       }
     } catch (error) {
       console.error('Error syncing payment:', error);
@@ -445,10 +455,9 @@ export function OrderDetail({ order, onStatusUpdate }: OrderDetailProps) {
             <span className="text-sm text-neutral-500">Status</span>
             <span className={cn(
               'text-sm font-medium',
-              order.payments[0]?.status === 'paid' ? 'text-green-600' :
-              order.payments[0]?.status === 'expired' || order.payments[0]?.status === 'failed' ? 'text-red-600' : 'text-amber-600'
+              paymentStatusLabel[order.payments[0]?.status ?? 'pending']?.className ?? 'text-amber-600'
             )}>
-              {order.payments[0]?.status === 'paid' ? 'Dibayar' : order.payments[0]?.status === 'expired' ? 'Kadaluarsa' : order.payments[0]?.status === 'failed' ? 'Gagal' : 'Menunggu'}
+              {paymentStatusLabel[order.payments[0]?.status ?? 'pending']?.label ?? 'Menunggu'}
             </span>
           </div>
           <div className="flex items-center justify-between mt-2">

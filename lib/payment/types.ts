@@ -5,6 +5,12 @@
 
 export interface CreateTransactionInput {
   orderId: string;
+  /**
+   * The order_id sent to the provider, when it differs from our order id.
+   * Midtrans refuses to reuse an order_id, so a retry after an expired/failed
+   * attempt goes out as `<orderId>_r<attempt>` (see lib/payment/midtrans-sync.ts).
+   */
+  providerOrderId?: string;
   orderNumber: string;
   amountCents: number;
   currency: string;
@@ -44,6 +50,8 @@ export interface WebhookPayload {
   paymentType: string;
   grossAmount: string;
   fraudStatus?: string;
+  /** Midtrans' status_code as sent in the notification - part of the signed string. */
+  statusCode?: string;
   signatureKey: string;
   transactionTime: string;
 }

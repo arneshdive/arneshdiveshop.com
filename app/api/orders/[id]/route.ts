@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getSession } from '@/lib/auth/session';
 import { getOrderById, getOrderByNumber, getCustomerIdByUserId } from '@/lib/queries/orders';
 import { getPublicShopSettings } from '@/lib/queries/settings';
+import { refreshPendingMidtransOrders } from '@/lib/payment/midtrans-sync';
 
 // ============================================================================
 // GET /api/orders/[id] - Get order details
@@ -25,35 +26,34 @@ export async function GET(
     if (!order) {
       return NextResponse.json({ error: 'Order not found' }, { status: 404 });
     }
-    
-    // Authorization check
-    // Admin can view any order
-    if (session?.role === 'admin' || session?.role === 'super_admin') {
-      const shopSettings = await getPublicShopSettings();
-      return NextResponse.json({ order, shopSettings });
-    }
-    
+
+    const isAdmin = session?.role === 'admin' || session?.role === 'super_admin';
+    let authorized = isAdmin;
+
     // Logged-in customer can view their own orders
-    if (session?.userId) {
+    if (!authorized && session?.userId) {
       const customerId = await getCustomerIdByUserId(session.userId);
-      
-      if (customerId === order.customerId) {
-        const shopSettings = await getPublicShopSettings();
-        return NextResponse.json({ order, shopSettings });
-      }
+      authorized = customerId === order.customerId;
     }
-    
+
     // Guest checkout - allow access if they have the order number and matching email
-    // This is secure because order numbers are unique and not easily guessable
-    const { searchParams } = new URL(request.url);
-    const email = searchParams.get('email');
-    
-    if (email && email.toLowerCase() === order.customer.email.toLowerCase()) {
-      const shopSettings = await getPublicShopSettings();
-      return NextResponse.json({ order, shopSettings });
+    if (!authorized) {
+      const email = new URL(request.url).searchParams.get('email');
+      authorized = !!email && email.toLowerCase() === order.customer.email.toLowerCase();
     }
-    
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
+
+    if (!authorized) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
+    }
+
+    // While the payment is still pending, ask Midtrans directly instead of
+    // relying only on the webhook having arrived.
+    if (await refreshPendingMidtransOrders([order], isAdmin ? 'admin' : 'customer')) {
+      order = (await getOrderById(order.id)) ?? order;
+    }
+
+    const shopSettings = await getPublicShopSettings();
+    return NextResponse.json({ order, shopSettings });
   } catch (error) {
     console.error('Error fetching order:', error);
     return NextResponse.json(

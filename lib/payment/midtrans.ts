@@ -117,6 +117,14 @@ class MidtransProvider implements PaymentProvider {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   private coreApi: any;
   private serverKey: string;
+  /**
+   * Keys accepted for notification signatures. Since 28 Oct 2026 Midtrans signs
+   * notifications with a separate "Signature Secret Key" (Settings -> Access Keys),
+   * not the Server Key. A previous key can be set too, so notifications keep
+   * verifying while the key is being rotated. Falls back to the Server Key for
+   * accounts whose keys never diverged.
+   */
+  private signatureKeys: string[];
   private isProduction: boolean;
 
   constructor() {
@@ -126,6 +134,12 @@ class MidtransProvider implements PaymentProvider {
     if (!this.serverKey) {
       throw new Error('MIDTRANS_SERVER_KEY is not configured');
     }
+
+    const configuredSignatureKeys = [
+      process.env.MIDTRANS_SIGNATURE_KEY,
+      process.env.MIDTRANS_SIGNATURE_KEY_PREVIOUS,
+    ].filter((k): k is string => !!k && k.trim().length > 0);
+    this.signatureKeys = configuredSignatureKeys.length > 0 ? configuredSignatureKeys : [this.serverKey];
 
     this.snap = new Snap({
       isProduction: this.isProduction,
@@ -214,7 +228,7 @@ class MidtransProvider implements PaymentProvider {
 
   /**
    * Verify webhook signature from Midtrans
-   * Uses SHA-512 hash of order_id, status_code, gross_amount, and server_key
+   * Uses SHA-512 hash of order_id, status_code, gross_amount, and the signature secret key
    */
   verifyWebhookSignature(payload: WebhookPayload): boolean {
     const { orderId, grossAmount, transactionStatus, signatureKey } = payload;
@@ -223,14 +237,18 @@ class MidtransProvider implements PaymentProvider {
     // transaction status if the notification somehow lacks one.
     const statusCode = payload.statusCode ?? this.getStatusCode(transactionStatus);
 
-    // Build the signature string: order_id + status_code + gross_amount + server_key
-    const signatureString = `${orderId}${statusCode}${grossAmount}${this.serverKey}`;
-
-    const computed = crypto.createHash('sha512').update(signatureString).digest('hex');
-    if (typeof signatureKey !== 'string' || signatureKey.length !== computed.length) {
+    if (typeof signatureKey !== 'string' || signatureKey.length !== 128) {
       return false;
     }
-    return crypto.timingSafeEqual(Buffer.from(computed), Buffer.from(signatureKey));
+
+    // SHA-512(order_id + status_code + gross_amount + signature secret key)
+    return this.signatureKeys.some((key) => {
+      const computed = crypto
+        .createHash('sha512')
+        .update(`${orderId}${statusCode}${grossAmount}${key}`)
+        .digest('hex');
+      return crypto.timingSafeEqual(Buffer.from(computed), Buffer.from(signatureKey));
+    });
   }
 
   /**

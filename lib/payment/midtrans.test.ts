@@ -73,6 +73,22 @@ describe('verifyWebhookSignature', () => {
     expect(getMidtransProvider().verifyWebhookSignature(p)).toBe(true);
   });
 
+  it('accepts the separate Signature Secret Key, including a previous one during rotation', async () => {
+    const original = { ...process.env };
+    process.env.MIDTRANS_SIGNATURE_KEY = 'sig-new';
+    process.env.MIDTRANS_SIGNATURE_KEY_PREVIOUS = 'sig-old';
+    const { vi } = await import('vitest');
+    vi.resetModules();
+    const fresh = (await import('./midtrans')).getMidtransProvider();
+    const signWith = (k: string) =>
+      crypto.createHash('sha512').update(`${ORDER_ID}200150000.00${k}`).digest('hex');
+    const body = (sig: string) => parseMidtransNotification({ ...notification(), signature_key: sig })!;
+    expect(fresh.verifyWebhookSignature(body(signWith('sig-new')))).toBe(true);
+    expect(fresh.verifyWebhookSignature(body(signWith('sig-old')))).toBe(true);
+    expect(fresh.verifyWebhookSignature(body(signWith(SERVER_KEY)))).toBe(false);
+    process.env = original;
+  });
+
   it('rejects a tampered amount or forged signature', () => {
     const forged = { ...notification(), gross_amount: '1.00' };
     expect(getMidtransProvider().verifyWebhookSignature(parseMidtransNotification(forged)!)).toBe(false);

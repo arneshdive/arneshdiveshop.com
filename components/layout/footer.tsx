@@ -130,6 +130,7 @@ export async function Footer() {
               <Link href="/kontak" className="hover:text-white transition-colors"><AnimatedUnderline>{t('contact')}</AnimatedUnderline></Link>
               <Link href="/tentang-kami" className="hover:text-white transition-colors"><AnimatedUnderline>{t('about')}</AnimatedUnderline></Link>
               <Link href="/spot-diving" className="hover:text-white transition-colors"><AnimatedUnderline>{t('diveSpots')}</AnimatedUnderline></Link>
+              <Link href="/tools" className="hover:text-white transition-colors"><AnimatedUnderline>{t('tools')}</AnimatedUnderline></Link>
               <AdminFooterLink />
             </div>
           </div>

@@ -9,6 +9,7 @@ import { BlogCard } from '@/components/blog/blog-card';
 import { AnimatedButton } from '@/components/ui/animated-button';
 import { USPSection } from '@/components/layout/usp-section';
 import { JsonLd } from '@/components/seo/json-ld';
+import { ShareButtons } from '@/components/ui/share-buttons';
 import { getBlogPostBySlug, getRelatedBlogPosts } from '@/lib/queries/blog';
 import { siteConfig } from '@/config/site';
 
@@ -162,6 +163,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                   <span className="mx-2" aria-hidden="true">·</span>
                   <span>{t('readTime', { minutes: post.readTimeMinutes })}</span>
                 </div>
+                <ShareButtons url={articleUrl} title={post.title} kind="article" className="mt-6" />
               </div>
             </div>
           </div>

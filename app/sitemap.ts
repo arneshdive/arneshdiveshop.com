@@ -43,6 +43,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   let posts: Array<{
     slug: string;
     updatedAt: Date;
+    publishedAt: Date | null;
     coverImageUrl: string;
   }> = [];
   try {
@@ -92,7 +93,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const blogRoutes: MetadataRoute.Sitemap = posts.map((post) => ({
     url: `${siteConfig.url}/blog/${post.slug}`,
-    lastModified: post.updatedAt,
+    // Posts are inserted ahead of time with a future publishedAt, so for a
+    // scheduled post the row's updatedAt predates the day it went live.
+    lastModified: post.publishedAt && post.publishedAt > post.updatedAt ? post.publishedAt : post.updatedAt,
     changeFrequency: 'monthly',
     priority: 0.6,
     images: [

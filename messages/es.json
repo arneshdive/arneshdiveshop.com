@@ -1199,5 +1199,11 @@
       "errorDescription": "Revisa tu conexión e inténtalo de nuevo.",
       "retry": "Reintentar"
     }
+  },
+  "share": {
+    "label": "Compartir",
+    "copy": "Copiar enlace",
+    "copied": "Copiado",
+    "more": "Más"
   }
 }

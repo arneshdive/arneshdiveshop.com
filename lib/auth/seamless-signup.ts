@@ -98,6 +98,7 @@ export async function createAccountFromCheckout(
     password: hashedPassword,
     role: 'customer',
     emailVerified: new Date(), // Auto-verify from checkout
+    lastLoginAt: new Date(), // Signed in straight away below
   }).returning();
 
   if (!newUser) {

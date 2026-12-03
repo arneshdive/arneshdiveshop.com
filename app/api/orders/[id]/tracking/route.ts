@@ -52,7 +52,16 @@ export async function PATCH(
     if (!order) {
       return NextResponse.json({ error: 'Order not found' }, { status: 404 });
     }
-    
+
+    // A tracking number only makes sense once the order is paid and has not
+    // been cancelled; the admin UI hides the field in the other states too.
+    if (order.status === 'pending_payment' || order.status === 'cancelled' || order.status === 'refunded') {
+      return NextResponse.json(
+        { error: 'Nomor resi tidak bisa diubah untuk pesanan dengan status ini' },
+        { status: 409 }
+      );
+    }
+
     // Update tracking number and set shippedAt if this is a new shipment
     const now = new Date();
     const isFirstTracking = !order.trackingNumber;

@@ -1,7 +1,6 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { useSearchParams } from 'next/navigation';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { routing, type Locale } from '@/i18n/routing';
 
@@ -22,11 +21,12 @@ export function LanguageSwitcher({
 }) {
   const locale = useLocale();
   const pathname = usePathname();
-  const searchParams = useSearchParams();
   const router = useRouter();
   const t = useTranslations('nav');
 
   const handleChange = (nextLocale: string) => {
+    // Only needed during a user action; reading it here keeps the header prerenderable.
+    const searchParams = new URLSearchParams(window.location.search);
     const query = searchParams.toString();
     router.replace(
       { pathname, query: query ? Object.fromEntries(searchParams.entries()) : undefined },

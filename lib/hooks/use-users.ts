@@ -19,7 +19,10 @@ export interface UserWithCustomer extends User {
 export interface UserWithDetails extends User {
   customer: (Customer & {
     addresses: Address[];
+    /** The 10 most recent orders. */
     orders: Order[];
+    /** Count of all the customer's orders. */
+    orderCount: number;
   }) | null;
 }
 

@@ -1,13 +1,22 @@
 'use client';
 
-import { use, useState, useCallback, useRef, useEffect } from 'react';
+import { Suspense, useState, useCallback, useRef, useEffect } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { Icon } from '@iconify/react';
+import { toast } from 'sonner';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { OrderListItem } from '@/components/admin/orders/order-list-item';
 import { OrderDetail } from '@/components/admin/orders/order-detail';
+import { OrderListSkeleton, PageHeader } from '@/components/admin/skeletons';
+import { readSelectedOrderId, storeSelectedOrderId } from '@/lib/admin/selected-order';
+import {
+  ExportMenu,
+  PeriodFilter,
+  dateFilterOptions,
+  type DateFilter,
+  type ExportFormat,
+} from '@/components/admin/orders/orders-toolbar';
 import type { OrderStatus } from '@/lib/db/schema';
-
-type DateFilter = '' | 'today' | 'this_week' | 'this_month';
 
 const statusTabs: { value: OrderStatus | ''; label: string }[] = [
   { value: '', label: 'Semua' },
@@ -19,12 +28,6 @@ const statusTabs: { value: OrderStatus | ''; label: string }[] = [
 
 const ORDERS_PAGE_SIZE = 20;
 
-const dateFilterOptions: { value: DateFilter; label: string }[] = [
-  { value: '', label: 'Semua Tanggal' },
-  { value: 'today', label: 'Hari Ini' },
-  { value: 'this_week', label: 'Minggu Ini' },
-  { value: 'this_month', label: 'Bulan Ini' },
-];
 
 // API Types
 interface ApiOrder {
@@ -99,22 +102,52 @@ async function fetchOrders(params: {
   return response.json();
 }
 
-export default function OrdersPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
-}) {
+// The status filter is read from the URL in the browser (useSearchParams)
+// rather than from the page's `searchParams` prop. Reading it on the server
+// made this route dynamic: every visit was a serverless render that the
+// router had to wait for, and the sidebar link couldn't be prefetched. Read
+// client-side, the page is prerendered as static, served from the CDN and
+// prefetched, so navigating here is instant. useSearchParams needs a Suspense
+// boundary for that prerender; its fallback is the page skeleton.
+export default function OrdersPage() {
+  return (
+    <Suspense fallback={<OrdersPageSkeleton />}>
+      <OrdersPageContent />
+    </Suspense>
+  );
+}
+
+function OrdersPageSkeleton() {
+  return (
+    <div className="flex-1 flex flex-col min-h-0">
+      <div className="flex items-start justify-between mb-8 flex-shrink-0">
+        <PageHeader title="Pesanan" subtitle="Kelola dan pantau pesanan pelanggan" />
+      </div>
+      <div className="flex gap-6 flex-1 min-h-0">
+        <div className="w-[400px] flex-shrink-0 flex flex-col bg-white rounded-2xl">
+          <div className="p-4 pb-0 space-y-3">
+            <div className="h-[38px] bg-neutral-100 rounded-lg" />
+            <div className="h-[42px] border border-neutral-200 rounded-lg" />
+          </div>
+          <OrderListSkeleton />
+        </div>
+        <div className="flex-1 min-w-0 bg-white rounded-2xl" />
+      </div>
+    </div>
+  );
+}
+
+function OrdersPageContent() {
   const queryClient = useQueryClient();
   
-  const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
+  const [selectedOrderId, setSelectedOrderId] = useState<string | null>(readSelectedOrderId);
   // Deep links from the dashboard, e.g. /admin/orders?status=processing
-  const initialStatus = use(searchParams).status;
+  const initialStatus = useSearchParams().get('status');
   const [statusFilter, setStatusFilter] = useState<OrderStatus | ''>(() =>
     statusTabs.some((t) => t.value === initialStatus) ? (initialStatus as OrderStatus) : '',
   );
   const [dateFilter, setDateFilter] = useState<DateFilter>('');
   const [searchQuery, setSearchQuery] = useState('');
-  const [showExportMenu, setShowExportMenu] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
 
   // Fetch orders from real API, paged via infinite scroll
@@ -194,7 +227,19 @@ export default function OrdersPage({
     return true;
   });
 
-  const selectedOrder = selectedOrderId ? orders.find((o) => o.id === selectedOrderId) ?? null : null;
+  // The order shown on the right. The admin's pick (or the one remembered from
+  // last time) wins while it's in the visible list; otherwise — first visit,
+  // or it's filtered out / not loaded — fall back to the first order, so the
+  // detail pane is never empty when there are orders to show.
+  const activeOrderId = filteredOrders.some((o) => o.id === selectedOrderId)
+    ? selectedOrderId
+    : filteredOrders[0]?.id ?? null;
+  const selectedOrder = activeOrderId ? orders.find((o) => o.id === activeOrderId) ?? null : null;
+
+  const selectOrder = (id: string) => {
+    setSelectedOrderId(id);
+    storeSelectedOrderId(id);
+  };
 
   // Calculate date range from dateFilter
   const getDateRange = (): { startDate?: string; endDate?: string } => {
@@ -224,8 +269,7 @@ export default function OrdersPage({
   };
 
   // Export orders
-  const handleExport = async (format: 'csv' | 'excel') => {
-    setShowExportMenu(false);
+  const handleExport = async (format: ExportFormat) => {
     setIsExporting(true);
     
     try {
@@ -258,11 +302,16 @@ export default function OrdersPage({
       URL.revokeObjectURL(url);
     } catch (error) {
       console.error('Export error:', error);
-      alert('Gagal mengekspor pesanan');
+      toast.error('Gagal mengekspor pesanan');
     } finally {
       setIsExporting(false);
     }
   };
+
+  const exportScope = [
+    statusTabs.find((t) => t.value === statusFilter)?.label ?? 'Semua',
+    dateFilter ? dateFilterOptions.find((o) => o.value === dateFilter)?.label : 'semua periode',
+  ].join(' · ');
 
   // Handle status update success
   const handleStatusUpdateSuccess = useCallback(() => {
@@ -279,69 +328,8 @@ export default function OrdersPage({
         </div>
         
         <div className="flex items-center gap-3">
-          {/* Export Button */}
-          <div className="relative">
-            <button
-              onClick={() => setShowExportMenu(!showExportMenu)}
-              disabled={isExporting}
-              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-neutral-700 bg-white border border-neutral-200 rounded-lg hover:bg-neutral-50 focus:outline-none focus:border-neutral-900 focus:ring-1 focus:ring-inset focus:ring-neutral-900 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {isExporting ? (
-                <Icon icon="solar:spinner-line" className="w-4 h-4 animate-spin" />
-              ) : (
-                <Icon icon="solar:download-minimalistic-linear" className="w-4 h-4" />
-              )}
-              {isExporting ? 'Mengekspor...' : 'Ekspor'}
-              <Icon icon="solar:alt-arrow-down-linear" className="w-3 h-3" />
-            </button>
-            
-            {showExportMenu && (
-              <>
-                <div className="fixed inset-0 z-10" onClick={() => setShowExportMenu(false)} />
-                <div className="absolute right-0 mt-2 w-48 bg-white border border-neutral-200 rounded-lg shadow-lg z-20 overflow-hidden">
-                  <button
-                    onClick={() => handleExport('csv')}
-                    className="w-full flex items-center gap-3 px-4 py-3 text-sm text-neutral-700 hover:bg-neutral-50 transition-colors"
-                  >
-                    <Icon icon="solar:document-text-linear" className="w-4 h-4 text-neutral-500" />
-                    <div className="text-left">
-                      <div className="font-medium">CSV</div>
-                      <div className="text-xs text-neutral-500">Format spreadsheet</div>
-                    </div>
-                  </button>
-                  <button
-                    onClick={() => handleExport('excel')}
-                    className="w-full flex items-center gap-3 px-4 py-3 text-sm text-neutral-700 hover:bg-neutral-50 transition-colors"
-                  >
-                    <Icon icon="solar:document-linear" className="w-4 h-4 text-neutral-500" />
-                    <div className="text-left">
-                      <div className="font-medium">Excel</div>
-                      <div className="text-xs text-neutral-500">Format .xlsx</div>
-                    </div>
-                  </button>
-                </div>
-              </>
-            )}
-          </div>
-          
-          {/* Date Filter */}
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-neutral-500">Periode:</span>
-            <div className="relative">
-              <select
-                value={dateFilter}
-                onChange={(e) => setDateFilter(e.target.value as DateFilter)}
-                className="appearance-none pl-3 pr-8 py-2 text-sm bg-white border border-neutral-200 rounded-lg focus:outline-none focus:border-neutral-900 focus:ring-1 focus:ring-inset focus:ring-neutral-900 transition-colors text-neutral-700 cursor-pointer"
-              >
-                {dateFilterOptions.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-              <Icon icon="solar:alt-arrow-down-linear" className="absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400 pointer-events-none" />
-            </div>
-          </div>
+          <PeriodFilter value={dateFilter} onChange={setDateFilter} />
+          <ExportMenu onExport={handleExport} isExporting={isExporting} scope={exportScope} />
         </div>
       </div>
 
@@ -381,14 +369,7 @@ export default function OrdersPage({
           </div>
 
           {/* Loading State */}
-          {isLoading && (
-            <div className="flex-1 flex items-center justify-center">
-              <div className="text-center">
-                <Icon icon="solar:spinner-line" className="w-8 h-8 text-neutral-400 animate-spin mx-auto mb-2" />
-                <p className="text-sm text-neutral-500">Memuat pesanan...</p>
-              </div>
-            </div>
-          )}
+          {isLoading && <OrderListSkeleton />}
 
           {/* Error State */}
           {error && (
@@ -420,8 +401,8 @@ export default function OrdersPage({
                     <OrderListItem
                       key={order.id}
                       order={order}
-                      isSelected={selectedOrderId === order.id}
-                      onClick={() => setSelectedOrderId(order.id)}
+                      isSelected={activeOrderId === order.id}
+                      onClick={() => selectOrder(order.id)}
                     />
                   ))}
                   {/* Infinite scroll sentinel */}
@@ -438,10 +419,14 @@ export default function OrdersPage({
 
         {/* Right: Order Detail */}
         <div className="flex-1 min-w-0 bg-white rounded-2xl flex flex-col min-h-0">
-          <OrderDetail 
-            order={selectedOrder} 
-            onStatusUpdate={handleStatusUpdateSuccess}
-          />
+          {/* Nothing while loading: the first order is auto-selected as soon
+              as the list arrives, so an interim "Pilih Pesanan" would flash. */}
+          {!isLoading && (
+            <OrderDetail
+              order={selectedOrder}
+              onStatusUpdate={handleStatusUpdateSuccess}
+            />
+          )}
         </div>
       </div>
     </div>

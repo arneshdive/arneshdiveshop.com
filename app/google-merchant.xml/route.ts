@@ -22,11 +22,11 @@ function escapeXml(value: string): string {
 }
 
 export async function GET() {
-  const { getProducts } = await import('@/lib/queries/products');
+  const { getStorefrontProducts } = await import('@/lib/queries/products');
 
-  let products: Awaited<ReturnType<typeof getProducts>> = [];
+  let products: Awaited<ReturnType<typeof getStorefrontProducts>> = [];
   try {
-    products = await getProducts({ isActive: true });
+    products = await getStorefrontProducts({});
   } catch {
     // DB not available — return an empty-but-valid feed rather than erroring,
     // matching the sitemap's fallback behavior.

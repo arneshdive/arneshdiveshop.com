@@ -15,7 +15,7 @@ vi.mock('next-intl/server', () => ({
     createTranslator({ locale, namespace, messages: messages[locale] }),
 }));
 // Metadata must remain independent of live product/database availability.
-vi.mock('@/lib/queries/products', () => ({ getProducts: vi.fn(() => { throw new Error('DB unavailable'); }) }));
+vi.mock('@/lib/queries/products', () => ({ getStorefrontProducts: vi.fn(() => { throw new Error('DB unavailable'); }) }));
 // Next's navigation requires a Next runtime. Keep the routing adapter at the
 // module boundary, while exercising the actual page's metadata generation.
 vi.mock('@/i18n/navigation', async () => {

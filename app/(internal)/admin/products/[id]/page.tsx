@@ -13,6 +13,7 @@ import { ImagesSection } from '@/components/admin/product-form/images-section';
 import { ProductPreview } from '@/components/admin/product-form/product-preview';
 import { useProductForm, type SavedVariant } from '@/lib/hooks/use-product-form';
 import type { DivingType } from '@/lib/db/schema';
+import EditProductLoading from './loading';
 
 type Product = {
   id: string;
@@ -307,13 +308,7 @@ export default function EditProductPage() {
   };
 
   if (isLoading) {
-    return (
-      <div>
-        <div className="text-center py-16">
-          <p className="text-neutral-500">Memuat produk...</p>
-        </div>
-      </div>
-    );
+    return <EditProductLoading />;
   }
 
   if (error || !data?.product) {

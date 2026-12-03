@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { getPathname } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { Icon } from '@iconify/react';
@@ -41,7 +41,9 @@ export async function generateMetadata({ params }: TentangKamiPageProps): Promis
   };
 }
 
-export default async function TentangKamiPage() {
+export default async function TentangKamiPage({ params }: TentangKamiPageProps) {
+  const { locale } = await params;
+  setRequestLocale(locale);
   const t = await getTranslations('tentangKami');
 
   const channels = [

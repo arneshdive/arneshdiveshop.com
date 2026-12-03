@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { revalidatePath } from 'next/cache';
+import { invalidateStorefrontProducts } from '@/lib/cache/storefront';
 import { z } from 'zod';
 import { db, productVariants } from '@/lib/db';
 import { eq, and } from 'drizzle-orm';
@@ -116,11 +116,7 @@ export async function PATCH(
     }
 
     const product = await getProductById(productId);
-    revalidatePath('/', 'layout');
-    revalidatePath('/produk', 'page');
-    if (product) {
-      revalidatePath(`/produk/${product.slug}`, 'page');
-    }
+    invalidateStorefrontProducts(...(product ? [product] : []));
 
     return NextResponse.json({ variant: updatedVariant });
   } catch (error) {
@@ -162,11 +158,7 @@ export async function DELETE(
     await db.delete(productVariants).where(eq(productVariants.id, variantId));
 
     const product = await getProductById(productId);
-    revalidatePath('/', 'layout');
-    revalidatePath('/produk', 'page');
-    if (product) {
-      revalidatePath(`/produk/${product.slug}`, 'page');
-    }
+    invalidateStorefrontProducts(...(product ? [product] : []));
 
     return NextResponse.json({ success: true, message: 'Varian berhasil dihapus' });
   } catch (error) {

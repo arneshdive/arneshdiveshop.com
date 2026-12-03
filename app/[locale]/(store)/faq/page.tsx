@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link, getPathname } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { Icon } from '@iconify/react';
@@ -63,7 +63,9 @@ const FAQ_ITEM_COUNT: Record<FaqCategoryId, number> = {
   akun: 4,
 };
 
-export default async function FAQPage() {
+export default async function FAQPage({ params }: FAQPageProps) {
+  const { locale } = await params;
+  setRequestLocale(locale);
   const settings = await getPublicShopSettings();
   const t = await getTranslations('faq');
 

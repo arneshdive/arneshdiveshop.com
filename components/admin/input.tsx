@@ -1,12 +1,34 @@
-import { forwardRef, useLayoutEffect, useRef, InputHTMLAttributes, TextareaHTMLAttributes, SelectHTMLAttributes } from 'react';
+import { forwardRef, useId, useLayoutEffect, useRef, InputHTMLAttributes, TextareaHTMLAttributes, SelectHTMLAttributes, type ReactNode } from 'react';
 import { formatCurrencyInput } from '@/lib/utils/format';
 
-const baseInputStyles = `
+/**
+ * The one field style for admin (and checkout) forms. Anything that looks
+ * like a text field — selects, phone input, custom pickers — should use
+ * these classes so radius, border and focus ring stay consistent.
+ */
+export const baseInputStyles = `
   w-full px-4 py-2.5 text-base 
   bg-white border border-neutral-200 rounded-lg 
   focus:outline-none focus:border-neutral-900 focus:ring-1 focus:ring-inset focus:ring-neutral-900
   transition-colors
+  disabled:bg-neutral-100 disabled:text-neutral-500 disabled:cursor-not-allowed
 `;
+
+/** Label style shared by every admin form field. */
+export const fieldLabelStyles = 'block text-xs text-neutral-500 mb-1.5';
+
+export function FieldLabel({ htmlFor, children }: { htmlFor?: string; children: ReactNode }) {
+  return (
+    <label htmlFor={htmlFor} className={fieldLabelStyles}>
+      {typeof children === 'string' ? renderLabel(children) : children}
+    </label>
+  );
+}
+
+/** Small helper line under a field. */
+export function FieldHint({ children }: { children: ReactNode }) {
+  return <div className="text-xs text-neutral-500 mt-1.5">{children}</div>;
+}
 
 // Helper to render label with red asterisk
 function renderLabel(label: string) {
@@ -26,16 +48,15 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ label, className = '', ...props }, ref) => {
+  ({ label, className = '', id, ...props }, ref) => {
+    const autoId = useId();
+    const inputId = id ?? autoId;
     return (
       <div>
-        {label && (
-          <label className="block text-xs text-neutral-500 mb-1.5">
-            {renderLabel(label)}
-          </label>
-        )}
+        {label && <FieldLabel htmlFor={inputId}>{label}</FieldLabel>}
         <input
           ref={ref}
+          id={inputId}
           className={`${baseInputStyles} ${className}`}
           {...props}
         />
@@ -51,16 +72,15 @@ interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
 }
 
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
-  ({ label, className = '', ...props }, ref) => {
+  ({ label, className = '', id, ...props }, ref) => {
+    const autoId = useId();
+    const inputId = id ?? autoId;
     return (
       <div>
-        {label && (
-          <label className="block text-xs text-neutral-500 mb-1.5">
-            {renderLabel(label)}
-          </label>
-        )}
+        {label && <FieldLabel htmlFor={inputId}>{label}</FieldLabel>}
         <textarea
           ref={ref}
+          id={inputId}
           className={`${baseInputStyles} resize-none ${className}`}
           {...props}
         />
@@ -79,10 +99,13 @@ interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
 }
 
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(
-  ({ label, options, inline, placeholder, className = '', children, ...props }, ref) => {
+  ({ label, options, inline, placeholder, className = '', children, id, ...props }, ref) => {
+    const autoId = useId();
+    const inputId = id ?? autoId;
     const selectElement = (
       <select
         ref={ref}
+        id={inputId}
         className={`${baseInputStyles} ${className}`}
         {...props}
       >
@@ -107,11 +130,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
 
     return (
       <div>
-        {label && (
-          <label className="block text-xs text-neutral-500 mb-1.5">
-            {renderLabel(label)}
-          </label>
-        )}
+        {label && <FieldLabel htmlFor={inputId}>{label}</FieldLabel>}
         {selectElement}
       </div>
     );
@@ -125,16 +144,15 @@ interface NumberInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, '
 }
 
 export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
-  ({ label, className = '', ...props }, ref) => {
+  ({ label, className = '', id, ...props }, ref) => {
+    const autoId = useId();
+    const inputId = id ?? autoId;
     return (
       <div>
-        {label && (
-          <label className="block text-xs text-neutral-500 mb-1.5">
-            {renderLabel(label)}
-          </label>
-        )}
+        {label && <FieldLabel htmlFor={inputId}>{label}</FieldLabel>}
         <input
           ref={ref}
+          id={inputId}
           type="number"
           className={`${baseInputStyles} ${className}`}
           {...props}
@@ -157,7 +175,9 @@ function parseCurrency(value: string): string {
 }
 
 export const CurrencyInput = forwardRef<HTMLInputElement, CurrencyInputProps>(
-  ({ label, className = '', value, onChange, ...props }, ref) => {
+  ({ label, className = '', value, onChange, id, ...props }, ref) => {
+    const autoId = useId();
+    const inputId = id ?? autoId;
     const displayValue = formatCurrencyInput(value);
     const inputRef = useRef<HTMLInputElement>(null);
     // Digit count before the caret, captured on the raw (pre-format) value so the
@@ -191,11 +211,7 @@ export const CurrencyInput = forwardRef<HTMLInputElement, CurrencyInputProps>(
 
     return (
       <div>
-        {label && (
-          <label className="block text-xs text-neutral-500 mb-1.5">
-            {renderLabel(label)}
-          </label>
-        )}
+        {label && <FieldLabel htmlFor={inputId}>{label}</FieldLabel>}
         <div className="relative">
           <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm text-neutral-400">
             Rp
@@ -206,6 +222,7 @@ export const CurrencyInput = forwardRef<HTMLInputElement, CurrencyInputProps>(
               if (typeof ref === 'function') ref(node);
               else if (ref) ref.current = node;
             }}
+            id={inputId}
             type="text"
             inputMode="numeric"
             value={displayValue}

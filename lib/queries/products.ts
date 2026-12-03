@@ -1,4 +1,6 @@
 import { cache } from 'react';
+import { unstable_cache } from 'next/cache';
+import { CATALOGUE_TAG, PRODUCT_TAXONOMY_TAG, RELATED_ALL_TAG, productTag, relatedCategoryTag, relatedBrandTag } from '@/lib/cache/storefront';
 import { db, products, productVariants, categories, brands } from '@/lib/db';
 import { eq, isNull, desc, ilike, and, SQL, sql, or, gte, lte, between } from 'drizzle-orm';
 import { computeProductPriceDisplay } from '@/lib/utils/product-pricing';
@@ -148,12 +150,15 @@ async function buildProductConditions(
  */
 export async function searchProducts(filters?: ProductFilters) {
   const conditions = await buildProductConditions(filters, { defaultActiveOnly: true });
+  return queryProducts(conditions, filters);
+}
 
+function queryProducts(conditions: SQL[], filters?: ProductFilters) {
   // Build query with pagination
   const limit = filters?.limit || 50;
   const offset = filters?.offset || 0;
 
-  const results = await db.query.products.findMany({
+  return db.query.products.findMany({
     where: and(...conditions),
     with: {
       category: true,
@@ -164,8 +169,6 @@ export async function searchProducts(filters?: ProductFilters) {
     limit,
     offset,
   });
-
-  return results;
 }
 
 /**
@@ -195,7 +198,10 @@ function getProductOrderBy(sort?: string) {
  */
 export async function searchProductsCount(filters?: ProductFilters): Promise<number> {
   const conditions = await buildProductConditions(filters, { defaultActiveOnly: true });
+  return countProducts(conditions);
+}
 
+async function countProducts(conditions: SQL[]): Promise<number> {
   const result = await db
     .select({ count: sql<number>`count(*)` })
     .from(products)
@@ -211,31 +217,47 @@ export async function searchProductsCount(filters?: ProductFilters): Promise<num
  * filters. Shared by /api/search and the /produk page so both stay
  * in sync instead of maintaining two copies of this fan-out.
  */
-export async function searchProductsWithFacets(filters?: ProductFilters) {
-  const [productResults, total, allCategories, allBrands] = await Promise.all([
-    searchProducts(filters),
-    searchProductsCount(filters),
+async function queryProductsWithFacets(filters?: ProductFilters) {
+  // A facet ignores its own selection while retaining every other filter.
+  // Grouping counts in SQL keeps the number of queries independent of how
+  // many categories or brands the catalogue contains.
+  const [conditions, categoryConditions, brandConditions] = await Promise.all([
+    buildProductConditions(filters, { defaultActiveOnly: true }),
+    buildProductConditions({ ...filters, category: undefined }, { defaultActiveOnly: true }),
+    buildProductConditions({ ...filters, brand: undefined }, { defaultActiveOnly: true }),
+  ]);
+  const [productResults, total, allCategories, allBrands, categoryCounts, brandCounts] = await Promise.all([
+    queryProducts(conditions, filters),
+    countProducts(conditions),
     db.query.categories.findMany({
       orderBy: [desc(categories.createdAt)],
     }),
     db.query.brands.findMany({
       orderBy: [desc(brands.createdAt)],
     }),
+    db.select({ id: products.categoryId, count: sql<number>`count(*)` })
+      .from(products)
+      .where(and(...categoryConditions))
+      .groupBy(products.categoryId),
+    db.select({ id: products.brandId, count: sql<number>`count(*)` })
+      .from(products)
+      .where(and(...brandConditions))
+      .groupBy(products.brandId),
   ]);
 
+  const categoryIds = new Set(allCategories.map((category) => category.id));
+  const brandIds = new Set(allBrands.map((brand) => brand.id));
   const categoryDistribution: Record<string, number> = {};
-  for (const cat of allCategories) {
-    const count = await searchProductsCount({ ...filters, category: cat.id });
-    if (count > 0) {
-      categoryDistribution[cat.id] = count;
+  for (const row of categoryCounts) {
+    if (row.id && categoryIds.has(row.id)) {
+      categoryDistribution[row.id] = Number(row.count);
     }
   }
 
   const brandDistribution: Record<string, number> = {};
-  for (const brandItem of allBrands) {
-    const count = await searchProductsCount({ ...filters, brand: brandItem.id });
-    if (count > 0) {
-      brandDistribution[brandItem.id] = count;
+  for (const row of brandCounts) {
+    if (row.id && brandIds.has(row.id)) {
+      brandDistribution[row.id] = Number(row.count);
     }
   }
 
@@ -247,6 +269,21 @@ export async function searchProductsWithFacets(filters?: ProductFilters) {
     categoryDistribution,
     brandDistribution,
   };
+}
+
+const cachedSearchProductsWithFacets = unstable_cache(
+  queryProductsWithFacets,
+  ['storefront-search-v1'],
+  { tags: [CATALOGUE_TAG], revalidate: false },
+);
+
+export function searchProductsWithFacets(filters?: ProductFilters) {
+  // Stable key ordering lets the page and API reuse the same filter results.
+  const normalized = Object.fromEntries(
+    Object.entries(filters ?? {}).filter(([, value]) => value !== undefined).sort(([a], [b]) => a.localeCompare(b)),
+  ) as ProductFilters;
+  if (normalized.category) normalized.category = canonicalCategorySlug(normalized.category);
+  return cachedSearchProductsWithFacets(normalized);
 }
 
 /**
@@ -314,6 +351,13 @@ export async function getProducts(filters?: ProductFilters) {
   });
 }
 
+/** Public lists shared by the homepage, discovery feeds and sitemap. */
+export const getStorefrontProducts = unstable_cache(
+  (filters?: Omit<ProductFilters, 'isActive'>) => getProducts({ ...filters, isActive: true }),
+  ['storefront-product-lists-v1'],
+  { tags: [CATALOGUE_TAG], revalidate: false },
+);
+
 /**
  * Count of products matching the same filters `getProducts` would list.
  *
@@ -354,21 +398,18 @@ export async function getProductById(id: string) {
  * Wrapped in React's cache() so generateMetadata and the page component
  * share one DB query per request instead of fetching twice.
  */
-export const getProductBySlug = cache(async (slug: string) => {
-  return db.query.products.findFirst({
-    where: and(
-      eq(products.slug, slug),
-      isNull(products.deletedAt)
-    ),
+export const getProductBySlug = cache((slug: string) => unstable_cache(
+  async () => (await db.query.products.findFirst({
+    where: and(eq(products.slug, slug), isNull(products.deletedAt)),
     with: {
       category: true,
       brand: true,
-      variants: {
-        where: eq(productVariants.isActive, true),
-      },
+      variants: { where: eq(productVariants.isActive, true) },
     },
-  });
-});
+  })) ?? null,
+  ['storefront-product-v1', slug],
+  { tags: [productTag(slug), PRODUCT_TAXONOMY_TAG], revalidate: false },
+)());
 
 /**
  * Get all existing slugs for uniqueness check
@@ -389,79 +430,41 @@ export async function getExistingSlugs(excludeId?: string) {
  * Get related products (same category, excluding current product)
  * Limited to 4 products for the related products section
  */
+function queryRelatedProducts(excludedIds: string[], categoryId: string | null, brandId: string | null, limit: number) {
+  const scopeTag = categoryId ? relatedCategoryTag(categoryId) : brandId ? relatedBrandTag(brandId) : RELATED_ALL_TAG;
+  return unstable_cache(
+    async () => db.query.products.findMany({
+      where: and(
+        isNull(products.deletedAt),
+        eq(products.isActive, true),
+        ...excludedIds.map((id) => sql`${products.id} != ${id}`),
+        ...(categoryId ? [eq(products.categoryId, categoryId)] : []),
+        ...(brandId ? [eq(products.brandId, brandId)] : []),
+      ),
+      with: {
+        category: true,
+        brand: true,
+        variants: { where: eq(productVariants.isActive, true) },
+      },
+      orderBy: [desc(products.createdAt)],
+      limit,
+    }),
+    ['storefront-related-v1', JSON.stringify([excludedIds, categoryId, brandId, limit])],
+    { tags: [scopeTag, PRODUCT_TAXONOMY_TAG], revalidate: false },
+  )();
+}
+
 export async function getRelatedProducts(productId: string, categoryId: string | null, brandId?: string | null, limit = 4) {
-  const conditions: SQL[] = [
-    isNull(products.deletedAt),
-    eq(products.isActive, true),
-    sql`${products.id} != ${productId}`,
-  ];
-  
-  // Prefer products from the same category
-  if (categoryId) {
-    conditions.push(eq(products.categoryId, categoryId));
-  }
-  
-  const results = await db.query.products.findMany({
-    where: and(...conditions),
-    with: {
-      category: true,
-      brand: true,
-      variants: {
-        where: eq(productVariants.isActive, true),
-      },
-    },
-    orderBy: [desc(products.createdAt)],
-    limit,
-  });
-  
-  // If we don't have enough products from the same category, get more from the same brand
+  const results = await queryRelatedProducts([productId], categoryId, null, limit);
   if (results.length < limit && brandId && !categoryId) {
-    const brandProducts = await db.query.products.findMany({
-      where: and(
-        isNull(products.deletedAt),
-        eq(products.isActive, true),
-        sql`${products.id} != ${productId}`,
-        eq(products.brandId, brandId),
-        // Exclude products we already have
-        ...results.map(r => sql`${products.id} != ${r.id}`),
-      ),
-      with: {
-        category: true,
-        brand: true,
-        variants: {
-          where: eq(productVariants.isActive, true),
-        },
-      },
-      orderBy: [desc(products.createdAt)],
-      limit: limit - results.length,
-    });
-    
-    results.push(...brandProducts);
+    results.push(...await queryRelatedProducts(
+      [productId, ...results.map((product) => product.id)], null, brandId, limit - results.length,
+    ));
   }
-  
-  // If still not enough, get any active products
   if (results.length < limit) {
-    const existingIds = results.map(r => r.id);
-    const otherProducts = await db.query.products.findMany({
-      where: and(
-        isNull(products.deletedAt),
-        eq(products.isActive, true),
-        sql`${products.id} != ${productId}`,
-        ...existingIds.map(id => sql`${products.id} != ${id}`),
-      ),
-      with: {
-        category: true,
-        brand: true,
-        variants: {
-          where: eq(productVariants.isActive, true),
-        },
-      },
-      orderBy: [desc(products.createdAt)],
-      limit: limit - results.length,
-    });
-    
-    results.push(...otherProducts);
+    results.push(...await queryRelatedProducts(
+      [productId, ...results.map((product) => product.id)], null, null, limit - results.length,
+    ));
   }
-  
   return results;
 }

@@ -1,13 +1,13 @@
 import Image from 'next/image';
 import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Icon } from '@iconify/react';
 import { AnimatedButton } from '@/components/ui/animated-button';
 import { ProductSection } from '@/components/product/product-section';
 import { USPSection } from '@/components/layout/usp-section';
 import { HeroBannerCarousel } from '@/components/store/hero-banner-carousel';
 import { DivingTypeGrid } from '@/components/store/diving-type-grid';
-import { getProducts } from '@/lib/queries/products';
+import { getStorefrontProducts } from '@/lib/queries/products';
 import type { MockProduct } from '@/lib/data/mock-products';
 import type { Banner } from '@/lib/db/schema';
 import { computeProductPriceDisplay } from '@/lib/utils/product-pricing';
@@ -15,7 +15,7 @@ import { getPathname } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { siteConfig } from '@/config/site';
 
-export const revalidate = 3600;
+export const revalidate = false;
 
 interface HomePageProps {
   params: Promise<{ locale: string }>;
@@ -49,7 +49,7 @@ export async function generateMetadata({ params }: HomePageProps): Promise<Metad
 }
 
 // Convert DB product to MockProduct format for ProductSection
-function toMockProduct(product: Awaited<ReturnType<typeof getProducts>>[number]): MockProduct {
+function toMockProduct(product: Awaited<ReturnType<typeof getStorefrontProducts>>[number]): MockProduct {
   const badges: string[] = [];
   if (product.isNewArrival) badges.push('Baru');
   if (product.isOnSale) badges.push('Sale');
@@ -79,7 +79,9 @@ function toMockProduct(product: Awaited<ReturnType<typeof getProducts>>[number])
   };
 }
 
-export default async function HomePage() {
+export default async function HomePage({ params }: HomePageProps) {
+  const { locale } = await params;
+  setRequestLocale(locale);
   const t = await getTranslations('home');
 
   // Static hero banners — banner management isn't built yet, so this
@@ -103,15 +105,15 @@ export default async function HomePage() {
   ];
 
   // Fetch new arrival products
-  const newArrivals = await getProducts({ isActive: true, isNewArrival: true, limit: 4 });
+  const newArrivals = await getStorefrontProducts({ isNewArrival: true, limit: 4 });
   const newArrivalProducts: MockProduct[] = newArrivals.map(toMockProduct);
 
   // Fetch on sale products
-  const onSaleProducts = await getProducts({ isActive: true, isOnSale: true, limit: 4 });
+  const onSaleProducts = await getStorefrontProducts({ isOnSale: true, limit: 4 });
   const saleProducts: MockProduct[] = onSaleProducts.map(toMockProduct);
 
   // Fetch all latest products for the "explore" section
-  const allProducts = await getProducts({ isActive: true, limit: 8 });
+  const allProducts = await getStorefrontProducts({ limit: 8 });
   const latestProducts: MockProduct[] = allProducts.map(toMockProduct);
 
   return (

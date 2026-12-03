@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db, users, verificationTokens } from '@/lib/db';
 import { eq } from 'drizzle-orm';
 import { createSession, setSessionCookie } from '@/lib/auth/session';
+import { recordLogin } from '@/lib/auth/last-login';
 
 // POST /api/invitations/accept - Accept an invitation
 export async function POST(request: NextRequest) {
@@ -75,6 +76,7 @@ export async function POST(request: NextRequest) {
     });
 
     await setSessionCookie(sessionToken);
+    await recordLogin(user.id);
 
     return NextResponse.json({
       success: true,

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Icon } from '@iconify/react';
-import { Bar, BarChart, Cell, LabelList, Pie, PieChart, ResponsiveContainer, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, Cell, LabelList, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { pctChange, type Period } from '@/lib/admin/periods';
 import type { TrafficOverview } from '@/lib/analytics/posthog';
 import {
@@ -47,12 +47,34 @@ const deviceLabels: Record<string, string> = {
 };
 const deviceColors = ['var(--color-neutral-900)', 'var(--color-neutral-500)', 'var(--color-neutral-300)', 'var(--color-neutral-200)'];
 
+/** Hover card matching the dashboard charts' tooltip. */
+function ChartTooltipCard({ title, color, value, note }: {
+  title: string;
+  color: string;
+  value: string;
+  note: string;
+}) {
+  return (
+    <div className="rounded-xl border border-neutral-200 bg-white/95 px-3 py-2.5 text-xs shadow-lg backdrop-blur">
+      <p className="font-medium text-neutral-900 mb-1.5">{title}</p>
+      <div className="flex items-center gap-2">
+        <span className="w-2.5 h-2.5 rounded-sm" style={{ background: color }} />
+        <span className="text-neutral-500">{note}</span>
+        <span className="ml-auto pl-4 font-medium tabular-nums text-neutral-900">{value}</span>
+      </div>
+    </div>
+  );
+}
+
+const percentFmt = (part: number, whole: number) =>
+  `${((part / whole) * 100).toLocaleString('id-ID', { maximumFractionDigits: 1 })}%`;
+
 function FunnelChart({ steps }: { steps: { label: string; value: number }[] }) {
   const top = steps[0]?.value ?? 0;
   if (!top) return <EmptyNote>Belum ada pengunjung pada periode ini.</EmptyNote>;
   const data = steps.map((s) => ({
     ...s,
-    pct: `${((s.value / top) * 100).toLocaleString('id-ID', { maximumFractionDigits: 1 })}%`,
+    pct: percentFmt(s.value, top),
   }));
   return (
     <div className="px-4 pb-4">
@@ -66,6 +88,21 @@ function FunnelChart({ steps }: { steps: { label: string; value: number }[] }) {
             tickLine={false}
             axisLine={false}
             tick={{ fontSize: 13, fill: 'var(--color-neutral-600)' }}
+          />
+          <Tooltip
+            cursor={{ fill: 'var(--color-neutral-50)', radius: 8 }}
+            content={({ active, payload }) => {
+              if (!active || !payload?.length) return null;
+              const step = payload[0]!.payload as (typeof data)[number];
+              return (
+                <ChartTooltipCard
+                  title={step.label}
+                  color="var(--color-neutral-900)"
+                  note={`Pengunjung (${step.pct})`}
+                  value={numberFmt.format(step.value)}
+                />
+              );
+            }}
           />
           <Bar dataKey="value" radius={8} minPointSize={4} background={{ fill: 'var(--color-neutral-50)', radius: 8 }}>
             {data.map((_, i) => (
@@ -112,9 +149,26 @@ function DeviceDonut({ devices }: { devices: { label: string; value: number }[] 
                 <Cell key={d.label} fill={d.color} />
               ))}
             </Pie>
+            <Tooltip
+              // Keep the card clear of the centre label.
+              wrapperStyle={{ zIndex: 10 }}
+              content={({ active, payload }) => {
+                if (!active || !payload?.length) return null;
+                const d = payload[0]!.payload as (typeof data)[number];
+                return (
+                  <ChartTooltipCard
+                    title={d.label}
+                    color={d.color}
+                    note={`Pengunjung (${percentFmt(d.value, total)})`}
+                    value={numberFmt.format(d.value)}
+                  />
+                );
+              }}
+            />
           </PieChart>
         </ResponsiveContainer>
-        <div className="absolute inset-0 flex flex-col items-center justify-center">
+        {/* pointer-events-none: the overlay covers the ring and would swallow its hover. */}
+        <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
           <span className="text-lg font-semibold tabular-nums text-neutral-900">
             {Math.round((topDevice.value / total) * 100)}%
           </span>

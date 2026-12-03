@@ -1,5 +1,27 @@
 @import "tailwindcss";
 
+/* Tailwind v4 no longer gives buttons `cursor: pointer` (v3's preflight did),
+   so every <button>, Radix trigger, tab and checkbox fell back to the arrow
+   cursor. This restores it once, for the whole app, instead of sprinkling
+   `cursor-pointer` on each control. A utility class on an element still wins
+   (utilities sit in a later layer). */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]),
+  [role="radio"]:not([aria-disabled="true"]),
+  [role="menuitem"]:not([data-disabled]),
+  [role="option"]:not([aria-disabled="true"]),
+  select:not(:disabled),
+  summary,
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  label:has(> input[type="checkbox"]:not(:disabled)),
+  label:has(> input[type="radio"]:not(:disabled)) {
+    cursor: pointer;
+  }
+}
+
 :root {
   color-scheme: light;
   --background: 0 0% 100%;

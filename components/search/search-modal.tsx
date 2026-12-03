@@ -17,52 +17,56 @@ interface SearchModalProps {
 }
 
 export function SearchModal({ isOpen, onClose }: SearchModalProps) {
-  const t = useTranslations('search');
-  const [query, setQuery] = useState('');
   const [categories, setCategories] = useState<Category[]>([]);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const router = useRouter();
+  const categoriesLoaded = useRef(false);
 
-  // Fetch categories on mount
+  // Load once, when search is actually opened, rather than on every page visit.
   useEffect(() => {
+    if (!isOpen || categoriesLoaded.current) return;
+    const controller = new AbortController();
     async function fetchCategories() {
       try {
-        const response = await fetch('/api/categories?flat=true');
+        const response = await fetch('/api/categories?all=true', { signal: controller.signal });
+        if (!response.ok) throw new Error('Failed to fetch categories');
         const data = await response.json();
+        if (controller.signal.aborted) return;
         setCategories(data.categories || []);
+        categoriesLoaded.current = true;
       } catch (error) {
-        console.error('Error fetching categories:', error);
+        if (!controller.signal.aborted) console.error('Error fetching categories:', error);
       }
     }
     fetchCategories();
-  }, []);
-
-  // Focus input when modal opens
-  useEffect(() => {
-    if (isOpen) {
-      // Small delay to ensure modal is rendered
-      setTimeout(() => {
-        inputRef.current?.focus();
-      }, 100);
-    } else {
-      setQuery('');
-    }
+    return () => controller.abort();
   }, [isOpen]);
 
-  // Close on escape key
+  return isOpen ? <SearchModalContent categories={categories} onClose={onClose} /> : null;
+}
+
+// Mount the input only while open, so closing also clears the previous search.
+function SearchModalContent({ categories, onClose }: { categories: Category[]; onClose: () => void }) {
+  const t = useTranslations('search');
+  const [query, setQuery] = useState('');
+  const inputRef = useRef<HTMLInputElement>(null);
+  const router = useRouter();
+
+  useEffect(() => {
+    const timeout = setTimeout(() => inputRef.current?.focus(), 100);
+    return () => clearTimeout(timeout);
+  }, []);
+
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
-    if (isOpen) {
-      document.addEventListener('keydown', handleEscape);
-      document.body.style.overflow = 'hidden';
-    }
+    const previousOverflow = document.body.style.overflow;
+    document.addEventListener('keydown', handleEscape);
+    document.body.style.overflow = 'hidden';
     return () => {
       document.removeEventListener('keydown', handleEscape);
-      document.body.style.overflow = '';
+      document.body.style.overflow = previousOverflow;
     };
-  }, [isOpen, onClose]);
+  }, [onClose]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -71,8 +75,6 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
       onClose();
     }
   };
-
-  if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 z-[100]">

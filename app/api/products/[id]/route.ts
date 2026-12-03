@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { revalidatePath } from 'next/cache';
+import { invalidateStorefrontProducts } from '@/lib/cache/storefront';
 import { z } from 'zod';
 import { db, products } from '@/lib/db';
 import { eq } from 'drizzle-orm';
@@ -130,9 +130,7 @@ export async function PATCH(
     }
 
     // Revalidate storefront pages
-    revalidatePath('/', 'layout');
-    revalidatePath('/produk', 'page');
-    revalidatePath(`/produk/${updatedProduct.slug}`, 'page');
+    invalidateStorefrontProducts(product, updatedProduct);
 
     return NextResponse.json({ product: updatedProduct });
   } catch (error) {
@@ -170,6 +168,8 @@ export async function DELETE(
       .update(products)
       .set({ deletedAt: new Date(), isActive: false, updatedAt: new Date() })
       .where(eq(products.id, id));
+
+    invalidateStorefrontProducts(product);
 
     return NextResponse.json({ success: true, message: 'Produk berhasil dihapus' });
   } catch (error) {

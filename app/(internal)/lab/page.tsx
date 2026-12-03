@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { Icon } from '@iconify/react';
-import { getProducts } from '@/lib/queries/products';
+import { getStorefrontProducts } from '@/lib/queries/products';
 import { computeProductPriceDisplay } from '@/lib/utils/product-pricing';
 import { productImageUrl } from '@/lib/utils/product-image';
 import { LabHeader } from './_components/lab-header';
@@ -10,7 +10,7 @@ import { EditorialProductCard } from './_components/editorial-product-card';
 import { CapsuleCarousel } from './_components/capsule-carousel';
 import type { LabProduct } from './_components/types';
 
-type ProductRow = Awaited<ReturnType<typeof getProducts>>[number];
+type ProductRow = Awaited<ReturnType<typeof getStorefrontProducts>>[number];
 
 function toLabProduct(p: ProductRow): LabProduct {
   const priceInfo = computeProductPriceDisplay({
@@ -84,9 +84,9 @@ function ProductRail({
 
 export default async function LabHomePage() {
   const [newArrivalsRaw, onSaleRaw, latestRaw] = await Promise.all([
-    getProducts({ isActive: true, isNewArrival: true, limit: 8 }),
-    getProducts({ isActive: true, isOnSale: true, limit: 4 }),
-    getProducts({ isActive: true, limit: 12 }),
+    getStorefrontProducts({ isNewArrival: true, limit: 8 }),
+    getStorefrontProducts({ isOnSale: true, limit: 4 }),
+    getStorefrontProducts({ limit: 12 }),
   ]);
 
   const newArrivals = newArrivalsRaw.map(toLabProduct);

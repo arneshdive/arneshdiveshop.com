@@ -4,10 +4,11 @@ import { useState, useEffect } from 'react';
 import { Icon } from '@iconify/react';
 import { toast } from 'sonner';
 import { AnimatedButton } from '@/components/ui/animated-button';
-import { Input, Textarea } from '@/components/admin/input';
+import { FieldLabel, Input, Select, Textarea, baseInputStyles } from '@/components/admin/input';
 import { PhoneInput } from '@/components/ui/phone-input';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { COUNTRIES } from '@/lib/shipping/countries';
+import { FormCardSkeleton, PageHeader } from '@/components/admin/skeletons';
 
 interface RajaongkirCity {
   id: string;
@@ -196,8 +197,15 @@ export default function SettingsPage() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <Icon icon="solar:spinner" className="w-8 h-8 animate-spin text-neutral-400" />
+      <div className="pb-8">
+        <div className="flex items-center justify-between mb-8">
+          <PageHeader title="Pengaturan" subtitle="Kelola informasi toko dan preferensi" />
+        </div>
+        <div className="space-y-6" role="status" aria-label="Memuat pengaturan">
+          <FormCardSkeleton fields={4} />
+          <FormCardSkeleton fields={3} />
+          <FormCardSkeleton fields={2} />
+        </div>
       </div>
     );
   }
@@ -235,8 +243,10 @@ export default function SettingsPage() {
               placeholder="email@tokoanda.com"
             />
             <div>
-              <label className="block text-xs text-neutral-500 mb-1.5">Telepon</label>
+              <FieldLabel htmlFor="settings-phone">Telepon</FieldLabel>
               <PhoneInput
+                id="settings-phone"
+                radius="lg"
                 value={settings.phone}
                 onChange={(phone) => setSettings({ ...settings, phone })}
               />
@@ -245,8 +255,10 @@ export default function SettingsPage() {
 
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs text-neutral-500 mb-1.5">WhatsApp</label>
+              <FieldLabel htmlFor="settings-whatsapp">WhatsApp</FieldLabel>
               <PhoneInput
+                id="settings-whatsapp"
+                radius="lg"
                 value={settings.whatsapp}
                 onChange={(whatsapp) => setSettings({ ...settings, whatsapp })}
               />
@@ -271,13 +283,11 @@ export default function SettingsPage() {
           </p>
 
           <div className="relative">
-            <label className="block text-sm font-medium text-neutral-700 mb-2">
-              Kota Asal
-            </label>
+            <FieldLabel htmlFor="settings-origin-city">Kota Asal</FieldLabel>
             
             {settings.rajaongkirCityId ? (
               <div className="space-y-3">
-                <div className="p-4 bg-neutral-50 rounded-xl">
+                <div className="p-4 bg-neutral-50 rounded-lg">
                   <div className="flex items-start gap-3">
                     <div className="flex-shrink-0 w-10 h-10 bg-neutral-200 rounded-lg flex items-center justify-center">
                       <Icon icon="solar:map-point-bold" className="w-5 h-5 text-neutral-600" />
@@ -306,6 +316,7 @@ export default function SettingsPage() {
                 <div className="relative">
                   <Icon icon="solar:magnifer-linear" className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-neutral-400" />
                   <input
+                    id="settings-origin-city"
                     type="text"
                     value={citySearch}
                     onChange={(e) => {
@@ -314,7 +325,7 @@ export default function SettingsPage() {
                     }}
                     onFocus={() => setShowCityDropdown(true)}
                     placeholder="Cari kota atau kabupaten..."
-                    className="w-full pl-12 pr-4 py-3 border border-neutral-200 rounded-xl text-sm focus:border-neutral-900 focus:outline-none transition-colors"
+                    className={`${baseInputStyles} pl-12`}
                   />
                   {isLoadingCities && (
                     <Icon icon="solar:spinner" className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 animate-spin text-neutral-400" />
@@ -356,18 +367,15 @@ export default function SettingsPage() {
               onChange={(e) => setSettings({ ...settings, originPostalCode: e.target.value })}
               placeholder="80227"
             />
-            <div>
-              <label className="block text-sm font-medium text-neutral-700 mb-2">Negara Asal</label>
-              <select
-                value={settings.originCountryCode}
-                onChange={(e) => setSettings({ ...settings, originCountryCode: e.target.value })}
-                className="w-full px-4 py-3 rounded-xl border border-neutral-200 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-900"
-              >
-                {COUNTRIES.map((country) => (
-                  <option key={country.code} value={country.code}>{country.name}</option>
-                ))}
-              </select>
-            </div>
+            <Select
+              label="Negara Asal"
+              value={settings.originCountryCode}
+              onChange={(e) => setSettings({ ...settings, originCountryCode: e.target.value })}
+            >
+              {COUNTRIES.map((country) => (
+                <option key={country.code} value={country.code}>{country.name}</option>
+              ))}
+            </Select>
           </div>
         </div>
 

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { getLocale, getTranslations } from 'next-intl/server';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link, getPathname } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { ProductGallery } from '@/components/product/product-gallery';
@@ -13,7 +13,12 @@ import { getProductBySlug, getRelatedProducts } from '@/lib/queries/products';
 import { computeProductPriceDisplay } from '@/lib/utils/product-pricing';
 import { siteConfig } from '@/config/site';
 
-export const revalidate = 3600;
+export const revalidate = false;
+
+// Generate and cache each slug on its first visit, including newly added items.
+export function generateStaticParams() {
+  return [];
+}
 
 interface ProductPageProps {
   params: Promise<{
@@ -75,9 +80,9 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
 }
 
 export default async function ProductPage({ params }: ProductPageProps) {
-  const { slug } = await params;
+  const { slug, locale } = await params;
+  setRequestLocale(locale);
   const t = await getTranslations('produk');
-  const locale = await getLocale();
 
   // Fetch product by slug
   const product = await getProductBySlug(slug);

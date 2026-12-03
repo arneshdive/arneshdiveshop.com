@@ -96,6 +96,7 @@ export const users = pgTable('users', {
   emailVerified: timestamp('email_verified'),
   role: userRoleEnum('role').default('customer').notNull(),
   blockedAt: timestamp('blocked_at'), // If set, user is blocked
+  lastLoginAt: timestamp('last_login_at'), // Set whenever a session is minted; null = not since tracking began
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 });

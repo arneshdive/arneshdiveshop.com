@@ -1,4 +1,5 @@
 import { cache } from 'react';
+import { unstable_cache } from 'next/cache';
 import { and, asc, desc, eq, isNull, lte, ne, or } from 'drizzle-orm';
 import { blogPosts, db, type DivingType } from '@/lib/db';
 
@@ -43,7 +44,7 @@ export async function getRelatedBlogPosts(id: string, category: string, limit = 
 
 const DIVING_TYPES: DivingType[] = ['freediving', 'scuba', 'spearfishing', 'surfing', 'swimming'];
 
-export async function getBlogPostForFilter(categorySlug?: string, divingType?: string) {
+async function queryBlogPostForFilter(categorySlug?: string, divingType?: string) {
   const validDivingType = DIVING_TYPES.includes(divingType as DivingType)
     ? (divingType as DivingType)
     : undefined;
@@ -92,4 +93,17 @@ export async function getBlogPostForFilter(categorySlug?: string, divingType?: s
   }
 
   return undefined;
+}
+
+// Editorial content can be edited directly in the DB; retain its five-minute
+// refresh while avoiding extra database work on every catalogue cache hit.
+const cachedBlogPostForFilter = unstable_cache(
+  async (categorySlug: string | null, divingType: string | null) =>
+    (await queryBlogPostForFilter(categorySlug ?? undefined, divingType ?? undefined)) ?? null,
+  ['storefront-filter-article-v1'],
+  { revalidate: 300 },
+);
+
+export function getBlogPostForFilter(categorySlug?: string, divingType?: string) {
+  return cachedBlogPostForFilter(categorySlug ?? null, divingType ?? null);
 }

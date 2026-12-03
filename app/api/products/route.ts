@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { revalidatePath } from 'next/cache';
+import { invalidateStorefrontProducts } from '@/lib/cache/storefront';
 import { z } from 'zod';
 import { db, products, categories, brands } from '@/lib/db';
 import { eq } from 'drizzle-orm';
@@ -167,8 +167,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Revalidate storefront pages
-    revalidatePath('/', 'layout');
-    revalidatePath('/produk', 'page');
+    invalidateStorefrontProducts(newProduct);
 
     return NextResponse.json({ product: newProduct }, { status: 201 });
   } catch (error) {

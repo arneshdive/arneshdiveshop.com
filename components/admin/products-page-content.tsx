@@ -1,10 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Image from 'next/image';
 import { Icon } from '@iconify/react';
-import { Plus, Loader } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Suspense } from 'react';
@@ -16,6 +16,7 @@ import { ProductBadge } from '@/components/ui/product-badge';
 import { formatRupiah } from '@/lib/utils/format';
 import { cn } from '@/lib/utils/cn';
 import { productImageUrl } from '@/lib/utils/product-image';
+import { PageHeader, ProductFiltersSkeleton, ProductListSkeleton } from '@/components/admin/skeletons';
 
 type Product = {
   id: string;
@@ -87,8 +88,11 @@ async function fetchProducts(filters: ProductFilterState, page: number = 1): Pro
   return response.json();
 }
 
-function ProductsPageContent({ initialCategory }: { initialCategory: string }) {
+function ProductsPageContent() {
   const router = useRouter();
+  // Deep links such as /admin/products?category=<id> preselect a category.
+  // Read in the browser so the route stays static (see ProductsPage).
+  const initialCategory = useSearchParams().get('category') ?? '';
 
   const queryClient = useQueryClient();
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
@@ -193,11 +197,7 @@ function ProductsPageContent({ initialCategory }: { initialCategory: string }) {
         {/* Main Content */}
         <div className="flex-1 min-w-0">
           {/* Loading State */}
-          {isLoading && (
-            <div className="flex items-center justify-center py-16">
-              <Loader className="w-8 h-8 text-neutral-400 animate-spin" />
-            </div>
-          )}
+          {isLoading && <ProductListSkeleton />}
 
           {/* Error State */}
           {error && (
@@ -221,6 +221,10 @@ function ProductsPageContent({ initialCategory }: { initialCategory: string }) {
                 <div
                   key={product.id}
                   onClick={() => router.push(`/admin/products/${product.id}`)}
+                  // The edit page is a dynamic route, so it can't be prefetched
+                  // up front. Prefetching on hover fetches its loading skeleton
+                  // only for the row the admin is about to open.
+                  onMouseEnter={() => router.prefetch(`/admin/products/${product.id}`)}
                   className={cn(
                     "flex items-center gap-4 p-4 bg-white rounded-xl hover:bg-neutral-50 transition-colors group cursor-pointer",
                     !product.isActive && "opacity-50"
@@ -362,14 +366,30 @@ function ProductsPageContent({ initialCategory }: { initialCategory: string }) {
   );
 }
 
-export function ProductsPage({ initialCategory = '' }: { initialCategory?: string }) {
+// useSearchParams needs a Suspense boundary so the route can be prerendered
+// as static; the fallback mirrors the page so the swap doesn't shift layout.
+export function ProductsPage() {
   return (
-    <Suspense fallback={
-      <div className="flex items-center justify-center py-16">
-        <Loader className="w-8 h-8 text-neutral-400 animate-spin" />
-      </div>
-    }>
-      <ProductsPageContent initialCategory={initialCategory} />
+    <Suspense fallback={<ProductsPageSkeleton />}>
+      <ProductsPageContent />
     </Suspense>
+  );
+}
+
+function ProductsPageSkeleton() {
+  return (
+    <div>
+      <div className="flex items-start justify-between mb-6">
+        <PageHeader title="Produk" subtitle="Kelola katalog produk toko Anda" />
+      </div>
+      <div className="flex gap-6">
+        <div className="hidden lg:block w-64 flex-shrink-0">
+          <ProductFiltersSkeleton />
+        </div>
+        <div className="flex-1 min-w-0">
+          <ProductListSkeleton />
+        </div>
+      </div>
+    </div>
   );
 }

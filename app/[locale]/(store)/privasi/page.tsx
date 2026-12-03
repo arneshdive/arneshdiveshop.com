@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { getPathname } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { USPSection } from '@/components/layout/usp-section';
@@ -39,7 +39,9 @@ export async function generateMetadata({ params }: PrivasiPageProps): Promise<Me
   };
 }
 
-export default async function PrivasiPage() {
+export default async function PrivasiPage({ params }: PrivasiPageProps) {
+  const { locale } = await params;
+  setRequestLocale(locale);
   const t = await getTranslations('privasi');
 
   return (

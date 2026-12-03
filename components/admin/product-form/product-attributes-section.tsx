@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import type { ProductFormData } from '@/lib/hooks/use-product-form';
 import type { DivingType } from '@/lib/db/schema';
 import { DIVING_TYPE_OPTIONS } from '@/lib/constants/diving-types';
+import { fieldLabelStyles } from '@/components/admin/input';
 
 type Category = {
   id: string;
@@ -59,7 +60,7 @@ export function ProductAttributesSection({ formData, setFormData }: ProductAttri
 
       {/* Kategori */}
       <div>
-        <label className="block text-sm font-medium text-neutral-700 mb-2">
+        <label className={fieldLabelStyles}>
           Kategori<span className="text-red-500"> *</span>
         </label>
         {loading ? (
@@ -87,7 +88,7 @@ export function ProductAttributesSection({ formData, setFormData }: ProductAttri
 
       {/* Merk */}
       <div>
-        <label className="block text-sm font-medium text-neutral-700 mb-2">
+        <label className={fieldLabelStyles}>
           Merek<span className="text-red-500"> *</span>
         </label>
         {loading ? (
@@ -115,7 +116,7 @@ export function ProductAttributesSection({ formData, setFormData }: ProductAttri
 
       {/* Tipe Diving */}
       <div>
-        <label className="block text-sm font-medium text-neutral-700 mb-2">
+        <label className={fieldLabelStyles}>
           Tipe Diving<span className="text-red-500"> *</span>
         </label>
         <div className="flex flex-wrap gap-4">
@@ -143,7 +144,7 @@ export function ProductAttributesSection({ formData, setFormData }: ProductAttri
 
       {/* Tampilan Homepage */}
       <div>
-        <label className="block text-sm font-medium text-neutral-700 mb-2">
+        <label className={fieldLabelStyles}>
           Tampilan Homepage
         </label>
         <div className="flex flex-wrap gap-4">

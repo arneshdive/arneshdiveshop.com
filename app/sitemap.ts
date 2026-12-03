@@ -20,20 +20,20 @@ function localizedAlternates(href: string | { pathname: string; query?: Record<s
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Dynamic import so the DB module is only loaded at runtime
-  const { getProducts } = await import('@/lib/queries/products');
+  const { getStorefrontProducts } = await import('@/lib/queries/products');
   let products: Array<{
     slug: string;
     updatedAt?: string | Date | null;
     category?: { slug: string } | null;
   }> = [];
   try {
-    products = await getProducts({ isActive: true });
+    products = await getStorefrontProducts({});
   } catch {
     // DB not available — skip dynamic product routes
   }
 
-  // getProducts excludes soft-deleted products; isActive above also excludes
-  // inactive ones. Only advertise categories represented in that visible set.
+  // getStorefrontProducts excludes soft-deleted and inactive products.
+  // Only advertise categories represented in that visible set.
   const categories = [...new Map(
     products.flatMap((product) => product.category
       ? [[product.category.slug, product.category] as const]

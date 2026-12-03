@@ -1,10 +1,10 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 
-const { getProducts, getPublishedBlogPosts } = vi.hoisted(() => ({
-  getProducts: vi.fn(),
+const { getStorefrontProducts, getPublishedBlogPosts } = vi.hoisted(() => ({
+  getStorefrontProducts: vi.fn(),
   getPublishedBlogPosts: vi.fn(),
 }));
-vi.mock('@/lib/queries/products', () => ({ getProducts }));
+vi.mock('@/lib/queries/products', () => ({ getStorefrontProducts }));
 vi.mock('@/lib/queries/blog', () => ({ getPublishedBlogPosts }));
 vi.mock('@/i18n/navigation', () => ({
   getPathname: ({ href, locale }: {
@@ -26,14 +26,14 @@ beforeEach(() => {
 });
 
 it('advertises each category represented by visible products once, with locale alternates', async () => {
-  // BCD has no visible products, so it never appears in getProducts' result.
-  getProducts.mockResolvedValue([
+  // BCD has no visible products, so it never appears in getStorefrontProducts' result.
+  getStorefrontProducts.mockResolvedValue([
     { slug: 'fins-one', category: { slug: 'fins' } },
     { slug: 'fins-two', category: { slug: 'fins' } },
     { slug: 'mask-one', category: { slug: 'masker' } },
   ]);
   const routes = await sitemap();
-  expect(getProducts).toHaveBeenCalledWith({ isActive: true });
+  expect(getStorefrontProducts).toHaveBeenCalledWith({});
   const categoryRoutes = routes.filter((route) => route.url.includes('?category='));
   expect(categoryRoutes.map((route) => new URL(route.url).searchParams.get('category')))
     .toEqual(['fins', 'masker']);
@@ -44,7 +44,7 @@ it('advertises each category represented by visible products once, with locale a
 });
 
 it('omits category routes when there are no visible products or the database fails', async () => {
-  getProducts.mockResolvedValueOnce([]).mockRejectedValueOnce(new Error('Unavailable'));
+  getStorefrontProducts.mockResolvedValueOnce([]).mockRejectedValueOnce(new Error('Unavailable'));
   for (let attempt = 0; attempt < 2; attempt++) {
     expect((await sitemap()).some((route) => route.url.includes('?category='))).toBe(false);
   }

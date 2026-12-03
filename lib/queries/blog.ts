@@ -27,6 +27,16 @@ export const getPublishedBlogPosts = cache(async () => {
     .orderBy(desc(blogPosts.isFeatured), asc(blogPosts.sortOrder), desc(blogPosts.publishedAt));
 });
 
+/** Newest first, for the homepage "from the journal" row. */
+export const getLatestBlogPosts = cache(async (limit = 3) => {
+  return db
+    .select()
+    .from(blogPosts)
+    .where(publishedCondition())
+    .orderBy(desc(blogPosts.publishedAt))
+    .limit(limit);
+});
+
 export const getBlogPostBySlug = cache(async (slug: string) => {
   const [post] = await db
     .select()

@@ -788,6 +788,12 @@
       "swimmingSubtitle": "Move freely, breathe easy.",
       "otherTitle": "Other",
       "otherSubtitle": "Complete all your diving needs."
+    },
+    "journal": {
+      "eyebrow": "Dive Journal",
+      "heading": "Latest guides for divers",
+      "description": "Gear tips, training and safety for freediving, scuba and spearfishing.",
+      "viewAll": "All articles"
     }
   },
   "faq": {

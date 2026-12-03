@@ -788,6 +788,12 @@
       "swimmingSubtitle": "Muévete libre, respira tranquilo.",
       "otherTitle": "Otros",
       "otherSubtitle": "Completa todas tus necesidades de buceo."
+    },
+    "journal": {
+      "eyebrow": "Dive Journal",
+      "heading": "Guías recientes para buceadores",
+      "description": "Consejos de equipo, entrenamiento y seguridad para apnea, buceo y pesca submarina.",
+      "viewAll": "Todos los artículos"
     }
   },
   "faq": {

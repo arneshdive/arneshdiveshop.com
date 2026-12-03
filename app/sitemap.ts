@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next';
 import { getPathname } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { siteConfig } from '@/config/site';
+import { DIVE_SPOT_PATHS } from '@/lib/dive-spots/paths';
 
 export const dynamic = 'force-dynamic';
 
@@ -106,5 +107,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     alternates: { languages: localizedAlternates(`/blog/${post.slug}`) },
   }));
 
-  return [...staticRoutes, ...categoryRoutes, ...productRoutes, ...blogRoutes];
+  const diveSpotRoutes: MetadataRoute.Sitemap = DIVE_SPOT_PATHS.map((path) => ({
+    url: `${siteConfig.url}${path}`,
+    changeFrequency: 'monthly',
+    priority: path === '/spot-diving' ? 0.6 : 0.5,
+    alternates: { languages: localizedAlternates(path) },
+  }));
+
+  return [...staticRoutes, ...categoryRoutes, ...productRoutes, ...blogRoutes, ...diveSpotRoutes];
 }

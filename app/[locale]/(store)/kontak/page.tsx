@@ -49,6 +49,7 @@ export default async function KontakPage({ params }: KontakPageProps) {
   setRequestLocale(locale);
   const settings = await getPublicShopSettings();
   const t = await getTranslations('kontak');
+  const tFooter = await getTranslations('footer');
 
   return (
     <>
@@ -136,31 +137,39 @@ export default async function KontakPage({ params }: KontakPageProps) {
                 </div>
               </div>
 
-              {/* Instagram */}
-              <div className="flex items-start gap-4">
-                <div className="w-10 h-10 rounded-full bg-neutral-100 flex items-center justify-center flex-shrink-0">
-                  <Icon icon="mdi:instagram" className="w-5 h-5 text-neutral-700" />
-                </div>
-                <div>
-                  <p className="text-sm text-neutral-500 mb-1">{t('info.instagramLabel')}</p>
-                  <a
-                    href={siteConfig.links.instagram}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-base font-medium text-neutral-900 hover:underline"
-                  >
-                    Arnesh Dive · @arnesh.official
-                  </a>
-                  <a
-                    href={siteConfig.links.haesteInstagram}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block text-base font-medium text-neutral-900 hover:underline mt-2"
-                  >
-                    Haeste Diveshop · @haeste_diveshop
-                  </a>
-                </div>
-              </div>
+              {/* Social media & marketplaces: edited in Admin -> Pengaturan (lib/social.ts) */}
+              {([
+                ['social', tFooter('social'), 'solar:users-group-rounded-linear'],
+                ['marketplace', tFooter('marketplaces'), 'solar:shop-2-linear'],
+              ] as const).map(([kind, heading, icon]) => {
+                const links = settings.channels.filter((c) => c.kind === kind);
+                if (!links.length) return null;
+                return (
+                  <div key={kind} className="flex items-start gap-4" data-contact-location="contact_page">
+                    <div className="w-10 h-10 rounded-full bg-neutral-100 flex items-center justify-center flex-shrink-0">
+                      <Icon icon={icon} className="w-5 h-5 text-neutral-700" />
+                    </div>
+                    <div>
+                      <p className="text-sm text-neutral-500 mb-1">{heading}</p>
+                      {links.map((channel, i) => (
+                        <a
+                          key={channel.key}
+                          href={channel.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={`flex items-center gap-2 text-base font-medium text-neutral-900 hover:underline ${i ? 'mt-2' : ''}`}
+                        >
+                          <Icon icon={channel.icon} className="w-4 h-4 text-neutral-500" />
+                          {channel.label}
+                          {channel.kind === 'social' && channel.handle && (
+                            <span className="font-normal text-neutral-500">{channel.handle}</span>
+                          )}
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
 
             {/* Quick Actions */}

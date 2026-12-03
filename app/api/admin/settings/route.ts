@@ -5,6 +5,7 @@ import { shopSettings } from '@/lib/db/schema';
 import { eq } from 'drizzle-orm';
 import { validateCourierCodes, SHOP_SETTINGS_CACHE_TAG } from '@/lib/queries/settings';
 import { toE164, toWhatsAppDigits } from '@/lib/phone';
+import { CHANNEL_KEYS, normalizeChannelInput, type ChannelKey } from '@/lib/social';
 
 // GET /api/admin/settings - Fetch shop settings
 export async function GET() {
@@ -72,6 +73,17 @@ export async function PUT(request: Request) {
       return NextResponse.json({ error: 'Nomor WhatsApp tidak valid' }, { status: 400 });
     }
 
+    // Social/marketplace links: accept a link or a username, store the link.
+    const channelValues: Partial<Record<ChannelKey, string | null>> = {};
+    for (const key of CHANNEL_KEYS) {
+      if (body[key] === undefined) continue;
+      const result = normalizeChannelInput(key, body[key]);
+      if ('error' in result) {
+        return NextResponse.json({ error: result.error }, { status: 400 });
+      }
+      channelValues[key] = result.value;
+    }
+
     const updateData = {
       storeName: body.storeName,
       email: body.email,
@@ -88,8 +100,7 @@ export async function PUT(request: Request) {
       activeCouriers: body.activeCouriers
         ? body.activeCouriers.join(',')
         : undefined,
-      instagram: body.instagram,
-      tiktok: body.tiktok,
+      ...channelValues,
       updatedAt: new Date(),
     };
 

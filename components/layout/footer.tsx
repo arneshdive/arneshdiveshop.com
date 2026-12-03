@@ -6,7 +6,6 @@ import { WaveDivider } from '@/components/layout/wave-divider';
 import { NewsletterForm } from '@/components/layout/newsletter-form';
 import { AnimatedUnderline } from '@/components/ui/animated-underline';
 import { AdminFooterLink } from '@/components/layout/admin-footer-link';
-import { siteConfig } from '@/config/site';
 import { formatPhone } from '@/lib/phone';
 
 const paymentBadges = [
@@ -83,29 +82,35 @@ export async function Footer() {
                   {settings.email}
                 </a>
               </div>
-              <div className="mt-4">
-                <p className="text-xs text-neutral-400">Instagram</p>
-                <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-sm">
-                  {[
-                    { href: siteConfig.links.instagram, label: 'Arnesh Dive' },
-                    { href: siteConfig.links.haesteInstagram, label: 'Haeste Diveshop' },
-                  ].map((social) => (
-                    <a
-                      key={social.href}
-                      href={social.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`Instagram · ${social.label}`}
-                      className="inline-flex min-w-0 items-center gap-1.5 text-neutral-300 hover:text-white transition-colors rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-300 focus-visible:ring-offset-4 focus-visible:ring-offset-neutral-900"
-                    >
-                      <span>{social.label}</span>
-                      <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" className="size-3.5 shrink-0">
-                        <path d="M4 12 12 4M4 4h8v8" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                    </a>
-                  ))}
-                </div>
-              </div>
+              {/* Social media & marketplaces: edited in Admin -> Pengaturan (lib/social.ts) */}
+              {([
+                ['social', t('social')],
+                ['marketplace', t('marketplaces')],
+              ] as const).map(([kind, heading]) => {
+                const links = settings.channels.filter((c) => c.kind === kind);
+                if (!links.length) return null;
+                return (
+                  <div key={kind} className="mt-4">
+                    <p className="text-xs text-neutral-400">{heading}</p>
+                    <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+                      {links.map((channel) => (
+                        <a
+                          key={channel.key}
+                          href={channel.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex min-w-0 items-center gap-1.5 text-neutral-300 hover:text-white transition-colors rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-300 focus-visible:ring-offset-4 focus-visible:ring-offset-neutral-900"
+                        >
+                          <span>{channel.label}</span>
+                          <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" className="size-3.5 shrink-0">
+                            <path d="M4 12 12 4M4 4h8v8" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
+                          </svg>
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
             <div className="min-w-0 lg:col-span-3">
               <h3 className="text-xs font-medium uppercase tracking-[0.16em] text-neutral-300">{t('hours')}</h3>

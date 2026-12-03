@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import { track } from '@/lib/analytics/track';
 
-export type ContactChannel = 'whatsapp' | 'instagram' | 'email' | 'phone' | 'tiktok' | 'facebook';
+export type ContactChannel = 'whatsapp' | 'instagram' | 'email' | 'phone' | 'tiktok' | 'facebook' | 'shopee' | 'tokopedia';
 
 /** Which contact channel a link opens, or null if it isn't a contact link. */
 export function contactChannel(href: string): ContactChannel | null {
@@ -19,13 +19,16 @@ export function contactChannel(href: string): ContactChannel | null {
   if (host === 'wa.me' || host === 'api.whatsapp.com' || host === 'web.whatsapp.com') return 'whatsapp';
   if (host === 'instagram.com' || host === 'l.instagram.com') return 'instagram';
   if (host === 'tiktok.com') return 'tiktok';
-  if (host === 'facebook.com' || host === 'm.facebook.com') return 'facebook';
+  if (host === 'facebook.com' || host === 'm.facebook.com' || host === 'fb.com') return 'facebook';
+  // Marketplaces: visits the site sends to the shop's Shopee/Tokopedia stores
+  if (host === 'shopee.co.id' || host === 'shope.ee') return 'shopee';
+  if (host === 'tokopedia.com' || host === 'tk.tokopedia.com' || host === 'tokopedia.link') return 'tokopedia';
   return null;
 }
 
 /**
  * Sends a `contact_click` event for every click on a WhatsApp, Instagram,
- * email or phone link anywhere on the storefront, footer included, so new and
+ * TikTok, Facebook, Shopee, Tokopedia, email or phone link anywhere on the storefront, footer included, so new and
  * existing links are counted without each one wiring up its own tracking.
  *
  * A link can say where it sits with `data-contact-location` (and the product

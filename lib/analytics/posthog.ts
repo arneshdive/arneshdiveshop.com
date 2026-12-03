@@ -88,7 +88,7 @@ export async function getTrafficOverview(range: PeriodRange) {
       `SELECT ${expr} AS k, count() AS v
        FROM events
        WHERE event = 'contact_click' AND ${cur} ${extra}
-       GROUP BY k ORDER BY v DESC LIMIT 6`,
+       GROUP BY k ORDER BY v DESC LIMIT 10`,
       label,
     );
 

@@ -2,6 +2,7 @@ import { db, shopSettings } from '@/lib/db';
 import { eq } from 'drizzle-orm';
 import { unstable_cache } from 'next/cache';
 import { siteConfig } from '@/config/site';
+import { resolveChannels } from '@/lib/social';
 
 // ============================================================================
 // Courier Settings
@@ -109,7 +110,11 @@ export const getShopSettings = unstable_cache(
         originCountryCode: 'ID',
         activeCouriers: 'jne,jnt,sicepat',
         instagram: null,
+        instagramSeller: null,
         tiktok: null,
+        facebook: null,
+        shopee: null,
+        tokopedia: null,
       };
     }
 
@@ -141,8 +146,7 @@ export async function getPublicShopSettings() {
       whatsapp: '628174722020',
       businessHours: '',
       ...publicAddressFields,
-      instagram: null,
-      tiktok: null,
+      channels: resolveChannels({}),
     };
   }
   
@@ -153,7 +157,6 @@ export async function getPublicShopSettings() {
     whatsapp: settings.whatsapp,
     businessHours: settings.businessHours,
     ...publicAddressFields,
-    instagram: settings.instagram,
-    tiktok: settings.tiktok,
+    channels: resolveChannels(settings),
   };
 }

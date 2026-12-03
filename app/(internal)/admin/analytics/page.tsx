@@ -221,14 +221,20 @@ const contactChannelLabels: Record<string, { label: string; icon: string }> = {
   phone: { label: 'Telepon', icon: 'solar:phone-linear' },
   tiktok: { label: 'TikTok', icon: 'ic:baseline-tiktok' },
   facebook: { label: 'Facebook', icon: 'mdi:facebook' },
+  shopee: { label: 'Shopee', icon: 'simple-icons:shopee' },
+  tokopedia: { label: 'Tokopedia', icon: 'simple-icons:tokopedia' },
 };
+const MARKETPLACES = ['shopee', 'tokopedia'];
 const contactLocationLabels: Record<string, string> = {
   product_page: 'Halaman produk',
   floating: 'Tombol mengambang (HP)',
   cart: 'Keranjang',
   checkout: 'Checkout',
   footer: 'Footer',
-  page: 'Halaman lain (Kontak, FAQ, dll.)',
+  contact_page: 'Halaman Kontak',
+  about_page: 'Halaman Tentang Kami',
+  home_instagram: 'Beranda (Instagram)',
+  page: 'Halaman lain (FAQ, dll.)',
 };
 
 const checkoutFieldLabels: Record<string, string> = {
@@ -291,22 +297,35 @@ function CheckoutFormCard({ form }: { form: TrafficOverview['checkoutForm'] }) {
   );
 }
 
-/** Clicks on WhatsApp/Instagram/email links: interest the site created outside checkout. */
+/**
+ * Clicks out to WhatsApp, social media and the Shopee/Tokopedia stores: the
+ * interest the site creates beyond its own checkout.
+ */
 function ContactClicksCard({ contacts }: { contacts: TrafficOverview['contacts'] }) {
   const total = contacts.channels.reduce((a, c) => a + c.value, 0);
   const whatsapp = contacts.channels.find((c) => c.key === 'whatsapp')?.value ?? 0;
+  const marketplace = contacts.channels.filter((c) => MARKETPLACES.includes(c.key)).reduce((a, c) => a + c.value, 0);
   return (
     <Card
-      title="Kontak dari Website"
-      description="Klik ke WhatsApp, Instagram, dan email. Chat WhatsApp dari website ini menyebut “arneshdiveshop.com” di kalimat pertama."
+      title="Kontak & Marketplace dari Website"
+      description="Klik ke WhatsApp, media sosial, email, dan toko Shopee/Tokopedia. Chat WhatsApp dari website ini menyebut “arneshdiveshop.com” di kalimat pertama."
     >
       {total === 0 ? (
-        <EmptyNote>Belum ada klik kontak pada periode ini.</EmptyNote>
+        <EmptyNote>Belum ada klik kontak atau marketplace pada periode ini.</EmptyNote>
       ) : (
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="px-6 pb-6">
-            <p className="text-3xl font-semibold tracking-tight tabular-nums text-neutral-900">{numberFmt.format(whatsapp)}</p>
-            <p className="text-sm text-neutral-500 mb-4">klik WhatsApp, dari {numberFmt.format(total)} klik kontak</p>
+            <div className="grid grid-cols-2 gap-4 mb-4">
+              <div>
+                <p className="text-3xl font-semibold tracking-tight tabular-nums text-neutral-900">{numberFmt.format(whatsapp)}</p>
+                <p className="text-sm text-neutral-500">klik WhatsApp</p>
+              </div>
+              <div>
+                <p className="text-3xl font-semibold tracking-tight tabular-nums text-neutral-900">{numberFmt.format(marketplace)}</p>
+                <p className="text-sm text-neutral-500">ke Shopee/Tokopedia</p>
+              </div>
+            </div>
+            <p className="text-xs text-neutral-400 mb-3">Total {numberFmt.format(total)} klik keluar</p>
             <ul className="space-y-2">
               {contacts.channels.map((c) => {
                 const meta = contactChannelLabels[c.key] ?? { label: c.key || 'Lainnya', icon: 'solar:link-linear' };

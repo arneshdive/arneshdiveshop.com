@@ -24,7 +24,7 @@ function FieldError({ message }: { message: string }) {
 
 export function ContactForm() {
   const t = useTranslations('checkout');
-  const { data, setField, touched, setTouched } = useCheckoutStore();
+  const { data, setField, setData, touched, setTouched } = useCheckoutStore();
   const validation = checkoutFormSchema.safeParse(data);
   const emailErrorKey = getFieldI18nKey(validation, 'email');
   const phoneErrorKey = getFieldI18nKey(validation, 'phone');
@@ -35,53 +35,30 @@ export function ContactForm() {
   // always "invalid" and flagging it on every keystroke is just noise.
   const showPhoneError = touched.phone && !!phoneErrorKey;
 
+  // One "full name" field: many Indonesians have a single name, and two boxes
+  // made people stop to think. Stored in firstName (lastName stays empty) -
+  // the API only ever receives `${firstName} ${lastName}`.trim().
+  const fullName = [data.firstName, data.lastName].filter(Boolean).join(' ');
+  const nameErrorKey = firstNameErrorKey ?? lastNameErrorKey;
+
   return (
-    <div className="pb-8 mb-8 border-b border-neutral-200">
+    <div className="mb-8">
       <h2 className="text-lg font-semibold tracking-tight mb-6">
         {t('contact.title')}
       </h2>
-      <div className="grid sm:grid-cols-2 gap-6 mb-6">
-        <div>
-          <label className="block text-sm font-medium text-neutral-700 mb-2">
-            {t('contact.firstNameLabel')} <span className="text-red-500">*</span>
-          </label>
-          <Input
-            type="text"
-            value={data.firstName}
-            onChange={(e) => setField('firstName', e.target.value)}
-            onBlur={() => setTouched('firstName')}
-            placeholder={t('contact.firstNamePlaceholder')}
-            className={`py-3 rounded-xl ${
-              touched.firstName && firstNameErrorKey ? 'border-red-400 focus:border-red-500 focus:ring-red-500' : ''
-            }`}
-          />
-          {touched.firstName && firstNameErrorKey && <FieldError message={t(firstNameErrorKey)} />}
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-neutral-700 mb-2">
-            {t('contact.lastNameLabel')}{' '}
-            <span className="text-neutral-400 font-normal">({t('shipping.optionalTag')})</span>
-          </label>
-          <Input
-            type="text"
-            value={data.lastName}
-            onChange={(e) => setField('lastName', e.target.value)}
-            onBlur={() => setTouched('lastName')}
-            placeholder={t('contact.lastNamePlaceholder')}
-            className={`py-3 rounded-xl ${
-              touched.lastName && lastNameErrorKey ? 'border-red-400 focus:border-red-500 focus:ring-red-500' : ''
-            }`}
-          />
-          {touched.lastName && lastNameErrorKey && <FieldError message={t(lastNameErrorKey)} />}
-        </div>
-      </div>
       <div className="grid sm:grid-cols-2 gap-6">
-        <div>
-          <label className="block text-sm font-medium text-neutral-700 mb-2">
+        <div id="checkout-field-email" className="sm:col-span-2">
+          <label htmlFor="checkout-email" className="block text-sm font-medium text-neutral-700 mb-2">
             {t('contact.emailLabel')} <span className="text-red-500">*</span>
           </label>
           <Input
+            id="checkout-email"
             type="email"
+            name="email"
+            autoComplete="email"
+            inputMode="email"
+            autoCapitalize="none"
+            spellCheck={false}
             value={data.email}
             onChange={(e) => setField('email', e.target.value)}
             onBlur={() => setTouched('email')}
@@ -92,11 +69,32 @@ export function ContactForm() {
           />
           {showEmailError && emailErrorKey && <FieldError message={t(emailErrorKey)} />}
         </div>
-        <div>
-          <label className="block text-sm font-medium text-neutral-700 mb-2">
+        <div id="checkout-field-firstName">
+          <label htmlFor="checkout-name" className="block text-sm font-medium text-neutral-700 mb-2">
+            {t('contact.firstNameLabel')} <span className="text-red-500">*</span>
+          </label>
+          <Input
+            id="checkout-name"
+            type="text"
+            name="name"
+            autoComplete="name"
+            autoCapitalize="words"
+            value={fullName}
+            onChange={(e) => setData({ firstName: e.target.value, lastName: '' })}
+            onBlur={() => setTouched('firstName')}
+            placeholder={t('contact.firstNamePlaceholder')}
+            className={`py-3 rounded-xl ${
+              touched.firstName && nameErrorKey ? 'border-red-400 focus:border-red-500 focus:ring-red-500' : ''
+            }`}
+          />
+          {touched.firstName && nameErrorKey && <FieldError message={t(nameErrorKey)} />}
+        </div>
+        <div id="checkout-field-phone">
+          <label htmlFor="checkout-phone" className="block text-sm font-medium text-neutral-700 mb-2">
             {t('contact.phoneLabel')} <span className="text-red-500">*</span>
           </label>
           <LocalizedPhoneInput
+            id="checkout-phone"
             value={data.phone}
             onChange={(value) => setField('phone', value)}
             onBlur={() => setTouched('phone')}

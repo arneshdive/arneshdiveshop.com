@@ -8,6 +8,7 @@ import { useCartStore, useCartSync } from '@/lib/store/cart';
 import { useCheckoutStore } from '@/lib/store/checkout';
 import { formatRupiah } from '@/lib/utils/format';
 import { productImageUrl } from '@/lib/utils/product-image';
+import { INTERNATIONAL_SHIPPING_ENABLED } from '@/lib/shipping/countries';
 
 type PaymentProvider = 'midtrans' | 'paypal';
 
@@ -16,21 +17,18 @@ interface OrderSummaryCardProps {
   onSelectProvider?: (provider: PaymentProvider) => void;
   canPayWithMidtrans?: boolean;
   canPayWithPaypal?: boolean;
+  /** Inside the mobile drawer: no sticky positioning, tighter padding. */
+  embedded?: boolean;
 }
 
-export function OrderSummaryCard({
-  selectedProvider,
-  onSelectProvider,
-  canPayWithMidtrans = true,
-  canPayWithPaypal = true,
-}: OrderSummaryCardProps = {}) {
-  // Ensure cart is synced
-  useCartSync();
-
-  const t = useTranslations('checkout');
+/**
+ * Checkout totals in the shipping country's currency (IDR for Indonesia, USD
+ * otherwise). Shared by the summary card and the mobile bottom bar so both
+ * always show the same total.
+ */
+export function useCheckoutTotals() {
   const { items, promoDiscountCents, getSubtotalCents } = useCartStore();
   const { data: checkoutData } = useCheckoutStore();
-  const [failedImages, setFailedImages] = useState<Set<string>>(new Set());
 
   const currency = checkoutData.countryCode === 'ID' ? 'IDR' : 'USD';
   const hasUsdPrices = items.every((item) => (item.variant?.priceCentsUsd ?? item.product.priceCentsUsd) != null);
@@ -42,13 +40,32 @@ export function OrderSummaryCard({
   const shippingCostCents = checkoutData.shippingCostCents;
   const totalCents = subtotalCents === null ? null : subtotalCents - discountCents + (shippingCostCents ?? 0);
 
+  return { currency, subtotalCents, discountCents, shippingCostCents, totalCents } as const;
+}
+
+export function OrderSummaryCard({
+  selectedProvider,
+  onSelectProvider,
+  canPayWithMidtrans = true,
+  canPayWithPaypal = true,
+  embedded = false,
+}: OrderSummaryCardProps = {}) {
+  // Ensure cart is synced
+  useCartSync();
+
+  const t = useTranslations('checkout');
+  const { items } = useCartStore();
+  const [failedImages, setFailedImages] = useState<Set<string>>(new Set());
+  const { currency, subtotalCents, discountCents, shippingCostCents, totalCents } = useCheckoutTotals();
+
   const handleImageError = (imageUrl: string) => {
     setFailedImages(prev => new Set([...prev, imageUrl]));
   };
 
   return (
-    <div className="bg-neutral-50 p-8 lg:p-12 sticky top-24 rounded-2xl">
-      <h2 className="text-xl font-semibold tracking-tight mb-6">{t('summary.title')}</h2>
+    <div className={embedded ? 'bg-neutral-50 p-6 rounded-2xl' : 'bg-neutral-50 p-8 lg:p-12 sticky top-24 rounded-2xl'}>
+      {/* The drawer has its own "Ringkasan" header */}
+      {!embedded && <h2 className="text-xl font-semibold tracking-tight mb-6">{t('summary.title')}</h2>}
 
       {/* Items */}
       <div className="space-y-4 mb-6">
@@ -154,6 +171,8 @@ export function OrderSummaryCard({
               )}
             </button>
 
+            {/* PayPal is only for international orders, which are off for now */}
+            {INTERNATIONAL_SHIPPING_ENABLED && (
             <button
               type="button"
               onClick={() => canPayWithPaypal && onSelectProvider('paypal')}
@@ -175,12 +194,13 @@ export function OrderSummaryCard({
                 <Icon icon="solar:check-circle-bold" className="w-4 h-4 text-neutral-900 flex-shrink-0" />
               )}
             </button>
+            )}
           </div>
 
           {!canPayWithMidtrans && (
             <p className="text-xs text-neutral-500 mt-3">{t('midtransUnavailable')}</p>
           )}
-          {!canPayWithPaypal && (
+          {INTERNATIONAL_SHIPPING_ENABLED && !canPayWithPaypal && (
             <p className="text-xs text-neutral-500 mt-3">{t('paypalUnavailable')}</p>
           )}
         </div>

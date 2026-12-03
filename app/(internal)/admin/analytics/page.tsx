@@ -214,6 +214,134 @@ function TrafficUnavailable({ status }: { status: 'error' | 'not_configured' }) 
   );
 }
 
+const contactChannelLabels: Record<string, { label: string; icon: string }> = {
+  whatsapp: { label: 'WhatsApp', icon: 'mdi:whatsapp' },
+  instagram: { label: 'Instagram', icon: 'mdi:instagram' },
+  email: { label: 'Email', icon: 'solar:letter-linear' },
+  phone: { label: 'Telepon', icon: 'solar:phone-linear' },
+  tiktok: { label: 'TikTok', icon: 'ic:baseline-tiktok' },
+  facebook: { label: 'Facebook', icon: 'mdi:facebook' },
+};
+const contactLocationLabels: Record<string, string> = {
+  product_page: 'Halaman produk',
+  floating: 'Tombol mengambang (HP)',
+  cart: 'Keranjang',
+  checkout: 'Checkout',
+  footer: 'Footer',
+  page: 'Halaman lain (Kontak, FAQ, dll.)',
+};
+
+const checkoutFieldLabels: Record<string, string> = {
+  phone: 'No. HP',
+  firstName: 'Nama lengkap',
+  lastName: 'Nama lengkap',
+  email: 'Email',
+  rajaongkirCityId: 'Kode pos / kelurahan',
+  address1: 'Alamat',
+  intlCity: 'Kota (luar negeri)',
+  intlPostalCode: 'Kode pos (luar negeri)',
+};
+
+/** Where the checkout form loses people: per-device completion and the fields left empty. */
+function CheckoutFormCard({ form }: { form: TrafficOverview['checkoutForm'] }) {
+  return (
+    <Card
+      title="Hambatan Checkout"
+      description="Berapa yang menyelesaikan form setelah membuka checkout, dan kolom yang masih kosong saat menekan Bayar."
+    >
+      {form.byDevice.length === 0 ? (
+        <EmptyNote>Belum ada yang membuka checkout pada periode ini.</EmptyNote>
+      ) : (
+        <div className="grid gap-6 lg:grid-cols-2">
+          <div className="px-6 pb-6">
+            <div className="flex justify-between text-xs font-medium text-neutral-400 mb-2">
+              <span>Perangkat</span>
+              <span>Form lengkap / buka checkout</span>
+            </div>
+            <ul className="space-y-3">
+              {form.byDevice.map((d) => {
+                const pct = d.opened ? Math.round((d.completed / d.opened) * 100) : 0;
+                return (
+                  <li key={d.device}>
+                    <div className="flex items-baseline justify-between text-sm mb-1">
+                      <span className="text-neutral-700">{deviceLabels[d.device] ?? (d.device || 'Tidak diketahui')}</span>
+                      <span className="tabular-nums text-neutral-500">
+                        <span className="font-semibold text-neutral-900">{pct}%</span> · {numberFmt.format(d.completed)}/{numberFmt.format(d.opened)}
+                      </span>
+                    </div>
+                    <div className="h-2 rounded-full bg-neutral-100 overflow-hidden">
+                      <div className="h-full rounded-full bg-neutral-900" style={{ width: `${Math.min(pct, 100)}%` }} />
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+          {form.blockedFields.length ? (
+            <RankedList
+              items={form.blockedFields.map((f) => ({ label: checkoutFieldLabels[f.key] ?? f.key, value: f.value }))}
+              columnLabel="Kolom yang masih kosong"
+            />
+          ) : (
+            <EmptyNote>Belum ada yang tertahan di form.</EmptyNote>
+          )}
+        </div>
+      )}
+    </Card>
+  );
+}
+
+/** Clicks on WhatsApp/Instagram/email links: interest the site created outside checkout. */
+function ContactClicksCard({ contacts }: { contacts: TrafficOverview['contacts'] }) {
+  const total = contacts.channels.reduce((a, c) => a + c.value, 0);
+  const whatsapp = contacts.channels.find((c) => c.key === 'whatsapp')?.value ?? 0;
+  return (
+    <Card
+      title="Kontak dari Website"
+      description="Klik ke WhatsApp, Instagram, dan email. Chat WhatsApp dari website ini menyebut “arneshdiveshop.com” di kalimat pertama."
+    >
+      {total === 0 ? (
+        <EmptyNote>Belum ada klik kontak pada periode ini.</EmptyNote>
+      ) : (
+        <div className="grid gap-6 lg:grid-cols-3">
+          <div className="px-6 pb-6">
+            <p className="text-3xl font-semibold tracking-tight tabular-nums text-neutral-900">{numberFmt.format(whatsapp)}</p>
+            <p className="text-sm text-neutral-500 mb-4">klik WhatsApp, dari {numberFmt.format(total)} klik kontak</p>
+            <ul className="space-y-2">
+              {contacts.channels.map((c) => {
+                const meta = contactChannelLabels[c.key] ?? { label: c.key || 'Lainnya', icon: 'solar:link-linear' };
+                return (
+                  <li key={c.key} className="flex items-center justify-between text-sm">
+                    <span className="flex items-center gap-2 text-neutral-700">
+                      <Icon icon={meta.icon} className="w-4 h-4 text-neutral-500" />
+                      {meta.label}
+                    </span>
+                    <span className="tabular-nums font-medium text-neutral-900">{numberFmt.format(c.value)}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+          <RankedList
+            items={contacts.locations.map((l) => ({ label: contactLocationLabels[l.key] ?? l.key, value: l.value }))}
+            columnLabel="Lokasi tombol"
+            valueLabel="Klik"
+          />
+          {contacts.products.length ? (
+            <RankedList
+              items={contacts.products.map((p) => ({ label: p.key, value: p.value }))}
+              columnLabel="Produk yang ditanyakan"
+              valueLabel="Klik"
+            />
+          ) : (
+            <EmptyNote>Belum ada pertanyaan dari halaman produk.</EmptyNote>
+          )}
+        </div>
+      )}
+    </Card>
+  );
+}
+
 export default function AdminAnalytics() {
   const [period, setPeriod] = useState<Period>('7d');
   const { data, isLoading, isError, refetch } = useQuery({
@@ -299,6 +427,10 @@ export default function AdminAnalytics() {
                   <DeviceDonut devices={u.devices} />
                 </Card>
               </div>
+
+              <CheckoutFormCard form={u.checkoutForm} />
+
+              <ContactClicksCard contacts={u.contacts} />
             </>
           ) : (
             <TrafficUnavailable status={data.trafficStatus === 'error' ? 'error' : 'not_configured'} />

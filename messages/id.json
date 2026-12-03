@@ -91,26 +91,26 @@
     },
     "buttons": {
       "processing": "Memproses...",
-      "login": "Masuk",
-      "register": "Daftar",
+      "login": "Kirim kode masuk",
+      "register": "Daftar & kirim kode",
       "redirecting": "Mengalihkan...",
-      "verify": "Verifikasi"
+      "verify": "Verifikasi & masuk"
     },
     "terms": {
       "prefix": "Dengan melanjutkan, Anda menyetujui",
       "link": "Syarat & Ketentuan",
       "suffix": "kami"
     },
-    "backToStore": "← Kembali ke toko",
-    "backToLogin": "← Kembali ke login",
+    "backToStore": "Kembali ke toko",
     "verify": {
-      "title": "Verifikasi Email",
-      "description": "Masukkan kode OTP yang dikirim ke",
-      "expiresIn": "Kode berlaku {minutes} menit",
+      "title": "Masukkan kode",
+      "description": "Dikirim ke",
+      "expiresIn": "berlaku {minutes} menit",
       "otpLabel": "Kode OTP",
-      "otpPlaceholder": "Masukkan 6 digit kode OTP",
-      "resend": "Kirim ulang kode OTP",
-      "resendWithCooldown": "Kirim ulang kode OTP ({seconds}s)"
+      "resend": "Kirim ulang",
+      "resendWithCooldown": "Kirim ulang ({seconds}s)",
+      "changeEmail": "Ganti email",
+      "spamHint": "Belum terima? Cek folder spam."
     },
     "errors": {
       "emailRequired": "Email wajib diisi",
@@ -124,6 +124,32 @@
     },
     "success": {
       "otpResent": "Kode OTP baru telah dikirim"
+    },
+    "tabsLabel": "Masuk atau daftar",
+    "hero": {
+      "eyebrow": "Akun Arnesh Dive",
+      "login": {
+        "title": "Masuk tanpa\nkata sandi.",
+        "subtitle": "Lacak pesanan, simpan alamat pengiriman, dan checkout lebih cepat."
+      },
+      "register": {
+        "title": "Buat akun,\ntanpa ribet.",
+        "subtitle": "Cukup nama dan email. Setelah itu, semua pesanan Anda tersimpan di satu tempat."
+      },
+      "verify": {
+        "title": "Cek email\nAnda.",
+        "subtitle": "Kode masuk sudah kami kirim. Biasanya tiba dalam hitungan detik."
+      }
+    },
+    "card": {
+      "login": {
+        "title": "Selamat datang",
+        "description": "Kami kirim kode 6 digit ke email Anda."
+      },
+      "register": {
+        "title": "Buat akun baru",
+        "description": "Tanpa kata sandi — kami kirim kode 6 digit ke email Anda."
+      }
     }
   },
   "search": {
@@ -162,10 +188,9 @@
     }
   },
   "product": {
-    "addedToast": "Ditambahkan",
+    "addedToast": "Ditambahkan ke keranjang",
     "viewCartAction": "Lihat",
-    "addToCartErrorToast": "Gagal menambahkan item",
-    "addToCartErrorDescription": "Terjadi kesalahan, silakan coba lagi.",
+    "addToCartErrorToast": "Gagal menambahkan",
     "badgeSale": "Sale",
     "badgeNew": "Baru",
     "alternateViewAlt": "{title} - tampilan alternatif",
@@ -254,7 +279,8 @@
       "orders": "Pesanan",
       "addresses": "Alamat",
       "settings": "Pengaturan",
-      "logout": "Keluar"
+      "logout": "Keluar",
+      "wishlist": "Wishlist"
     },
     "addresses": {
       "title": "Alamat Saya",
@@ -526,11 +552,11 @@
       "incompleteDescription": "Field berikut harus diisi: {fields}",
       "fieldEmail": "Email",
       "fieldPhone": "Nomor Telepon",
-      "fieldFirstName": "Nama Depan",
+      "fieldFirstName": "Nama Lengkap",
       "fieldLastName": "Nama Belakang",
       "fieldIntlCity": "Kota",
       "fieldIntlPostalCode": "Kode Pos",
-      "fieldDestination": "Kelurahan/Kecamatan",
+      "fieldDestination": "Kode Pos/Kelurahan",
       "fieldAddress": "Alamat Lengkap"
     },
     "errors": {
@@ -547,9 +573,9 @@
     },
     "contact": {
       "title": "Informasi Kontak",
-      "firstNameLabel": "Nama Depan",
-      "firstNamePlaceholder": "Nama depan Anda",
-      "firstNameRequired": "Nama depan wajib diisi",
+      "firstNameLabel": "Nama Lengkap",
+      "firstNamePlaceholder": "Nama penerima paket",
+      "firstNameRequired": "Nama lengkap wajib diisi",
       "lastNameLabel": "Nama Belakang",
       "lastNamePlaceholder": "Nama belakang Anda",
       "lastNameRequired": "Nama belakang wajib diisi",
@@ -557,7 +583,7 @@
       "emailPlaceholder": "email@contoh.com",
       "emailRequired": "Email wajib diisi",
       "emailInvalid": "Format email tidak valid",
-      "phoneLabel": "Nomor Telepon",
+      "phoneLabel": "No. HP / WhatsApp",
       "phonePlaceholder": "812-3456-7890",
       "phoneRequired": "Nomor telepon wajib diisi",
       "phoneInvalid": "Format nomor telepon tidak valid"
@@ -573,10 +599,10 @@
       "intlPostalCodeLabel": "Kode Pos",
       "intlPostalCodePlaceholder": "Kode pos",
       "intlPostalCodeRequired": "Kode pos wajib diisi",
-      "destinationLabel": "Kelurahan/Kecamatan",
-      "destinationPlaceholder": "Cari kelurahan atau kecamatan...",
-      "destinationRequired": "Kelurahan/Kecamatan wajib dipilih",
-      "destinationHint": "Ketik nama kelurahan atau kecamatan tujuan pengiriman",
+      "destinationLabel": "Kode Pos atau Kelurahan",
+      "destinationPlaceholder": "Contoh: 83118 atau Ampenan",
+      "destinationRequired": "Pilih kode pos atau kelurahan tujuan",
+      "destinationHint": "Ketik kode pos atau nama kelurahan, lalu pilih dari daftar",
       "destinationSelectedLabel": "Tujuan Pengiriman",
       "address1Label": "Alamat Lengkap",
       "address1Placeholder": "Jalan, nomor rumah, nama gedung, RT/RW...",
@@ -584,7 +610,10 @@
       "address2Label": "Detail Tambahan",
       "optionalTag": "opsional",
       "address2Placeholder": "Patokan, catatan untuk kurir...",
-      "address1TooShort": "Alamat terlalu pendek (minimal 5 karakter)"
+      "address1TooShort": "Alamat terlalu pendek (minimal 5 karakter)",
+      "addDetails": "Tambah patokan atau catatan untuk kurir",
+      "domesticOnly": "Saat ini pengiriman hanya ke Indonesia. Beli dari luar negeri?",
+      "domesticOnlyContact": "Hubungi kami"
     },
     "shippingMethod": {
       "title": "Metode Pengiriman",
@@ -1132,5 +1161,43 @@
     "allArticles": "Semua artikel",
     "inThisArticle": "Dalam artikel ini",
     "readArticle": "Baca artikel"
+  },
+  "contact": {
+    "askOnWhatsapp": "Tanya via WhatsApp",
+    "fabLabel": "Chat dengan kami di WhatsApp",
+    "helpPrompt": "Ragu soal ukuran atau ongkir?",
+    "helpLink": "Chat kami di WhatsApp",
+    "generalMessage": "Halo kak, saya mau tanya soal produk di {site}.",
+    "productMessage": "Halo kak, saya lihat {product} di {site}. Mau tanya dulu ya.\n{url}",
+    "cartMessage": "Halo kak, saya mau tanya soal pesanan saya di {site}:\n{items}",
+    "pageMessage": "Halo kak, saya lihat produk ini di {site}. Mau tanya dulu ya.\n{url}"
+  },
+  "wishlist": {
+    "saveLabel": "Simpan {name} ke wishlist",
+    "removeLabel": "Hapus {name} dari wishlist",
+    "savedToast": "Disimpan ke wishlist",
+    "removedToast": "Dihapus dari wishlist",
+    "viewAction": "Lihat",
+    "undoAction": "Batalkan",
+    "errorToast": "Wishlist gagal diperbarui",
+    "authModal": {
+      "dialogTitle": "Masuk atau daftar untuk menyimpan ke wishlist",
+      "close": "Tutup",
+      "finishing": "Menyimpan...",
+      "registerTitle": "Simpan produk favorit Anda",
+      "registerDescription": "Buat akun gratis, cukup nama dan email. Tanpa kata sandi, dan produk ini langsung tersimpan.",
+      "loginTitle": "Masuk untuk menyimpan",
+      "loginDescription": "Kami kirim kode 6 digit ke email Anda. Setelah masuk, produk ini langsung tersimpan."
+    },
+    "page": {
+      "title": "Wishlist",
+      "count": "{count} produk",
+      "emptyTitle": "Wishlist masih kosong",
+      "emptyDescription": "Ketuk ikon hati di produk mana pun untuk menyimpannya di sini.",
+      "emptyCta": "Lihat produk",
+      "errorTitle": "Wishlist gagal dimuat",
+      "errorDescription": "Periksa koneksi Anda, lalu coba lagi.",
+      "retry": "Coba lagi"
+    }
   }
 }

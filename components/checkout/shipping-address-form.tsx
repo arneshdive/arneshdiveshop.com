@@ -1,11 +1,15 @@
 'use client';
 
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { Icon } from '@iconify/react';
 import { Input, Textarea } from '@/components/admin/input';
 import { useCheckoutStore } from '@/lib/store/checkout';
 import { checkoutFormSchema, getFieldI18nKey } from '@/lib/validations/checkout';
 import { DestinationSearch } from './destination-search';
-import { COUNTRIES } from '@/lib/shipping/countries';
+import { Link } from '@/i18n/navigation';
+import { COUNTRIES, INTERNATIONAL_SHIPPING_ENABLED } from '@/lib/shipping/countries';
+import { track } from '@/lib/analytics/track';
 
 export function ShippingAddressForm() {
   const t = useTranslations('checkout');
@@ -16,6 +20,9 @@ export function ShippingAddressForm() {
   const intlPostalCodeErrorKey = getFieldI18nKey(validation, 'intlPostalCode');
   const address1ErrorKey = getFieldI18nKey(validation, 'address1');
   const isDomestic = data.countryCode === 'ID';
+  // Optional details stay folded until wanted - an open optional box reads as
+  // one more thing to fill in.
+  const [showDetails, setShowDetails] = useState(() => Boolean(data.notes));
 
   return (
     <div className="pb-8 mb-8 border-b border-neutral-200">
@@ -26,12 +33,16 @@ export function ShippingAddressForm() {
       </div>
 
       <div className="space-y-6">
-        {/* Destination Country */}
+        {/* Destination Country: hidden while international shipping is off
+            (see the note under the destination field) */}
+        {INTERNATIONAL_SHIPPING_ENABLED && (
         <div>
           <label className="block text-sm font-medium text-neutral-700 mb-2">
             {t('shipping.countryLabel')} <span className="text-red-500">*</span>
           </label>
           <select
+            name="country"
+            autoComplete="country"
             value={data.countryCode}
             onChange={(e) => {
               const countryCode = e.target.value;
@@ -49,12 +60,13 @@ export function ShippingAddressForm() {
             ))}
           </select>
         </div>
+        )}
 
         {isDomestic ? (
           <>
             {/* Destination Search (Kelurahan/Kecamatan) */}
-            <div>
-              <label className="block text-sm font-medium text-neutral-700 mb-2">
+            <div id="checkout-field-rajaongkirCityId">
+              <label htmlFor="checkout-destination" className="block text-sm font-medium text-neutral-700 mb-2">
                 {t('shipping.destinationLabel')} <span className="text-red-500">*</span>
               </label>
               <div
@@ -62,6 +74,7 @@ export function ShippingAddressForm() {
                 onClick={() => setTouched('rajaongkirCityId')}
               >
                 <DestinationSearch
+                  id="checkout-destination"
                   value={data.rajaongkirCityName || ''}
                   onSelect={(destination) => {
                     setField('rajaongkirCityId', destination.id);
@@ -84,9 +97,23 @@ export function ShippingAddressForm() {
                   {t(destinationErrorKey)}
                 </p>
               )}
-              <p className="text-xs text-neutral-400 mt-2">
-                {t('shipping.destinationHint')}
-              </p>
+              {/* International shipping is off: buyers abroad are sent to the
+                  contact page to arrange it with the shop directly. */}
+              {!INTERNATIONAL_SHIPPING_ENABLED && (
+                <p className="mt-3 flex items-start gap-3 rounded-xl bg-neutral-50 px-4 py-3 text-sm text-neutral-600">
+                  <Icon icon="solar:global-linear" className="mt-0.5 h-4 w-4 flex-shrink-0 text-neutral-900" />
+                  <span>
+                    {t('shipping.domesticOnly')}{' '}
+                    <Link
+                      href="/kontak"
+                      onClick={() => track('international_inquiry_click')}
+                      className="font-medium text-neutral-900 underline underline-offset-2"
+                    >
+                      {t('shipping.domesticOnlyContact')}
+                    </Link>
+                  </span>
+                </p>
+              )}
             </div>
 
             {/* Selected Destination Display */}
@@ -116,12 +143,14 @@ export function ShippingAddressForm() {
           </>
         ) : (
           <div className="grid sm:grid-cols-2 gap-6">
-            <div>
+            <div id="checkout-field-intlCity">
               <label className="block text-sm font-medium text-neutral-700 mb-2">
                 {t('shipping.intlCityLabel')} <span className="text-red-500">*</span>
               </label>
               <Input
                 type="text"
+                name="address-level2"
+                autoComplete="address-level2"
                 value={data.intlCity}
                 onChange={(e) => setField('intlCity', e.target.value)}
                 onBlur={() => setTouched('intlCity')}
@@ -140,18 +169,22 @@ export function ShippingAddressForm() {
               </label>
               <Input
                 type="text"
+                name="address-level1"
+                autoComplete="address-level1"
                 value={data.intlState}
                 onChange={(e) => setField('intlState', e.target.value)}
                 placeholder={t('shipping.intlStatePlaceholder')}
                 className="py-3 rounded-xl"
               />
             </div>
-            <div>
+            <div id="checkout-field-intlPostalCode">
               <label className="block text-sm font-medium text-neutral-700 mb-2">
                 {t('shipping.intlPostalCodeLabel')} <span className="text-red-500">*</span>
               </label>
               <Input
                 type="text"
+                name="postal-code"
+                autoComplete="postal-code"
                 value={data.intlPostalCode}
                 onChange={(e) => setField('intlPostalCode', e.target.value)}
                 onBlur={() => setTouched('intlPostalCode')}
@@ -168,11 +201,13 @@ export function ShippingAddressForm() {
         )}
 
         {/* Street Address */}
-        <div>
+        <div id="checkout-field-address1">
           <label className="block text-sm font-medium text-neutral-700 mb-2">
             {t('shipping.address1Label')} <span className="text-red-500">*</span>
           </label>
           <Textarea
+            name="street-address"
+            autoComplete="street-address"
             value={data.address1}
             onChange={(e) => setField('address1', e.target.value)}
             onBlur={() => setTouched('address1')}
@@ -194,19 +229,31 @@ export function ShippingAddressForm() {
           )}
         </div>
 
-        {/* Additional Details */}
-        <div>
-          <label className="block text-sm font-medium text-neutral-700 mb-2">
-            {t('shipping.address2Label')} <span className="text-neutral-400 font-normal">({t('shipping.optionalTag')})</span>
-          </label>
-          <Input
-            type="text"
-            value={data.notes}
-            onChange={(e) => setField('notes', e.target.value)}
-            placeholder={t('shipping.address2Placeholder')}
-            className="py-3 rounded-xl"
-          />
-        </div>
+        {/* Additional Details (optional, folded) */}
+        {showDetails ? (
+          <div>
+            <label htmlFor="checkout-notes" className="block text-sm font-medium text-neutral-700 mb-2">
+              {t('shipping.address2Label')} <span className="text-neutral-400 font-normal">({t('shipping.optionalTag')})</span>
+            </label>
+            <Input
+              id="checkout-notes"
+              type="text"
+              autoComplete="off"
+              value={data.notes}
+              onChange={(e) => setField('notes', e.target.value)}
+              placeholder={t('shipping.address2Placeholder')}
+              className="py-3 rounded-xl"
+            />
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setShowDetails(true)}
+            className="-mt-2 text-sm font-medium text-neutral-900 underline underline-offset-2"
+          >
+            + {t('shipping.addDetails')}
+          </button>
+        )}
       </div>
     </div>
   );

@@ -14,11 +14,13 @@ import { ShippingMethodSelector } from '@/components/checkout/shipping-method-se
 import { SavedAddressSelector } from '@/components/checkout/saved-address-selector';
 import { OrderSummaryCard } from '@/components/checkout/order-summary-card';
 import { CheckoutOtpDialog } from '@/components/checkout/checkout-otp-dialog';
+import { CheckoutMobileBar } from '@/components/checkout/checkout-mobile-bar';
 import { USPSection } from '@/components/layout/usp-section';
 import { useCartStore, useCartSync } from '@/lib/store/cart';
 import { useCheckoutStore, getCheckoutSessionKey } from '@/lib/store/checkout';
 import { checkoutFormSchema } from '@/lib/validations/checkout';
 import { track } from '@/lib/analytics/track';
+import { INTERNATIONAL_SHIPPING_ENABLED } from '@/lib/shipping/countries';
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -30,7 +32,7 @@ export default function CheckoutPage() {
   useCartSync();
   
   const { items, getTotalCents } = useCartStore();
-  const { data, setField, setData } = useCheckoutStore();
+  const { data, setField, setData, setTouched } = useCheckoutStore();
   const [isSubmitting, setIsSubmitting] = useState(false);
   // Signed-out shopper used an email that already has an account -> verify it
   // with an emailed code before paying (server answers 409 LOGIN_REQUIRED).
@@ -62,6 +64,14 @@ export default function CheckoutPage() {
       setPaymentProvider('midtrans');
     }
   }, [canPayWithMidtrans, canPayWithPaypal, paymentProvider]);
+
+  // International shipping is off: a country picked on an earlier visit
+  // (persisted in localStorage) must not carry over into an order.
+  useEffect(() => {
+    if (!INTERNATIONAL_SHIPPING_ENABLED && data.countryCode !== 'ID') {
+      setData({ countryCode: 'ID', country: 'Indonesia', shippingMethod: '', shippingCostCents: null });
+    }
+  }, [data.countryCode, setData]);
 
   type CheckoutViewer = 'loading' | 'guest' | 'logged-in';
   const [viewer, setViewer] = useState<CheckoutViewer>('loading');
@@ -98,9 +108,9 @@ export default function CheckoutPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const validateForm = useCallback((): { isValid: boolean; missingFields: string[] } => {
+  const validateForm = useCallback((): { isValid: boolean; missingFields: string[]; missingKeys: string[] } => {
     const result = checkoutFormSchema.safeParse(data);
-    if (result.success) return { isValid: true, missingFields: [] };
+    if (result.success) return { isValid: true, missingFields: [], missingKeys: [] };
 
     const fieldLabels: Record<string, string> = {
       email: t('validation.fieldEmail'),
@@ -120,7 +130,9 @@ export default function CheckoutPage() {
       ),
     ];
 
-    return { isValid: false, missingFields };
+    const missingKeys = [...new Set(result.error.issues.map((issue) => String(issue.path[0])))];
+
+    return { isValid: false, missingFields, missingKeys };
   }, [data, t]);
 
   type SubmitOptions = {
@@ -130,11 +142,27 @@ export default function CheckoutPage() {
   };
 
   const handleSubmit = async (provider: 'midtrans' | 'paypal', opts: SubmitOptions = {}) => {
-    const { isValid, missingFields } = validateForm();
+    const { isValid, missingFields, missingKeys } = validateForm();
     if (!isValid) {
+      // Which fields stop people at the pay button (Admin -> Analitik).
+      track('checkout_blocked', { fields: missingKeys.join(',') });
       toast.error(t('validation.incompleteTitle'), {
         description: t('validation.incompleteDescription', { fields: missingFields.join(', ') }),
       });
+      // Show every field's error and bring the first one into view - on a
+      // phone the pay button sits in the bottom bar, far from the form.
+      const touchable = ['email', 'phone', 'firstName', 'lastName', 'address1', 'rajaongkirCityId', 'intlCity', 'intlPostalCode'] as const;
+      for (const key of missingKeys) {
+        if ((touchable as readonly string[]).includes(key)) setTouched(key as (typeof touchable)[number]);
+      }
+      const first = missingKeys
+        .map((key) => document.getElementById(`checkout-field-${key}`))
+        .filter((el): el is HTMLElement => el !== null)
+        .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)[0];
+      if (first) {
+        first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        first.querySelector<HTMLElement>('input, textarea, select')?.focus({ preventScroll: true });
+      }
       return;
     }
 
@@ -300,20 +328,16 @@ export default function CheckoutPage() {
 
   return (
     <>
-      <section className="relative bg-neutral-100 pt-24 pb-16">
+      {/* Compact title like the cart's: the form should start in the first screen */}
+      <section className="pt-8 lg:pt-12">
         <div className="max-w-[1440px] mx-auto px-6 lg:px-12">
-          <div className="text-center">
-            <h1 className="text-3xl lg:text-5xl font-bold tracking-tighter mb-2">
-              {t('title')}
-            </h1>
-            <p className="text-neutral-500">
-              {t('subtitle')}
-            </p>
-          </div>
+          <h1 className="text-3xl lg:text-5xl font-bold tracking-tighter">
+            {t('title')}
+          </h1>
         </div>
       </section>
 
-      <section className="py-12 lg:py-16">
+      <section className="pt-6 pb-8 lg:pt-10 lg:pb-16">
         <div className="max-w-[1440px] mx-auto px-6 lg:px-12">
           <div className="flex flex-col lg:flex-row gap-16">
             <div className="flex-1">
@@ -321,8 +345,9 @@ export default function CheckoutPage() {
                 <SavedAddressSelector />
               ) : (
                 <>
+                  <ContactForm />
                   {viewer === 'guest' && !verifiedByOtp && (
-                    <p className="mb-8 rounded-xl bg-neutral-50 px-4 py-3 text-sm text-neutral-600">
+                    <p className="-mt-2 mb-10 rounded-xl bg-neutral-50 px-4 py-3 text-sm text-neutral-600">
                       {t('savedAddress.loginHint')}{' '}
                       <Link
                         href={`/auth?redirect=${encodeURIComponent(pathname)}`}
@@ -332,13 +357,13 @@ export default function CheckoutPage() {
                       </Link>
                     </p>
                   )}
-                  <ContactForm />
                   <ShippingAddressForm />
                 </>
               )}
               <ShippingMethodSelector checkoutSessionId={data.checkoutSessionId} />
 
-              <div className="mt-8">
+              {/* Phones pay from the bottom bar (CheckoutMobileBar) */}
+              <div className="mt-8 hidden lg:block">
                 <AnimatedButton
                   onClick={() => handleSubmit(paymentProvider)}
                   disabled={isSubmitting}
@@ -349,17 +374,10 @@ export default function CheckoutPage() {
                     : paymentProvider === 'paypal' ? t('payPaypal') : t('payLocal')} <Icon icon="solar:arrow-right-linear" className="w-5 h-5" />
                 </AnimatedButton>
               </div>
-
-              <Link
-                href="/cart"
-                className="inline-flex items-center gap-2 mt-6 text-sm text-neutral-500 hover:text-neutral-900 transition-colors"
-              >
-                <Icon icon="solar:arrow-left-linear" className="w-4 h-4" />
-                {t('backToCart')}
-              </Link>
             </div>
 
-            <div className="lg:w-[480px]">
+            {/* Phones see the summary in the bottom bar's drawer instead */}
+            <div className="hidden lg:block lg:w-[480px]">
               <OrderSummaryCard
                 selectedProvider={paymentProvider}
                 onSelectProvider={setPaymentProvider}
@@ -374,6 +392,21 @@ export default function CheckoutPage() {
       <div className="max-w-[1440px] mx-auto px-6 lg:px-12">
         <hr className="border-neutral-200" />
       </div>
+
+      <CheckoutMobileBar
+        onPay={() => handleSubmit(paymentProvider)}
+        isSubmitting={isSubmitting}
+        payLabel={paymentProvider === 'paypal' ? t('payPaypal') : t('payLocal')}
+        summary={
+          <OrderSummaryCard
+            embedded
+            selectedProvider={paymentProvider}
+            onSelectProvider={setPaymentProvider}
+            canPayWithMidtrans={canPayWithMidtrans}
+            canPayWithPaypal={canPayWithPaypal}
+          />
+        }
+      />
 
       <CheckoutOtpDialog
         email={data.email}

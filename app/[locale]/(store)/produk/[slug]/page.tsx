@@ -260,7 +260,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
           {/* Product Info */}
           <div className="w-full lg:w-2/5">
-            <ProductInfo key={product.id} product={productData} variants={variants} variantOptions={variantOptions} />
+            <ProductInfo key={product.id} product={productData} variants={variants} variantOptions={variantOptions} productUrl={productUrl} />
           </div>
         </div>
       </section>

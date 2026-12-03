@@ -1,29 +1,16 @@
 'use client';
 
-import { useState, useEffect, useRef, Suspense } from 'react';
+import { useState, Suspense } from 'react';
+import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
+import { Icon } from '@iconify/react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { cn } from '@/lib/utils/cn';
-import { LogoMark } from '@/components/layout/logo-mark';
-import { AnimatedButton } from '@/components/ui/animated-button';
-import { isValidEmail } from '@/lib/utils/validators';
-
-type Mode = 'login' | 'register' | 'verify-email';
-
-interface AuthForm {
-  email: string;
-  name: string;
-  otp: string;
-}
-
-interface FormErrors {
-  email?: string;
-  name?: string;
-  otp?: string;
-  general?: string;
-}
+import { Logo } from '@/components/layout/logo';
+import { AuthCard, type AuthMode } from '@/components/auth/auth-card';
+import { valueProps } from '@/lib/data/mock-products';
 
 /**
  * Where to send someone once they are signed in.
@@ -47,426 +34,107 @@ function safeRedirect(target: string | null, locale: string): string {
 
 function AuthForm() {
   const t = useTranslations('auth');
+  const tCommon = useTranslations('common');
   const locale = useLocale();
   const searchParams = useSearchParams();
-  const [mode, setMode] = useState<Mode>('login');
-  const [form, setForm] = useState<AuthForm>({
-    email: '',
-    name: '',
-    otp: '',
-  });
-  const [errors, setErrors] = useState<FormErrors>({});
-  const [isGeneralSuccess, setIsGeneralSuccess] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [otpExpires, setOtpExpires] = useState(60);
-  const [verifyEmail, setVerifyEmail] = useState('');
-  const [resendCooldown, setResendCooldown] = useState(0);
-
-  // Set once the code has been accepted and the browser is on its way to
-  // `redirectTo`. The form stays disabled from that moment: leaving it live
-  // during the hop is what let a second submit spend an already-spent code
-  // and replace a completed sign-in with "kode sudah digunakan".
-  const [isRedirecting, setIsRedirecting] = useState(false);
-  // A ref, not state: two submits fired before React re-renders both read
-  // the old `isLoading`, and a disabled attribute that lands one frame late
-  // stops nothing.
-  const submitInFlight = useRef(false);
+  const [mode, setMode] = useState<AuthMode>('login');
 
   const redirectTo = safeRedirect(searchParams.get('redirect'), locale);
+  const heroKey = mode === 'verify-email' ? 'verify' : mode;
 
-  // Tick the resend cooldown down to zero. Guards against rapid repeat
-  // requests, each of which would issue a fresh code and invalidate the
-  // one the user is probably already reading in their inbox.
-  useEffect(() => {
-    if (resendCooldown <= 0) return;
-    const timer = setTimeout(() => setResendCooldown((s) => s - 1), 1000);
-    return () => clearTimeout(timer);
-  }, [resendCooldown]);
-
-  const updateForm = (field: keyof AuthForm, value: string) => {
-    setForm((prev) => ({ ...prev, [field]: value }));
-    setErrors((prev) => ({ ...prev, [field]: undefined, general: undefined }));
-    setIsGeneralSuccess(false);
+  // Signed in. Hand over to the browser rather than the client router: the
+  // destination is often /admin, which is slow enough on a cold start that a
+  // soft navigation looks like nothing happened at all — no spinner, no
+  // address bar movement — and that silence is what prompted people to
+  // submit the code a second time. A document request shows the browser's
+  // own progress and starts the new page with the session cookie in hand.
+  const signIn = () => {
+    window.location.assign(redirectTo);
   };
 
-  const validateForm = (): boolean => {
-    const newErrors: FormErrors = {};
+  const backToStoreLink = (className: string) => (
+    <Link
+      href="/"
+      className={cn(
+        'inline-flex min-h-11 items-center gap-2 text-sm lg:text-base tracking-wide transition-colors',
+        className
+      )}
+    >
+      <Icon icon="solar:arrow-left-linear" className="h-5 w-5" aria-hidden="true" />
+      {t('backToStore')}
+    </Link>
+  );
 
-    if (!form.email.trim()) {
-      newErrors.email = t('errors.emailRequired');
-    } else if (!isValidEmail(form.email)) {
-      newErrors.email = t('errors.emailInvalid');
-    }
-
-    if (mode === 'register') {
-      if (!form.name.trim()) {
-        newErrors.name = t('errors.nameRequired');
-      }
-    }
-
-    if (mode === 'verify-email') {
-      if (!form.otp.trim()) {
-        newErrors.otp = t('errors.otpRequired');
-      } else if (form.otp.length !== 6) {
-        newErrors.otp = t('errors.otpInvalidLength');
-      }
-    }
-
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    if (submitInFlight.current || isRedirecting) return;
-    if (!validateForm()) return;
-
-    submitInFlight.current = true;
-    setIsLoading(true);
-    setErrors({});
-    setIsGeneralSuccess(false);
-
-    let redirecting = false;
-
-    try {
-      if (mode === 'login' || mode === 'register') {
-        // Both tabs request the same kind of code; `name` only matters when
-        // the account doesn't exist yet.
-        const body = mode === 'login'
-          ? { email: form.email }
-          : { email: form.email, name: form.name };
-
-        const response = await fetch('/api/auth/request-otp', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-          if (data.details) {
-            setErrors(data.details);
-          } else {
-            setErrors({ general: data.error || t('errors.generic') });
-          }
-          return;
-        }
-
-        setVerifyEmail(form.email.toLowerCase());
-        setOtpExpires(data.expires);
-        setResendCooldown(30);
-        setMode('verify-email');
-        setForm((prev) => ({ ...prev, otp: '' }));
-      } else if (mode === 'verify-email') {
-        const response = await fetch('/api/auth/verify-otp', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            email: verifyEmail,
-            otp: form.otp,
-          }),
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-          if (data.details) {
-            setErrors(data.details);
-          } else {
-            setErrors({ general: data.error || t('errors.generic') });
-          }
-          return;
-        }
-
-        // Signed in. Hand over to the browser rather than the client router:
-        // the destination is often /admin, which is slow enough on a cold
-        // start that a soft navigation looks like nothing happened at all —
-        // no spinner, no address bar movement — and that silence is what
-        // prompted people to submit the code a second time. A document
-        // request shows the browser's own progress and starts the new page
-        // with the session cookie already in hand.
-        redirecting = true;
-        setIsRedirecting(true);
-        window.location.assign(redirectTo);
-      }
-    } catch (error) {
-      console.error('Auth error:', error);
-      setErrors({ general: t('errors.genericServer') });
-    } finally {
-      // Not reset while a navigation is under way: the form must not come
-      // back to life underneath it and invite a second submit.
-      if (!redirecting) {
-        submitInFlight.current = false;
-        setIsLoading(false);
-      }
-    }
-  };
-
-  const handleBackToLogin = () => {
-    setMode('login');
-    setErrors({});
-    setIsGeneralSuccess(false);
-    setForm({ email: '', name: '', otp: '' });
-    setResendCooldown(0);
-  };
-
-  // Verify Email Form
-  if (mode === 'verify-email') {
-    return (
-      <div className="min-h-screen flex items-center justify-center py-8 px-4">
-        <div className="w-full max-w-sm">
-          {/* Logo */}
-          <div className="text-center mb-8">
-            <Link href="/" aria-label={t('brandAlt')} className="inline-block hover:opacity-70 transition-opacity">
-              <LogoMark className="h-24 w-auto text-neutral-900" />
-            </Link>
-          </div>
-
-          {/* Header */}
-          <div className="text-center mb-6">
-            <h2 className="text-lg font-medium text-neutral-900">{t('verify.title')}</h2>
-            <p className="text-sm text-neutral-500 mt-1">
-              {t('verify.description')} <strong>{verifyEmail}</strong>
-            </p>
-            <p className="text-xs text-neutral-400 mt-1">
-              {t('verify.expiresIn', { minutes: otpExpires })}
-            </p>
-          </div>
-
-          {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {/* OTP */}
-            <div>
-              <label className="block text-sm text-neutral-500 mb-2">{t('verify.otpLabel')}</label>
-              <input
-                type="text"
-                inputMode="numeric"
-                pattern="\d{6}"
-                maxLength={6}
-                value={form.otp}
-                onChange={(e) => updateForm('otp', e.target.value.replace(/\D/g, ''))}
-                placeholder={t('verify.otpPlaceholder')}
-                autoFocus
-                className={cn(
-                  'w-full px-4 py-3 bg-white border rounded-lg text-sm text-center tracking-widest font-mono focus:outline-none transition-colors',
-                  errors.otp
-                    ? 'border-red-300 focus:border-2 focus:border-red-500'
-                    : 'border-neutral-300 focus:border-2 focus:border-neutral-900'
-                )}
-              />
-              {errors.otp && (
-                <p className="text-xs text-red-500 mt-1">{errors.otp}</p>
-              )}
-            </div>
-
-            {/* General Error */}
-            {errors.general && (
-              <p className={cn('text-sm text-center', isGeneralSuccess ? 'text-green-600' : 'text-red-500')}>
-                {errors.general}
-              </p>
-            )}
-
-            {/* Submit */}
-            <AnimatedButton
-              type="submit"
-              disabled={isLoading || isRedirecting}
-              className="w-full py-3 text-sm"
-            >
-              {isRedirecting
-                ? t('buttons.redirecting')
-                : isLoading
-                  ? t('buttons.processing')
-                  : t('buttons.verify')}
-            </AnimatedButton>
-          </form>
-
-          {/* Resend OTP */}
-          <button
-            disabled={isLoading || isRedirecting || resendCooldown > 0}
-            onClick={async () => {
-              setIsLoading(true);
-              try {
-                const body = form.name
-                  ? { email: verifyEmail, name: form.name }
-                  : { email: verifyEmail };
-
-                const response = await fetch('/api/auth/request-otp', {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify(body),
-                });
-                const data = await response.json();
-                if (response.ok) {
-                  setErrors({ general: t('success.otpResent') });
-                  setIsGeneralSuccess(true);
-                  setForm((prev) => ({ ...prev, otp: '' }));
-                  setResendCooldown(30);
-                } else {
-                  setErrors({ general: data.error || t('errors.resendFailed') });
-                  setIsGeneralSuccess(false);
-                }
-              } catch {
-                setErrors({ general: t('errors.generic') });
-                setIsGeneralSuccess(false);
-              } finally {
-                setIsLoading(false);
-              }
-            }}
-            className="w-full text-center text-sm text-neutral-600 hover:text-neutral-900 mt-4 disabled:text-neutral-300 disabled:cursor-not-allowed"
-          >
-            {resendCooldown > 0
-              ? t('verify.resendWithCooldown', { seconds: resendCooldown })
-              : t('verify.resend')}
-          </button>
-
-          {/* Back to login */}
-          <button
-            onClick={handleBackToLogin}
-            className="w-full text-center text-sm text-neutral-600 hover:text-neutral-900 mt-2"
-          >
-            {t('backToLogin')}
-          </button>
-
-          {/* Back to store */}
-          <Link
-            href="/"
-            className="w-full text-center text-sm text-neutral-400 hover:text-neutral-600 mt-4 block"
-          >
-            {t('backToStore')}
-          </Link>
-        </div>
-      </div>
-    );
-  }
-
-  // Login / Register Form
+  // Photo 60 : form 40. The form panel stops growing at 720px (reached at
+  // 1800px wide); past that the photo takes the extra width, so wide screens
+  // don't get a sea of white around a 400px form.
   return (
-    <div className="min-h-screen flex items-center justify-center py-8 px-4">
-      <div className="w-full max-w-sm">
-        {/* Logo */}
-        <div className="text-center mb-8">
-          <Link href="/" aria-label={t('brandAlt')} className="inline-block hover:opacity-70 transition-opacity">
-            <LogoMark className="h-24 w-auto text-neutral-900" />
-          </Link>
+    <div className="flex min-h-dvh flex-col bg-white lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] min-[112.5rem]:grid-cols-[minmax(0,1fr)_45rem]">
+      {/* Photo half: on phones it sits on top, under the form sheet. */}
+      <div className="relative overflow-hidden bg-[#031426] text-white">
+        <Image
+          src="/auth-bg.webp"
+          alt=""
+          fill
+          preload
+          fetchPriority="high"
+          sizes="(min-width: 1024px) 60vw, 100vw"
+          className="object-cover object-center"
+        />
+        {/* Same left-heavy shade as the homepage hero: dark where the copy sits. */}
+        <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 to-black/10" />
+
+        <div className="relative flex h-full flex-col px-6 lg:px-12">
+          <header className="flex items-center justify-between py-3 lg:py-4">
+            <Link
+              href="/"
+              aria-label={t('brandAlt')}
+              className="flex min-h-11 items-center transition-opacity hover:opacity-70"
+            >
+              <Logo className="h-3.5 w-auto lg:h-4" />
+            </Link>
+            {backToStoreLink('text-white hover:text-white/70 lg:hidden')}
+          </header>
+
+          <section className="pt-6 pb-14 lg:flex lg:max-w-[560px] lg:flex-1 lg:flex-col lg:justify-center lg:py-14">
+            <span className="mb-3 inline-block text-xs uppercase tracking-widest text-white/70 lg:mb-4">
+              {t('hero.eyebrow')}
+            </span>
+            <h1 className="mb-3 whitespace-pre-line text-3xl font-bold leading-[1.1] tracking-tighter sm:text-4xl lg:mb-6 lg:text-5xl xl:text-6xl">
+              {t(`hero.${heroKey}.title`)}
+            </h1>
+            <p className="max-w-md text-[15px] leading-relaxed text-white/80 lg:text-lg">
+              {t(`hero.${heroKey}.subtitle`)}
+            </p>
+
+            <ul className="mt-10 hidden grid-cols-3 gap-6 border-t border-white/20 pt-6 lg:grid">
+              {valueProps.map((prop) => (
+                <li key={prop.key} className="flex flex-col gap-2">
+                  <Icon icon={prop.icon} className="mb-1 h-7 w-7" aria-hidden="true" />
+                  <span className="text-sm font-semibold">{tCommon(`valueProps.${prop.key}.title`)}</span>
+                  <span className="text-xs text-white/70">{tCommon(`valueProps.${prop.key}.desc`)}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
-
-        {/* Mode Toggle */}
-        <div className="flex mb-6 bg-neutral-100 rounded-lg p-1">
-          <button
-            onClick={() => setMode('login')}
-            className={cn(
-              'flex-1 py-2 text-sm font-medium rounded-md transition-colors',
-              mode === 'login'
-                ? 'bg-white text-neutral-900 shadow-sm'
-                : 'text-neutral-500'
-            )}
-          >
-            {t('tabs.login')}
-          </button>
-          <button
-            onClick={() => setMode('register')}
-            className={cn(
-              'flex-1 py-2 text-sm font-medium rounded-md transition-colors',
-              mode === 'register'
-                ? 'bg-white text-neutral-900 shadow-sm'
-                : 'text-neutral-500'
-            )}
-          >
-            {t('tabs.register')}
-          </button>
-        </div>
-
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Register-only fields */}
-          {mode === 'register' && (
-            <div>
-              <label className="block text-sm text-neutral-500 mb-2">
-                {t('fields.fullName')}
-              </label>
-              <input
-                type="text"
-                value={form.name}
-                onChange={(e) => updateForm('name', e.target.value)}
-                placeholder={t('fields.fullNamePlaceholder')}
-                className={cn(
-                  'w-full px-4 py-3 bg-white border rounded-lg text-sm focus:outline-none transition-colors',
-                  errors.name
-                    ? 'border-red-300 focus:border-2 focus:border-red-500'
-                    : 'border-neutral-300 focus:border-2 focus:border-neutral-900'
-                )}
-              />
-              {errors.name && (
-                <p className="text-xs text-red-500 mt-1">{errors.name}</p>
-              )}
-            </div>
-          )}
-
-          {/* Email */}
-          <div>
-            <label className="block text-sm text-neutral-500 mb-2">{t('fields.email')}</label>
-            <input
-              type="email"
-              value={form.email}
-              onChange={(e) => updateForm('email', e.target.value)}
-              placeholder={t('fields.emailPlaceholder')}
-              autoFocus={mode === 'login'}
-              className={cn(
-                'w-full px-4 py-3 bg-white border rounded-lg text-sm focus:outline-none transition-colors',
-                errors.email
-                  ? 'border-red-300 focus:border-2 focus:border-red-500'
-                  : 'border-neutral-300 focus:border-2 focus:border-neutral-900'
-              )}
-            />
-            {errors.email && (
-              <p className="text-xs text-red-500 mt-1">{errors.email}</p>
-            )}
-          </div>
-
-          {/* General Error / Success */}
-          {errors.general && (
-            <p className={cn(
-              'text-sm text-center',
-              isGeneralSuccess ? 'text-green-600' : 'text-red-500'
-            )}>{errors.general}</p>
-          )}
-
-          {/* Submit */}
-          <AnimatedButton
-            type="submit"
-            disabled={isLoading || isRedirecting}
-            className="w-full py-3 text-sm"
-          >
-            {isLoading
-              ? t('buttons.processing')
-              : mode === 'login'
-                ? t('buttons.login')
-                : t('buttons.register')}
-          </AnimatedButton>
-        </form>
-
-        {/* Terms */}
-        <p className="text-xs text-neutral-400 text-center mt-6">
-          {t('terms.prefix')}{' '}
-          <Link
-            href="/syarat"
-            className="text-neutral-600 hover:text-neutral-900 underline"
-          >
-            {t('terms.link')}
-          </Link>{' '}
-          {t('terms.suffix')}
-        </p>
-
-        {/* Back to store */}
-        <Link
-          href="/"
-          className="w-full text-center text-sm text-neutral-400 hover:text-neutral-600 mt-6 block"
-        >
-          {t('backToStore')}
-        </Link>
       </div>
+
+      {/* Form half: a sheet over the photo on phones, a plain white panel from lg up. */}
+      <main className="relative -mt-7 flex flex-1 flex-col rounded-t-[28px] bg-white px-6 pt-7 pb-8 text-neutral-900 lg:mt-0 lg:rounded-none lg:px-12 lg:py-4">
+        <div className="hidden justify-end lg:flex">
+          {backToStoreLink('text-neutral-600 hover:text-neutral-900')}
+        </div>
+        <div className="flex flex-1 flex-col lg:justify-center">
+          <div className="mx-auto flex w-full max-w-[400px] flex-col gap-6 lg:py-10">
+            <AuthCard
+              onModeChange={setMode}
+              doneLabel={t('buttons.redirecting')}
+              onSignedIn={signIn}
+            />
+          </div>
+        </div>
+      </main>
     </div>
   );
 }
@@ -476,8 +144,8 @@ export default function AuthPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center">
-          <div className="text-sm text-neutral-500">{t('loading')}</div>
+        <div className="min-h-dvh flex items-center justify-center bg-[#031426]">
+          <div className="text-sm text-white/70">{t('loading')}</div>
         </div>
       }
     >

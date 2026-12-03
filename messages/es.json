@@ -91,26 +91,26 @@
     },
     "buttons": {
       "processing": "Procesando...",
-      "login": "Iniciar Sesión",
-      "register": "Registrarse",
+      "login": "Enviar código",
+      "register": "Registrarme y enviar código",
       "redirecting": "Redirigiendo...",
-      "verify": "Verificar"
+      "verify": "Verificar y entrar"
     },
     "terms": {
       "prefix": "Al continuar, aceptas nuestros",
       "link": "Términos y Condiciones",
       "suffix": ""
     },
-    "backToStore": "← Volver a la tienda",
-    "backToLogin": "← Volver al inicio de sesión",
+    "backToStore": "Volver a la tienda",
     "verify": {
-      "title": "Verificar Correo",
-      "description": "Ingresa el código OTP enviado a",
-      "expiresIn": "El código expira en {minutes} minutos",
+      "title": "Introduce el código",
+      "description": "Enviado a",
+      "expiresIn": "válido por {minutes} minutos",
       "otpLabel": "Código OTP",
-      "otpPlaceholder": "Ingresa el código OTP de 6 dígitos",
-      "resend": "Reenviar código OTP",
-      "resendWithCooldown": "Reenviar código OTP ({seconds}s)"
+      "resend": "Reenviar",
+      "resendWithCooldown": "Reenviar ({seconds}s)",
+      "changeEmail": "Cambiar correo",
+      "spamHint": "¿No te llegó? Revisa la carpeta de spam."
     },
     "errors": {
       "emailRequired": "El correo electrónico es obligatorio",
@@ -124,6 +124,32 @@
     },
     "success": {
       "otpResent": "Se ha enviado un nuevo código OTP"
+    },
+    "tabsLabel": "Iniciar sesión o registrarse",
+    "hero": {
+      "eyebrow": "Cuenta Arnesh Dive",
+      "login": {
+        "title": "Inicia sesión,\nsin contraseña.",
+        "subtitle": "Sigue tus pedidos, guarda direcciones de envío y paga más rápido."
+      },
+      "register": {
+        "title": "Crea una cuenta,\nsin complicaciones.",
+        "subtitle": "Solo tu nombre y correo. Después, todos tus pedidos quedan en un solo lugar."
+      },
+      "verify": {
+        "title": "Revisa tu\ncorreo.",
+        "subtitle": "Ya te enviamos el código. Suele llegar en segundos."
+      }
+    },
+    "card": {
+      "login": {
+        "title": "Bienvenido",
+        "description": "Te enviaremos un código de 6 dígitos por correo."
+      },
+      "register": {
+        "title": "Crear cuenta",
+        "description": "Sin contraseña: te enviaremos un código de 6 dígitos por correo."
+      }
     }
   },
   "search": {
@@ -162,10 +188,9 @@
     }
   },
   "product": {
-    "addedToast": "Añadido",
+    "addedToast": "Añadido al carrito",
     "viewCartAction": "Ver",
-    "addToCartErrorToast": "No se pudo añadir el producto",
-    "addToCartErrorDescription": "Algo salió mal, por favor intenta de nuevo.",
+    "addToCartErrorToast": "No se pudo añadir",
     "badgeSale": "Oferta",
     "badgeNew": "Nuevo",
     "alternateViewAlt": "{title} - vista alternativa",
@@ -254,7 +279,8 @@
       "orders": "Pedidos",
       "addresses": "Direcciones",
       "settings": "Configuración",
-      "logout": "Cerrar sesión"
+      "logout": "Cerrar sesión",
+      "wishlist": "Favoritos"
     },
     "addresses": {
       "title": "Mis Direcciones",
@@ -526,11 +552,11 @@
       "incompleteDescription": "Los siguientes campos son obligatorios: {fields}",
       "fieldEmail": "Correo electrónico",
       "fieldPhone": "Número de Teléfono",
-      "fieldFirstName": "Nombre",
+      "fieldFirstName": "Nombre completo",
       "fieldLastName": "Apellido",
       "fieldIntlCity": "Ciudad",
       "fieldIntlPostalCode": "Código Postal",
-      "fieldDestination": "Distrito/Subdistrito",
+      "fieldDestination": "Código postal/Subdistrito",
       "fieldAddress": "Dirección Completa"
     },
     "errors": {
@@ -547,9 +573,9 @@
     },
     "contact": {
       "title": "Información de Contacto",
-      "firstNameLabel": "Nombre",
-      "firstNamePlaceholder": "Tu nombre",
-      "firstNameRequired": "El nombre es obligatorio",
+      "firstNameLabel": "Nombre completo",
+      "firstNamePlaceholder": "Nombre del destinatario",
+      "firstNameRequired": "El nombre completo es obligatorio",
       "lastNameLabel": "Apellido",
       "lastNamePlaceholder": "Tu apellido",
       "lastNameRequired": "El apellido es obligatorio",
@@ -557,7 +583,7 @@
       "emailPlaceholder": "correo@ejemplo.com",
       "emailRequired": "El correo electrónico es obligatorio",
       "emailInvalid": "Formato de correo electrónico no válido",
-      "phoneLabel": "Número de Teléfono",
+      "phoneLabel": "Teléfono / WhatsApp",
       "phonePlaceholder": "812-3456-7890",
       "phoneRequired": "El número de teléfono es obligatorio",
       "phoneInvalid": "Formato de número de teléfono no válido"
@@ -573,10 +599,10 @@
       "intlPostalCodeLabel": "Código Postal",
       "intlPostalCodePlaceholder": "Código postal",
       "intlPostalCodeRequired": "El código postal es obligatorio",
-      "destinationLabel": "Distrito/Subdistrito",
-      "destinationPlaceholder": "Busca un distrito o subdistrito...",
-      "destinationRequired": "El distrito/subdistrito es obligatorio",
-      "destinationHint": "Escribe el nombre del distrito o subdistrito de destino",
+      "destinationLabel": "Código postal o subdistrito",
+      "destinationPlaceholder": "Ej.: 83118 o Ampenan",
+      "destinationRequired": "Elige un código postal o subdistrito",
+      "destinationHint": "Escribe un código postal o el nombre del subdistrito y elígelo de la lista",
       "destinationSelectedLabel": "Destino de Envío",
       "address1Label": "Dirección Completa",
       "address1Placeholder": "Calle, número, nombre del edificio...",
@@ -584,7 +610,10 @@
       "address2Label": "Detalles Adicionales",
       "optionalTag": "opcional",
       "address2Placeholder": "Punto de referencia, notas para el mensajero...",
-      "address1TooShort": "La dirección es demasiado corta (mínimo 5 caracteres)"
+      "address1TooShort": "La dirección es demasiado corta (mínimo 5 caracteres)",
+      "addDetails": "Añadir una referencia o nota para el mensajero",
+      "domesticOnly": "Por ahora solo enviamos dentro de Indonesia. ¿Compras desde el extranjero?",
+      "domesticOnlyContact": "Contáctanos"
     },
     "shippingMethod": {
       "title": "Método de Envío",
@@ -1132,5 +1161,43 @@
     "allArticles": "Todos los Artículos",
     "inThisArticle": "En Este Artículo",
     "readArticle": "Leer Artículo"
+  },
+  "contact": {
+    "askOnWhatsapp": "Preguntar por WhatsApp",
+    "fabLabel": "Escríbenos por WhatsApp",
+    "helpPrompt": "¿Dudas sobre la talla o el envío?",
+    "helpLink": "Escríbenos por WhatsApp",
+    "generalMessage": "¡Hola! Tengo una pregunta sobre un producto de {site}.",
+    "productMessage": "¡Hola! Vi {product} en {site} y tengo una pregunta.\n{url}",
+    "cartMessage": "¡Hola! Tengo una pregunta sobre mi pedido en {site}:\n{items}",
+    "pageMessage": "¡Hola! Vi este producto en {site} y tengo una pregunta.\n{url}"
+  },
+  "wishlist": {
+    "saveLabel": "Guardar {name} en favoritos",
+    "removeLabel": "Quitar {name} de favoritos",
+    "savedToast": "Guardado en favoritos",
+    "removedToast": "Quitado de favoritos",
+    "viewAction": "Ver",
+    "undoAction": "Deshacer",
+    "errorToast": "No se pudo actualizar",
+    "authModal": {
+      "dialogTitle": "Inicia sesión o regístrate para guardar en favoritos",
+      "close": "Cerrar",
+      "finishing": "Guardando...",
+      "registerTitle": "Guarda tus favoritos",
+      "registerDescription": "Crea una cuenta gratis con tu nombre y correo. Sin contraseña, y este producto se guarda al instante.",
+      "loginTitle": "Inicia sesión para guardar",
+      "loginDescription": "Te enviaremos un código de 6 dígitos. Al entrar, este producto se guarda al instante."
+    },
+    "page": {
+      "title": "Favoritos",
+      "count": "{count, plural, one {# producto} other {# productos}}",
+      "emptyTitle": "Aún no tienes favoritos",
+      "emptyDescription": "Toca el corazón de cualquier producto para guardarlo aquí.",
+      "emptyCta": "Ver productos",
+      "errorTitle": "No se pudieron cargar tus favoritos",
+      "errorDescription": "Revisa tu conexión e inténtalo de nuevo.",
+      "retry": "Reintentar"
+    }
   }
 }

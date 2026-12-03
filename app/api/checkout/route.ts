@@ -18,6 +18,7 @@ import { z } from 'zod';
 import { db, users } from '@/lib/db';
 import { eq } from 'drizzle-orm';
 import { checkRateLimit, recordFailedAttempt, getRateLimitHeaders } from '@/lib/auth/rate-limit';
+import { INTERNATIONAL_SHIPPING_ENABLED } from '@/lib/shipping/countries';
 
 function getClientIp(request: NextRequest): string {
   const forwarded = request.headers.get('x-forwarded-for');
@@ -62,6 +63,9 @@ const checkoutSessionSchema = z
     shippingMethod: z.string().optional(),
   })
   .superRefine((data, ctx) => {
+    if (!INTERNATIONAL_SHIPPING_ENABLED && data.countryCode !== 'ID') {
+      ctx.addIssue({ code: 'custom', path: ['countryCode'], message: 'Saat ini pengiriman hanya ke Indonesia' });
+    }
     if (!isValidCheckoutPhone(data.phone, data.countryCode)) {
       ctx.addIssue({ code: 'custom', path: ['phone'], message: 'Nomor telepon tidak valid' });
     }

@@ -82,7 +82,21 @@ export async function getTrafficOverview(range: PeriodRange) {
       label,
     );
 
-  const [totals, series, referrers, paths, countries, devices] = await Promise.all([
+  // Clicks on WhatsApp/Instagram/email links (components/contact/contact-click-tracker.tsx)
+  const contacts = (expr: string, label: string, extra = '') =>
+    hogql(
+      `SELECT ${expr} AS k, count() AS v
+       FROM events
+       WHERE event = 'contact_click' AND ${cur} ${extra}
+       GROUP BY k ORDER BY v DESC LIMIT 6`,
+      label,
+    );
+
+  // Checkout form: which fields block the pay button (checkout_blocked), and
+  // how many who open checkout get the form complete, per device.
+  const CHECKOUT_PATH = `match(coalesce(properties.$pathname, ''), '^(/[a-z]{2})?/checkout/?$')`;
+
+  const [totals, series, referrers, paths, countries, devices, contactChannels, contactLocations, contactProducts, blockedFields, checkoutByDevice] = await Promise.all([
     hogql(
       `SELECT
          countIf(event = '$pageview' AND ${cur}) AS pageviews,
@@ -109,6 +123,25 @@ export async function getTrafficOverview(range: PeriodRange) {
     breakdown(`properties.$pathname`, 'count()', 'paths'),
     breakdown(`properties.$geoip_country_code`, 'uniq(distinct_id)', 'countries'),
     breakdown(`lower(properties.$device_type)`, 'uniq(distinct_id)', 'devices'),
+    contacts(`properties.channel`, 'contact-channels'),
+    contacts(`properties.location`, 'contact-locations'),
+    contacts(`properties.product`, 'contact-products', `AND properties.product IS NOT NULL AND properties.product != ''`),
+    hogql(
+      `SELECT arrayJoin(splitByChar(',', coalesce(properties.fields, ''))) AS k, uniq(distinct_id) AS v
+       FROM events
+       WHERE event = 'checkout_blocked' AND ${cur}
+       GROUP BY k HAVING k != '' ORDER BY v DESC LIMIT 8`,
+      'checkout-blocked',
+    ),
+    hogql(
+      `SELECT lower(properties.$device_type) AS k,
+         uniqIf(distinct_id, event = '$pageview' AND ${CHECKOUT_PATH}) AS opened,
+         uniqIf(distinct_id, event = 'checkout_started') AS completed
+       FROM events
+       WHERE event IN ('$pageview', 'checkout_started') AND ${cur}
+       GROUP BY k`,
+      'checkout-by-device',
+    ),
   ]);
 
   const t = totals.results[0] ?? [];
@@ -147,6 +180,17 @@ export async function getTrafficOverview(range: PeriodRange) {
     paths: rows(paths).map((r) => ({ label: r.key || '/', value: r.value })),
     countries: rows(countries).map((r) => ({ code: r.key, value: r.value })),
     devices: rows(devices).map((r) => ({ label: r.key || 'unknown', value: r.value })),
+    checkoutForm: {
+      blockedFields: rows(blockedFields),
+      byDevice: checkoutByDevice.results
+        .map((r) => ({ device: r[0] == null ? '' : String(r[0]), opened: num(r[1]), completed: num(r[2]) }))
+        .filter((d) => d.opened > 0),
+    },
+    contacts: {
+      channels: rows(contactChannels),
+      locations: rows(contactLocations),
+      products: rows(contactProducts),
+    },
   };
 }
 

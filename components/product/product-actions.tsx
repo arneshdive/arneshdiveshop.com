@@ -3,10 +3,13 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import { Icon } from '@iconify/react';
-import { toast } from 'sonner';
+import { useCartToast } from '@/lib/hooks/use-cart-toast';
 import { AnimatedButton } from '@/components/ui/animated-button';
+import { WishlistButton } from '@/components/product/wishlist-button';
 import { useCartStore } from '@/lib/store/cart';
 import { track } from '@/lib/analytics/track';
+import { useShopWhatsapp } from '@/components/contact/shop-contact-context';
+import { whatsappUrl, SITE_DOMAIN } from '@/lib/contact/whatsapp';
 import { getVariantOptionGroups, findMatchingVariant } from '@/lib/utils/variant-selection';
 import type { VariantOptionDefinition } from '@/lib/utils/variant-selection';
 
@@ -20,6 +23,8 @@ interface Variant {
 
 interface ProductActionsProps {
   productId: string;
+  productName: string;
+  productUrl: string;
   variants: Variant[];
   variantOptions?: VariantOptionDefinition[];
   basePriceCents: number;
@@ -30,6 +35,8 @@ interface ProductActionsProps {
 
 export function ProductActions({ 
   productId,
+  productName,
+  productUrl,
   variants = [],
   variantOptions,
   basePriceCents,
@@ -38,6 +45,8 @@ export function ProductActions({
   onPriceChange,
 }: ProductActionsProps) {
   const t = useTranslations('product');
+  const tContact = useTranslations('contact');
+  const whatsapp = useShopWhatsapp();
   const [quantity, setQuantity] = useState(1);
   // Track selected option values per dimension instead of a single variant id.
   // This lets multi-dimensional variants (e.g. stiffness × size) combine
@@ -48,6 +57,7 @@ export function ProductActions({
   });
   const [added, setAdded] = useState(false);
   
+  const cartToast = useCartToast();
   const addItem = useCartStore((state) => state.addItem);
   const isLoading = useCartStore((state) => state.isLoading);
 
@@ -67,18 +77,11 @@ export function ProductActions({
 
     if (result.success) {
       track('add_to_cart', { productId, variantId: selectedVariantId ?? '', quantity });
-      toast.success(t('addedToast'), {
-        action: {
-          label: t('viewCartAction'),
-          onClick: () => window.location.href = '/cart',
-        },
-      });
+      cartToast.added();
       setTimeout(() => setAdded(false), 2000);
     } else {
       setAdded(false);
-      toast.error(t('addToCartErrorToast'), {
-        description: result.error || t('addToCartErrorDescription'),
-      });
+      cartToast.failed();
     }
   };
 
@@ -107,6 +110,20 @@ export function ProductActions({
     }
   }, [currentPriceCents, selectedVariant, compareAtPriceCents, onPriceChange]);
   
+  // The WhatsApp question names the product and the options picked so far,
+  // so the shop can answer without asking "which one?".
+  const pickedOptions = Object.values(selectedOptions).filter(Boolean).join(', ');
+  const whatsappHref = whatsapp
+    ? whatsappUrl(
+        whatsapp,
+        tContact('productMessage', {
+          site: SITE_DOMAIN,
+          product: pickedOptions ? `${productName} (${pickedOptions})` : productName,
+          url: productUrl,
+        }),
+      )
+    : null;
+
   // Group option values by dimension for rendering
   const variantOptionGroups = useMemo(
     () => getVariantOptionGroups(variants, variantOptions),
@@ -180,7 +197,7 @@ export function ProductActions({
       )}
 
       {/* Actions */}
-      <div className="flex gap-3 mb-8">
+      <div className={`flex gap-3 ${whatsappHref ? 'mb-3' : 'mb-8'}`}>
         <AnimatedButton
           className="flex-1 h-[54px] text-base"
           onClick={handleAddToCart}
@@ -197,10 +214,20 @@ export function ProductActions({
             t('addToCart')
           )}
         </AnimatedButton>
-        <AnimatedButton className="!w-[54px] !h-[54px] !p-0" variant="outline">
-          <Icon icon="solar:heart-linear" className="w-5 h-5" />
-        </AnimatedButton>
+        <WishlistButton productId={productId} productName={productName} variant="pdp" />
       </div>
+
+      {/* Ask on WhatsApp: secondary to Add to Cart, for size/fit/shipping questions */}
+      {whatsappHref && (
+        <div className="mb-8" data-contact-location="product_page" data-contact-product={productName}>
+          <AnimatedButton asChild variant="outline" className="w-full h-[54px] text-base">
+            <a href={whatsappHref} target="_blank" rel="noopener noreferrer">
+              <Icon icon="mdi:whatsapp" className="w-5 h-5 text-[#25D366]" />
+              {tContact('askOnWhatsapp')}
+            </a>
+          </AnimatedButton>
+        </div>
+      )}
     </>
   );
 }

@@ -9,11 +9,11 @@ export function Toast() {
         classNames: {
           toast: 'flex items-center gap-3 bg-white rounded-2xl border border-neutral-200 p-4 shadow-lg',
           title: 'text-sm font-medium tracking-tight text-neutral-900',
-          description: 'text-sm tracking-tight text-neutral-500',
+          description: 'text-sm tracking-tight text-neutral-500 line-clamp-2',
           success: '',
           error: '',
-          actionButton: 'bg-neutral-900 text-white text-sm font-medium tracking-tight px-3 py-1.5 rounded-lg hover:bg-neutral-800 transition-colors',
-          cancelButton: 'bg-neutral-100 text-neutral-600 text-sm font-medium tracking-tight px-3 py-1.5 rounded-lg hover:bg-neutral-200 transition-colors',
+          actionButton: 'shrink-0 whitespace-nowrap bg-neutral-900 text-white text-sm font-medium tracking-tight px-3 py-1.5 rounded-lg hover:bg-neutral-800 transition-colors',
+          cancelButton: 'shrink-0 whitespace-nowrap bg-neutral-100 text-neutral-600 text-sm font-medium tracking-tight px-3 py-1.5 rounded-lg hover:bg-neutral-200 transition-colors',
         },
       }}
       icons={{

@@ -9,6 +9,7 @@ import { EmptyCart } from '@/components/cart/empty-cart';
 import { RecentlyViewed } from '@/components/product/recently-viewed';
 import { USPSection } from '@/components/layout/usp-section';
 import { useCartStore, useCartSync } from '@/lib/store/cart';
+import { WhatsappHelpNote } from '@/components/contact/whatsapp-help-note';
 
 export default function CartPage() {
   const t = useTranslations('cart');
@@ -54,6 +55,8 @@ export default function CartPage() {
                     <CartItem item={item} />
                   </div>
                 ))}
+
+                <WhatsappHelpNote location="cart" className="mt-6" />
                 
                 {/* Mobile: Lanjut Belanja */}
                 <AnimatedButton asChild variant="outline" className="sm:hidden mt-6 px-6 py-3 text-base">

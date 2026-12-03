@@ -22,7 +22,8 @@
     "help": "Aide",
     "contact": "Contact",
     "about": "À Propos",
-    "diveSpots": "Sites de plongée"
+    "diveSpots": "Sites de plongée",
+    "tools": "Outils de plongée"
   },
   "newsletter": {
     "description": "Découvrez nos dernières offres et notre matériel de plongée.",
@@ -1309,5 +1310,345 @@
     "imageCaption": "Photo d'illustration",
     "imageAlt": "Photo sous-marine d'illustration pour le guide {name}",
     "notFound": "Spot introuvable"
+  },
+  "tools": {
+    "common": {
+      "breadcrumbHome": "Accueil",
+      "breadcrumbTools": "Outils",
+      "faqHeading": "Questions fréquentes",
+      "otherTools": "Autres outils",
+      "openTool": "Ouvrir l’outil",
+      "disclaimer": "Ces outils donnent des estimations générales à but éducatif. Ils ne remplacent pas la formation et la supervision d’un instructeur certifié."
+    },
+    "items": {
+      "co2o2": {
+        "name": "Tables CO2 et O2",
+        "description": "Créez des tables d’apnée statique à partir de votre record personnel, avec un minuteur d’intervalles intégré."
+      },
+      "weight": {
+        "name": "Calculateur de lestage",
+        "description": "Estimez un lestage de départ pour l’apnée et le snorkeling selon votre combinaison et le type d’eau."
+      },
+      "size": {
+        "name": "Guide des tailles",
+        "description": "Trouvez la taille de chausson de vos palmes selon la longueur du pied, et la taille de combinaison selon la taille et le poids."
+      }
+    },
+    "index": {
+      "meta": {
+        "title": "Outils gratuits pour plongeurs | Arnesh Dive",
+        "description": "Outils gratuits pour apnéistes et snorkelers : générateur de tables CO2 et O2 avec minuteur, calculateur de lestage et guide des tailles de palmes et combinaisons."
+      },
+      "header": {
+        "eyebrow": "Gratuit pour tous les plongeurs",
+        "title": "Outils pour plongeurs",
+        "description": "Des calculateurs et guides pratiques pour votre entraînement et votre préparation. Gratuits, sans inscription et pensés pour le mobile."
+      },
+      "content": [
+        {
+          "heading": "Conçus pour l’entraînement au quotidien",
+          "body": [
+            "Nous avons créé ces outils à partir des questions que nos clients nous posent le plus : comment entraîner l’apnée à la maison, combien de plomb emporter, et quelle taille de palmes ou de combinaison choisir. Tous les calculs se font dans votre navigateur : rien de ce que vous saisissez n’est envoyé.",
+            "Chaque outil explique la formule utilisée, pour que vous compreniez les chiffres au lieu de simplement les recopier. Ajoutez cette page à vos favoris et revenez à chaque entraînement."
+          ]
+        },
+        {
+          "heading": "La sécurité avant tout",
+          "body": [
+            "Les résultats sont un point de départ, pas une règle. Chaque corps, chaque équipement et chaque site est différent. Plongez toujours avec un binôme, suivez un cours d’apnée avec un instructeur certifié et ajustez votre équipement par un test de flottabilité dans l’eau."
+          ]
+        }
+      ]
+    },
+    "co2o2": {
+      "meta": {
+        "title": "Générateur de tables CO2 et O2 d’apnée + minuteur | Arnesh Dive",
+        "description": "Créez des tables d’entraînement d’apnée statique CO2 et O2 à partir de votre record personnel. Gratuit, avec minuteur d’intervalles, bips et formules expliquées."
+      },
+      "header": {
+        "title": "Générateur de tables CO2 et O2",
+        "description": "Saisissez votre record personnel d’apnée statique pour créer les tables standard de 8 séries CO2 et O2, puis entraînez-vous directement avec le minuteur."
+      },
+      "safety": {
+        "title": "À lire avant de vous entraîner",
+        "items": [
+          "Entraînement à sec uniquement (sur terre), assis ou allongé. Jamais dans l’eau, y compris dans une baignoire ou une piscine.",
+          "Ne vous entraînez jamais seul. Demandez à quelqu’un de rester avec vous et de vous surveiller.",
+          "Arrêtez immédiatement en cas de vertige, de fourmillements, de vision en tunnel ou de tout malaise.",
+          "Déconseillé aux personnes souffrant de problèmes cardiaques, pulmonaires ou de tension, d’épilepsie, ainsi qu’aux femmes enceintes. Consultez d’abord un médecin.",
+          "N’hyperventilez pas (respiration rapide et profonde) avant une apnée."
+        ]
+      },
+      "ui": {
+        "pbLabel": "Record personnel d’apnée statique (mm:ss)",
+        "pbPlaceholder": "ex. 2:30",
+        "pbHelp": "Utilisez votre meilleure apnée détendue sur terre.",
+        "generate": "Créer les tables",
+        "errors": {
+          "invalid": "Durée non reconnue. Utilisez minutes:secondes, par exemple 2:30.",
+          "tooShort": "Le record personnel doit être d’au moins 1:00 pour une table utile. Pratiquez d’abord des apnées détendues sans table.",
+          "tooLong": "Le record personnel peut être de 12:00 au maximum. Vérifiez la valeur saisie."
+        },
+        "tabsLabel": "Type de table",
+        "tabs": {
+          "co2": "Table CO2",
+          "o2": "Table O2"
+        },
+        "tabIntro": {
+          "co2": "Apnée fixe, récupération de plus en plus courte. Entraîne la tolérance à l’envie de respirer (CO2 élevé).",
+          "o2": "Récupération fixe, apnées de plus en plus longues. Habitue le corps à fonctionner avec peu d’oxygène."
+        },
+        "table": {
+          "round": "Série",
+          "breathe": "Respirez",
+          "hold": "Apnée",
+          "total": "Durée totale de la séance : {time}"
+        },
+        "formulaTitle": "Formules utilisées",
+        "formulaCo2": "Apnée = 50 % × record personnel ({pb}) = {hold}, arrondie à 5 secondes inférieures, identique à chaque série. La récupération commence à 2:00 à la série 1 et diminue de 15 secondes par série (2:00 → 0:15).",
+        "formulaO2": "La récupération reste à 2:00 à chaque série. Apnée de la série 8 = 80 % × record personnel ({pb}) = {max}, arrondie à 5 secondes inférieures. Les apnées augmentent de 15 secondes par série, ou moins pour que la série 1 ne soit pas sous 40 % de votre record. Votre série 1 : {first}."
+      },
+      "timer": {
+        "title": "Minuteur d’intervalles",
+        "round": "Série {current} sur {total}",
+        "ready": "Prêt",
+        "phase": {
+          "breathe": "Respirez",
+          "hold": "Apnée",
+          "done": "Terminé"
+        },
+        "next": "Ensuite : {phase} {time}",
+        "last": "Dernière apnée",
+        "doneTitle": "Séance terminée",
+        "done": "Bravo ! Respirez normalement et reposez-vous.",
+        "start": "Démarrer",
+        "pause": "Pause",
+        "resume": "Reprendre",
+        "restart": "Recommencer",
+        "reset": "Réinitialiser",
+        "sound": "Bip à chaque changement de phase",
+        "wakeLockOn": "L’écran reste allumé pendant le minuteur",
+        "wakeLockOff": "Cet appareil ne peut pas garder l’écran allumé ; réglez la mise en veille manuellement"
+      },
+      "content": [
+        {
+          "heading": "Que sont les tables CO2 et O2 ?",
+          "body": [
+            "Les tables CO2 et O2 sont une méthode classique d’entraînement à l’apnée statique utilisée par les apnéistes du monde entier. Elles se composent de plusieurs séries d’apnée séparées par des temps de respiration, et se pratiquent sur terre.",
+            "La table CO2 garde un temps d’apnée fixe tandis que la récupération se raccourcit. Le dioxyde de carbone s’accumule d’une série à l’autre, et vous apprenez à rester calme quand l’envie de respirer arrive. La table O2 fait l’inverse : la récupération reste à 2 minutes et les apnées s’allongent, pour habituer le corps à travailler avec moins d’oxygène."
+          ]
+        },
+        {
+          "heading": "Comment les tables sont calculées",
+          "body": [
+            "Ce générateur utilise le format en 8 séries enseigné dans la plupart des cours d’apnée débutant. Pour la table CO2, l’apnée vaut 50 % de votre record personnel, et la récupération commence à 2:00 puis baisse de 15 secondes par série jusqu’à 0:15.",
+            "Pour la table O2, la récupération reste à 2:00 et l’apnée monte jusqu’à 80 % de votre record à la dernière série. Toutes les valeurs sont arrondies à 5 secondes inférieures, car une table un peu plus facile est bien plus sûre qu’une table trop dure."
+          ]
+        },
+        {
+          "heading": "Conseils d’entraînement",
+          "body": [
+            "Entraînez-vous allongé ou confortablement assis, idéalement l’estomac vide. Respirez calmement pendant la récupération, sans respirer vite et fort. Une table par jour suffit, avec au moins un jour entre les séances CO2 et O2. Refaites votre record personnel toutes les quelques semaines pour garder des tables adaptées."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "Faut-il commencer par la table CO2 ou O2 ?",
+          "a": "La plupart des débutants commencent par les tables CO2, car les apnées sont plus courtes et l’accent est mis sur la relaxation. Une fois à l’aise, ajoutez des tables O2 d’autres jours."
+        },
+        {
+          "q": "À quelle fréquence puis-je m’entraîner avec ces tables ?",
+          "a": "Deux à quatre séances par semaine suffisent pour la plupart des gens. Ne faites pas plus d’une table par jour et reposez-vous en cas de fatigue."
+        },
+        {
+          "q": "Puis-je faire ces tables en piscine ?",
+          "a": "Non. Ces tables sont réservées à l’entraînement à sec. Retenir sa respiration dans l’eau sans surveillance qualifiée peut entraîner une syncope et une noyade."
+        },
+        {
+          "q": "Et si je n’arrive pas à finir une série ?",
+          "a": "C’est normal. Arrêtez la séance, respirez normalement et réessayez un autre jour. Si cela se répète, votre record saisi est sans doute trop élevé ; refaites-le en étant détendu."
+        }
+      ]
+    },
+    "weight": {
+      "meta": {
+        "title": "Calculateur de lestage apnée et snorkeling | Arnesh Dive",
+        "description": "Estimez un lestage de départ pour l’apnée et le snorkeling selon votre poids, l’épaisseur de la combinaison et le type d’eau. Gratuit, avec le calcul expliqué."
+      },
+      "header": {
+        "title": "Calculateur de lestage pour l’apnée",
+        "description": "Estimez combien de kilos de plomb emporter pour commencer, selon votre poids, votre combinaison, le type d’eau et votre pratique."
+      },
+      "ui": {
+        "bodyWeight": "Poids corporel (kg)",
+        "suit": "Épaisseur de la combinaison",
+        "suitNone": "Aucune",
+        "suitMm": "{mm} mm",
+        "water": "Type d’eau",
+        "waters": {
+          "sea": "Mer (eau salée)",
+          "fresh": "Douce (piscine, lac)"
+        },
+        "discipline": "Pratique principale",
+        "disciplines": {
+          "depth": "Apnée en profondeur",
+          "pool": "Piscine / dynamique",
+          "spearfishing": "Chasse sous-marine",
+          "snorkeling": "Snorkeling"
+        },
+        "errors": {
+          "invalid": "Saisissez un poids entre {min} et {max} kg."
+        },
+        "result": "Lestage de départ estimé",
+        "resultRange": "{low}–{high} kg",
+        "resultZeroValue": "0 kg",
+        "resultZero": "Vous n’avez probablement pas besoin de lest.",
+        "targets": {
+          "depth": "Objectif : flottabilité neutre vers 10 m. Légèrement positif au-dessus, vous commencez à couler en dessous.",
+          "pool": "Objectif : presque neutre à votre profondeur de nage (environ 1–2 m), pour ne pas lutter contre la flottabilité.",
+          "spearfishing": "Objectif : neutre à la profondeur où vous chassez habituellement, en général 5–10 m.",
+          "snorkeling": "Objectif : rester à flot en surface. Le lest sert seulement à faciliter le canard."
+        },
+        "check": "Faites toujours un test de flottabilité avec votre instructeur avant de descendre plus profond.",
+        "workingTitle": "Voir le calcul",
+        "workingSuit": "Combinaison : {mm} mm × {perMm} kg/mm × facteur de corpulence {factor} = {kg} kg",
+        "workingSnorkel": "Snorkeling : résultat × 0,5 pour rester à flot en surface",
+        "workingFresh": "Eau douce : moins 2,5 % × {body} kg = {kg} kg",
+        "workingNoSuit": "Sans combinaison en mer : jusqu’à 1 kg",
+        "workingRound": "Résultat de {raw} kg arrondi à 0,5 kg inférieur ; la fourchette commence 1 kg en dessous.",
+        "neckTitle": "Ceinture ou lest de nuque ?",
+        "belt": {
+          "title": "Ceinture de lest en caoutchouc",
+          "body": "Le choix principal pour l’apnée en profondeur et la chasse sous-marine. Portez-la sur les hanches, pas à la taille, avec une boucle à largage rapide pour pouvoir la lâcher en urgence."
+        },
+        "neck": {
+          "title": "Lest de nuque",
+          "body": "Apprécié pour la dynamique en piscine : il garde le corps à l’horizontale. Généralement 1–1,5 kg seulement, et pas pour la profondeur, car il ne se largue pas rapidement."
+        }
+      },
+      "content": [
+        {
+          "heading": "Comment c’est calculé",
+          "body": [
+            "Ce calculateur part de la règle que de nombreux instructeurs d’apnée enseignent : environ 1 kg de lest par millimètre de combinaison, pour un adulte d’environ 70 kg en eau de mer, avec une flottabilité neutre visée vers 10 m.",
+            "Cette valeur est ensuite ajustée à la corpulence (poids divisé par 70, limité entre 0,8 et 1,3, car la masse grasse compte plus que le poids). En eau douce, on retire 2,5 % du poids corporel, car l’eau douce est environ 2,5 % moins dense que l’eau de mer : on y coule plus facilement. Pour le snorkeling, le résultat est divisé par deux, car vous devez rester à flot en surface.",
+            "Le résultat final est toujours arrondi à 0,5 kg inférieur. Nous avons choisi des valeurs prudentes exprès : être sous-lesté n’est qu’un inconvénient, alors qu’être surlesté rend la remontée plus dure, au moment même où l’apnéiste est le plus exposé."
+          ]
+        },
+        {
+          "heading": "Pourquoi neutre à 10 mètres ?",
+          "body": [
+            "Le néoprène de la combinaison contient des bulles de gaz qui se compriment à la descente : vous perdez de la flottabilité avec la profondeur. Être neutre vers 10 m signifie flotter légèrement en surface, ce qui est plus sûr en cas de problème, tout en descendant sans trop d’effort."
+          ]
+        },
+        {
+          "heading": "Comment faire un test de flottabilité",
+          "body": [
+            "En surface, avec tout votre équipement, expirez normalement et restez immobile. Si vous flottez au niveau des yeux, votre lestage convient à peu près au snorkeling et à l’apnée loisir. Pour la profondeur, testez avec un instructeur ou un binôme à la profondeur visée et ajustez par paliers de 0,5 kg."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "Combien de lest avec une combinaison de 3 mm en mer ?",
+          "a": "Pour un adulte d’environ 70 kg, le point de départ est d’environ 2–3 kg. Les personnes avec plus de masse grasse ont souvent besoin d’un peu plus ; les très musclées, de moins."
+        },
+        {
+          "q": "Faut-il du lest sans combinaison ?",
+          "a": "En mer, certaines personnes ont besoin de 0–1 kg pour descendre plus facilement. En eau douce, la plupart n’ont besoin d’aucun lest."
+        },
+        {
+          "q": "Est-ce la même chose que le lestage en plongée bouteille ?",
+          "a": "Non. Les plongeurs bouteille portent un bloc et une stab, leurs besoins sont donc différents. Ce calculateur concerne uniquement l’apnée, la chasse sous-marine et le snorkeling."
+        },
+        {
+          "q": "Une combinaison neuve et une usée demandent-elles le même lest ?",
+          "a": "Pas forcément. Le néoprène neuf flotte davantage et perd peu à peu sa flottabilité à l’usage. Refaites votre test de flottabilité tous les quelques mois."
+        }
+      ]
+    },
+    "size": {
+      "meta": {
+        "title": "Guide des tailles palmes et combinaisons d’apnée | Arnesh Dive",
+        "description": "Trouvez la taille de chausson de vos palmes selon la longueur du pied et une taille de combinaison estimée selon votre taille et votre poids. Gratuit, avec un tableau générique."
+      },
+      "header": {
+        "title": "Guide des tailles palmes et combinaisons",
+        "description": "Mesurez votre pied pour trouver la taille de chausson, et saisissez votre taille et votre poids pour estimer la taille de combinaison."
+      },
+      "ui": {
+        "finsTitle": "Taille de chausson de palmes",
+        "footLabel": "Longueur du pied (cm)",
+        "footPlaceholder": "ex. 26",
+        "footHelp": "Debout sur une feuille, marquez le talon et l’orteil le plus long, puis mesurez la distance. Mesurez les deux pieds et gardez le plus long.",
+        "footInvalid": "Saisissez une longueur de pied entre {min} et {max} cm.",
+        "pocket": "Taille de chausson",
+        "euSize": "Pointure EU",
+        "mondo": "Mondopoint / JP (cm)",
+        "between": "Votre pied est à la limite entre deux tailles. Essayez les deux si possible, ou prenez la plus grande si vous portez des chaussons en néoprène.",
+        "socksNote": "Vous portez des chaussons néoprène de 2–3 mm ? Il faut généralement une taille de chausson au-dessus.",
+        "finsFormula": "Formule : pointure EU = 1,5 × (longueur du pied + 1,5 cm). Les chaussons sont généralement vendus par paires de pointures, comme 40/41 ou 42/43.",
+        "shopFins": "Voir les palmes",
+        "wetsuitTitle": "Taille de combinaison",
+        "bodyType": "Coupe",
+        "bodyTypes": {
+          "male": "Homme",
+          "female": "Femme"
+        },
+        "height": "Taille (cm)",
+        "weight": "Poids (kg)",
+        "wetsuitInvalid": "Saisissez une taille de {minH}–{maxH} cm et un poids de {minW}–{maxW} kg.",
+        "sizeResult": "Taille de combinaison estimée",
+        "sizeBetween": "Votre taille correspond à la taille {h}, votre poids à la taille {w}. La poitrine et la taille (qui suivent davantage le poids) comptent généralement plus pour l’ajustement.",
+        "outside": "Vos mensurations sortent du tableau générique. Consultez le guide des tailles du produit ou contactez-nous.",
+        "approx": "Estimation générale. Chaque marque est différente : consultez toujours le guide des tailles sur la page du produit.",
+        "chartTitle": "Tableau générique des tailles de combinaison ({body})",
+        "chartSize": "Taille",
+        "chartHeight": "Hauteur",
+        "chartWeight": "Poids",
+        "shopWetsuit": "Voir les combinaisons"
+      },
+      "content": [
+        {
+          "heading": "Choisir sa taille de chausson",
+          "body": [
+            "Un bon chausson est ajusté sans serrer. Trop large, vous perdez de la puissance de palmage et vous vous blessez ; trop serré, les pieds crampent et ont froid. C’est pourquoi la longueur du pied en centimètres est un repère plus fiable que votre pointure habituelle.",
+            "Cet outil calcule la pointure EU avec la formule standard : 1,5 × (longueur du pied + 1,5 cm). Les chaussons de palmes d’apnée sont généralement vendus en plages de deux pointures, comme 40/41 ou 42/43. Si vous portez des chaussons en néoprène, tenez compte de leur épaisseur."
+          ]
+        },
+        {
+          "heading": "Choisir sa taille de combinaison",
+          "body": [
+            "Les combinaisons d’apnée sont plus près du corps que celles de plongée bouteille pour limiter les entrées d’eau et garder la chaleur. La taille détermine la longueur des bras et des jambes, tandis que le poids reflète mieux le tour de poitrine et de taille. Si les deux indiquent des tailles différentes, privilégiez les tours, puis vérifiez la longueur dans le guide du produit.",
+            "Le tableau ci-dessus est une moyenne de plusieurs marques courantes et reste indicatif. Chaque marque a sa propre coupe : consultez toujours le guide des tailles sur la page du produit. Vous hésitez entre deux tailles ? Contactez-nous avec votre taille, votre poids, votre tour de poitrine et de taille."
+          ]
+        },
+        {
+          "heading": "Bien se mesurer",
+          "body": [
+            "Mesurez vos pieds l’après-midi, quand ils sont un peu plus gonflés, debout et en appui. Pour une combinaison, mesurez la poitrine à son point le plus large et la taille juste au-dessus du nombril, avec un mètre ruban ajusté sans serrer."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "Je chausse du 42. Quel chausson me convient ?",
+          "a": "Généralement un 42/43. Mais les pointures varient selon les marques : il est plus précis de mesurer votre pied en centimètres et d’utiliser le calculateur ci-dessus."
+        },
+        {
+          "q": "Un chausson doit-il serrer ?",
+          "a": "Il doit être ajusté et bien enveloppant, sans appuyer sur les orteils ni le cou-de-pied. Le talon ne doit pas se soulever quand vous palmez."
+        },
+        {
+          "q": "Ma combinaison serre hors de l’eau. Est-ce normal ?",
+          "a": "Oui. Le néoprène devient un peu plus souple dans l’eau, et une combinaison trop large laisse entrer l’eau et vous refroidit vite. Mais si la respiration ou les mouvements d’épaules sont gênés, essayez la taille au-dessus."
+        },
+        {
+          "q": "Les tailles homme et femme sont-elles différentes ?",
+          "a": "Oui. Les coupes femme sont généralement plus courtes au buste et plus étroites aux épaules. Choisissez la coupe adaptée dans le calculateur pour une estimation plus juste."
+        }
+      ]
+    }
   }
 }

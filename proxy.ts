@@ -34,6 +34,7 @@ const LOCALIZED_ROOT_PATHS = [
   '/faq',
   '/kontak',
   '/tentang-kami',
+  '/tools',
   '/privasi',
   '/syarat',
   '/spot-diving',

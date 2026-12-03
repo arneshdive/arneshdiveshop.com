@@ -3,6 +3,7 @@ import { getPathname } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { siteConfig } from '@/config/site';
 import { DIVE_SPOT_PATHS } from '@/lib/dive-spots/paths';
+import { TOOL_PATHS } from '@/lib/tools/paths';
 
 export const dynamic = 'force-dynamic';
 
@@ -114,5 +115,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     alternates: { languages: localizedAlternates(path) },
   }));
 
-  return [...staticRoutes, ...categoryRoutes, ...productRoutes, ...blogRoutes, ...diveSpotRoutes];
+  const toolRoutes: MetadataRoute.Sitemap = TOOL_PATHS.map((path) => ({
+    url: `${siteConfig.url}${path}`,
+    changeFrequency: 'monthly',
+    priority: 0.6,
+    alternates: { languages: localizedAlternates(path) },
+  }));
+
+  return [...staticRoutes, ...categoryRoutes, ...productRoutes, ...blogRoutes, ...diveSpotRoutes, ...toolRoutes];
 }

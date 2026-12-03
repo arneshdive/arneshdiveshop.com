@@ -22,7 +22,8 @@
     "help": "Bantuan",
     "contact": "Kontak",
     "about": "Tentang Kami",
-    "diveSpots": "Spot Diving"
+    "diveSpots": "Spot Diving",
+    "tools": "Tools Diving"
   },
   "newsletter": {
     "description": "Ikuti kabar terbaru tentang promo dan perlengkapan diving kami.",
@@ -1309,5 +1310,345 @@
     "imageCaption": "Foto ilustrasi",
     "imageAlt": "Foto ilustrasi bawah laut untuk panduan {name}",
     "notFound": "Spot tidak ditemukan"
+  },
+  "tools": {
+    "common": {
+      "breadcrumbHome": "Beranda",
+      "breadcrumbTools": "Tools",
+      "faqHeading": "Pertanyaan yang sering diajukan",
+      "otherTools": "Tools lainnya",
+      "openTool": "Buka tool",
+      "disclaimer": "Hasil dari tool ini adalah perkiraan umum untuk edukasi, bukan pengganti latihan dan pengawasan dari instruktur bersertifikat."
+    },
+    "items": {
+      "co2o2": {
+        "name": "Tabel CO2 & O2",
+        "description": "Buat tabel latihan tahan napas statis dari personal best Anda, lengkap dengan timer interval."
+      },
+      "weight": {
+        "name": "Kalkulator Pemberat",
+        "description": "Perkirakan berat pemberat awal untuk freediving dan snorkeling sesuai wetsuit dan jenis air."
+      },
+      "size": {
+        "name": "Panduan Ukuran",
+        "description": "Cari ukuran foot pocket fin dari panjang kaki, dan ukuran wetsuit dari tinggi dan berat badan."
+      }
+    },
+    "index": {
+      "meta": {
+        "title": "Tools Gratis untuk Penyelam | Arnesh Dive",
+        "description": "Tools gratis untuk freediver dan snorkeler: generator tabel CO2 & O2 dengan timer, kalkulator pemberat, dan panduan ukuran fin serta wetsuit."
+      },
+      "header": {
+        "eyebrow": "Gratis untuk semua penyelam",
+        "title": "Tools untuk Penyelam",
+        "description": "Kalkulator dan panduan praktis untuk latihan dan persiapan menyelam Anda. Gratis, tanpa daftar, dan nyaman dipakai dari ponsel."
+      },
+      "content": [
+        {
+          "heading": "Dibuat untuk latihan sehari-hari",
+          "body": [
+            "Tools ini kami buat untuk pertanyaan yang paling sering kami terima dari pelanggan: bagaimana cara melatih tahan napas di rumah, berapa kilogram pemberat yang perlu dibawa, dan ukuran fin atau wetsuit mana yang cocok. Semua perhitungan berjalan langsung di browser Anda, jadi data yang Anda masukkan tidak dikirim ke mana pun.",
+            "Setiap tool menjelaskan rumus yang dipakai, sehingga Anda bisa memahami angkanya, bukan hanya menyalinnya. Simpan halaman ini dan buka lagi kapan pun Anda berlatih."
+          ]
+        },
+        {
+          "heading": "Keselamatan tetap nomor satu",
+          "body": [
+            "Angka dari kalkulator adalah titik awal, bukan aturan pasti. Tubuh, perlengkapan, dan kondisi air setiap orang berbeda. Selalu menyelam bersama buddy, ikuti kursus freediving dari instruktur bersertifikat, dan sesuaikan perlengkapan Anda lewat buoyancy check di air."
+          ]
+        }
+      ]
+    },
+    "co2o2": {
+      "meta": {
+        "title": "Generator Tabel CO2 & O2 Freediving + Timer | Arnesh Dive",
+        "description": "Buat tabel latihan apnea statis CO2 dan O2 dari personal best Anda. Gratis, lengkap dengan timer interval, bunyi bip, dan penjelasan rumusnya."
+      },
+      "header": {
+        "title": "Generator Tabel CO2 & O2",
+        "description": "Masukkan personal best tahan napas statis Anda untuk membuat tabel latihan CO2 dan O2 standar 8 ronde, lalu berlatih langsung dengan timer interval."
+      },
+      "safety": {
+        "title": "Baca sebelum berlatih",
+        "items": [
+          "Hanya untuk latihan kering (di darat), sambil duduk atau berbaring. Jangan pernah dilakukan di dalam air, termasuk bak mandi atau kolam.",
+          "Jangan pernah berlatih sendirian. Minta seseorang menemani dan mengawasi Anda.",
+          "Hentikan segera jika Anda merasa pusing, kesemutan, penglihatan menyempit, atau tidak nyaman.",
+          "Tidak untuk orang dengan gangguan jantung, paru-paru, tekanan darah, epilepsi, atau yang sedang hamil. Konsultasikan dengan dokter terlebih dahulu.",
+          "Jangan melakukan hiperventilasi (napas cepat dan dalam) sebelum menahan napas."
+        ]
+      },
+      "ui": {
+        "pbLabel": "Personal best tahan napas statis (mm:ss)",
+        "pbPlaceholder": "contoh: 2:30",
+        "pbHelp": "Gunakan hasil terbaik Anda saat menahan napas di darat dalam kondisi santai.",
+        "generate": "Buat tabel",
+        "errors": {
+          "invalid": "Format waktu tidak dikenali. Gunakan menit:detik, misalnya 2:30.",
+          "tooShort": "Personal best minimal 1:00 agar tabel masuk akal. Latih dulu tahan napas santai tanpa tabel.",
+          "tooLong": "Personal best maksimal 12:00. Periksa kembali angka yang Anda masukkan."
+        },
+        "tabsLabel": "Jenis tabel",
+        "tabs": {
+          "co2": "Tabel CO2",
+          "o2": "Tabel O2"
+        },
+        "tabIntro": {
+          "co2": "Waktu tahan tetap, waktu napas makin pendek. Melatih toleransi terhadap rasa ingin bernapas (CO2 tinggi).",
+          "o2": "Waktu napas tetap, waktu tahan makin panjang. Melatih tubuh beradaptasi dengan oksigen rendah."
+        },
+        "table": {
+          "round": "Ronde",
+          "breathe": "Napas",
+          "hold": "Tahan",
+          "total": "Total durasi sesi: {time}"
+        },
+        "formulaTitle": "Rumus yang dipakai",
+        "formulaCo2": "Tahan = 50% × personal best ({pb}) = {hold}, dibulatkan ke bawah ke kelipatan 5 detik, sama di setiap ronde. Napas dimulai 2:00 di ronde 1 dan berkurang 15 detik setiap ronde (2:00 → 0:15).",
+        "formulaO2": "Napas tetap 2:00 di setiap ronde. Tahan di ronde 8 = 80% × personal best ({pb}) = {max}, dibulatkan ke bawah ke kelipatan 5 detik. Tahan naik 15 detik per ronde, atau kenaikannya diperkecil agar ronde 1 tidak di bawah 40% personal best. Ronde 1 Anda: {first}."
+      },
+      "timer": {
+        "title": "Timer interval",
+        "round": "Ronde {current} dari {total}",
+        "ready": "Siap",
+        "phase": {
+          "breathe": "Napas",
+          "hold": "Tahan",
+          "done": "Selesai"
+        },
+        "next": "Berikutnya: {phase} {time}",
+        "last": "Tahan terakhir",
+        "doneTitle": "Sesi selesai",
+        "done": "Bagus! Bernapaslah dengan normal dan beristirahat.",
+        "start": "Mulai",
+        "pause": "Jeda",
+        "resume": "Lanjut",
+        "restart": "Ulangi sesi",
+        "reset": "Reset",
+        "sound": "Bunyi bip saat ganti fase",
+        "wakeLockOn": "Layar tetap menyala selama timer berjalan",
+        "wakeLockOff": "Perangkat ini tidak bisa menjaga layar tetap menyala; atur waktu layar mati secara manual"
+      },
+      "content": [
+        {
+          "heading": "Apa itu tabel CO2 dan O2?",
+          "body": [
+            "Tabel CO2 dan O2 adalah metode latihan tahan napas statis (static apnea) yang sudah lama dipakai freediver di seluruh dunia. Keduanya terdiri dari beberapa ronde menahan napas dengan jeda bernapas di antaranya, dan dilakukan di darat.",
+            "Tabel CO2 menjaga waktu tahan tetap, sementara waktu bernapas makin pendek. Karbon dioksida menumpuk dari ronde ke ronde, sehingga Anda belajar tetap tenang saat dorongan ingin bernapas muncul. Tabel O2 kebalikannya: waktu bernapas tetap 2 menit, sementara waktu tahan makin panjang, sehingga tubuh terbiasa bekerja dengan kadar oksigen yang lebih rendah."
+          ]
+        },
+        {
+          "heading": "Cara menghitung tabel",
+          "body": [
+            "Generator ini memakai format 8 ronde yang paling umum diajarkan di kursus freediving tingkat dasar. Untuk tabel CO2, waktu tahan adalah 50% dari personal best Anda, sedangkan waktu napas dimulai 2:00 lalu berkurang 15 detik setiap ronde hingga 0:15.",
+            "Untuk tabel O2, waktu napas tetap 2:00, dan waktu tahan naik hingga 80% dari personal best di ronde terakhir. Semua angka dibulatkan ke bawah ke kelipatan 5 detik, karena tabel yang sedikit lebih ringan jauh lebih aman daripada tabel yang terlalu berat."
+          ]
+        },
+        {
+          "heading": "Tips berlatih",
+          "body": [
+            "Berlatihlah dalam posisi berbaring atau duduk santai, idealnya dengan perut kosong. Bernapaslah dengan tenang saat fase napas; jangan bernapas cepat dan dalam. Cukup satu tabel per hari, dan beri jeda minimal satu hari di antara sesi tabel CO2 dan O2. Ukur ulang personal best Anda setiap beberapa minggu agar tabel tetap sesuai."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "Lebih baik mulai dengan tabel CO2 atau O2?",
+          "a": "Kebanyakan pemula mulai dari tabel CO2 karena waktu tahannya lebih pendek dan fokusnya pada relaksasi. Setelah nyaman, tambahkan tabel O2 di hari yang berbeda."
+        },
+        {
+          "q": "Berapa kali seminggu saya boleh berlatih tabel ini?",
+          "a": "Dua sampai empat sesi per minggu sudah cukup untuk kebanyakan orang. Jangan lakukan lebih dari satu tabel per hari, dan istirahat jika tubuh terasa lelah."
+        },
+        {
+          "q": "Apakah boleh berlatih tabel ini di kolam renang?",
+          "a": "Tidak. Tabel ini khusus untuk latihan kering di darat. Menahan napas di dalam air tanpa pengawasan yang terlatih bisa menyebabkan blackout dan tenggelam."
+        },
+        {
+          "q": "Bagaimana jika saya tidak bisa menyelesaikan satu ronde?",
+          "a": "Itu wajar. Hentikan sesi, bernapas normal, dan coba lagi di hari lain. Jika sering terjadi, kemungkinan personal best yang Anda masukkan terlalu tinggi; ukur ulang dalam kondisi santai."
+        }
+      ]
+    },
+    "weight": {
+      "meta": {
+        "title": "Kalkulator Pemberat Freediving & Snorkeling | Arnesh Dive",
+        "description": "Perkirakan berat pemberat awal untuk freediving dan snorkeling dari berat badan, ketebalan wetsuit, dan jenis air. Gratis, lengkap dengan cara menghitungnya."
+      },
+      "header": {
+        "title": "Kalkulator Pemberat Freediving",
+        "description": "Perkirakan berapa kilogram pemberat yang perlu Anda bawa sebagai titik awal, berdasarkan berat badan, wetsuit, jenis air, dan fokus latihan."
+      },
+      "ui": {
+        "bodyWeight": "Berat badan (kg)",
+        "suit": "Ketebalan wetsuit",
+        "suitNone": "Tanpa",
+        "suitMm": "{mm} mm",
+        "water": "Jenis air",
+        "waters": {
+          "sea": "Laut (air asin)",
+          "fresh": "Tawar (kolam, danau)"
+        },
+        "discipline": "Fokus latihan",
+        "disciplines": {
+          "depth": "Freediving kedalaman",
+          "pool": "Kolam / dinamis",
+          "spearfishing": "Spearfishing",
+          "snorkeling": "Snorkeling"
+        },
+        "errors": {
+          "invalid": "Masukkan berat badan antara {min} dan {max} kg."
+        },
+        "result": "Perkiraan pemberat awal",
+        "resultRange": "{low}–{high} kg",
+        "resultZeroValue": "0 kg",
+        "resultZero": "Kemungkinan besar Anda tidak memerlukan pemberat.",
+        "targets": {
+          "depth": "Target: netral di kedalaman sekitar 10 m. Di atasnya Anda sedikit mengapung, di bawahnya mulai tenggelam.",
+          "pool": "Target: hampir netral di kedalaman renang Anda (sekitar 1–2 m), agar tidak perlu melawan daya apung.",
+          "spearfishing": "Target: netral di kedalaman tempat Anda biasa berburu, umumnya 5–10 m.",
+          "snorkeling": "Target: tetap mengapung di permukaan. Pemberat hanya untuk membantu duck dive."
+        },
+        "check": "Selalu lakukan buoyancy check bersama instruktur Anda sebelum menyelam lebih dalam.",
+        "workingTitle": "Lihat perhitungannya",
+        "workingSuit": "Wetsuit: {mm} mm × {perMm} kg/mm × faktor ukuran badan {factor} = {kg} kg",
+        "workingSnorkel": "Snorkeling: hasil dikalikan 0,5 agar Anda tetap mengapung di permukaan",
+        "workingFresh": "Air tawar: dikurangi 2,5% × {body} kg = {kg} kg",
+        "workingNoSuit": "Tanpa wetsuit di laut: maksimal 1 kg",
+        "workingRound": "Hasil {raw} kg dibulatkan ke bawah ke kelipatan 0,5 kg; rentang dimulai 1 kg di bawahnya.",
+        "neckTitle": "Sabuk pemberat atau neck weight?",
+        "belt": {
+          "title": "Sabuk pemberat (karet)",
+          "body": "Pilihan utama untuk freediving kedalaman dan spearfishing. Pakai di pinggul, bukan pinggang, dengan gesper quick release agar bisa dilepas cepat dalam keadaan darurat."
+        },
+        "neck": {
+          "title": "Neck weight",
+          "body": "Populer untuk latihan dinamis di kolam: menjaga posisi tubuh tetap horizontal. Biasanya 1–1,5 kg saja dan tidak untuk menyelam dalam, karena tidak bisa dilepas cepat."
+        }
+      },
+      "content": [
+        {
+          "heading": "Cara menghitung",
+          "body": [
+            "Kalkulator ini memakai patokan yang umum dipakai instruktur freediving sebagai titik awal: sekitar 1 kg pemberat untuk setiap 1 mm ketebalan wetsuit, untuk orang dewasa sekitar 70 kg di air laut, dengan target netral di kedalaman sekitar 10 m.",
+            "Angka itu lalu disesuaikan dengan ukuran badan (berat badan dibagi 70, dibatasi antara 0,8 dan 1,3 karena kadar lemak tubuh lebih berpengaruh daripada berat). Untuk air tawar, hasil dikurangi 2,5% dari berat badan, karena air tawar sekitar 2,5% kurang padat dibanding air laut sehingga tubuh lebih mudah tenggelam. Untuk snorkeling, hasilnya dibagi dua karena Anda sebaiknya tetap mengapung di permukaan.",
+            "Hasil akhir selalu dibulatkan ke bawah ke kelipatan 0,5 kg. Kami sengaja memilih angka yang konservatif: kekurangan pemberat hanya merepotkan, sedangkan kelebihan pemberat membuat perjalanan naik ke permukaan lebih berat, justru saat freediver paling berisiko."
+          ]
+        },
+        {
+          "heading": "Mengapa netral di 10 meter?",
+          "body": [
+            "Neoprene pada wetsuit berisi gelembung gas yang tertekan saat Anda turun, sehingga daya apung berkurang seiring kedalaman. Dengan netral di sekitar 10 m, Anda sedikit mengapung di permukaan, yang aman jika terjadi masalah, namun tetap bisa turun tanpa banyak tenaga."
+          ]
+        },
+        {
+          "heading": "Cara melakukan buoyancy check",
+          "body": [
+            "Di permukaan dengan perlengkapan lengkap, embuskan napas secara normal lalu diam. Jika Anda mengapung sebatas mata, pemberat Anda kira-kira tepat untuk snorkeling dan freediving rekreasi. Untuk kedalaman, uji bersama instruktur atau buddy di kedalaman target, lalu tambah atau kurangi 0,5 kg setiap kali."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "Berapa pemberat untuk wetsuit 3 mm di laut?",
+          "a": "Untuk orang dewasa sekitar 70 kg, titik awalnya sekitar 2–3 kg. Orang dengan kadar lemak tubuh lebih tinggi biasanya butuh sedikit lebih banyak; yang berotot butuh lebih sedikit."
+        },
+        {
+          "q": "Apakah perlu pemberat jika tidak memakai wetsuit?",
+          "a": "Di laut, sebagian orang butuh 0–1 kg untuk memudahkan turun. Di air tawar, kebanyakan orang tidak perlu pemberat sama sekali."
+        },
+        {
+          "q": "Apakah sama dengan pemberat scuba?",
+          "a": "Tidak. Penyelam scuba membawa tabung dan BCD sehingga kebutuhannya berbeda. Kalkulator ini khusus untuk freediving, spearfishing, dan snorkeling."
+        },
+        {
+          "q": "Apakah wetsuit baru dan lama butuh pemberat yang sama?",
+          "a": "Belum tentu. Neoprene baru lebih mengapung dan perlahan kehilangan daya apungnya seiring pemakaian. Ulangi buoyancy check setelah beberapa bulan."
+        }
+      ]
+    },
+    "size": {
+      "meta": {
+        "title": "Panduan Ukuran Fin & Wetsuit Freediving | Arnesh Dive",
+        "description": "Cari ukuran foot pocket fin dari panjang kaki dan perkiraan ukuran wetsuit dari tinggi dan berat badan. Gratis, dengan tabel ukuran umum."
+      },
+      "header": {
+        "title": "Panduan Ukuran Fin & Wetsuit",
+        "description": "Ukur panjang kaki untuk menemukan ukuran foot pocket fin, dan masukkan tinggi serta berat badan untuk perkiraan ukuran wetsuit."
+      },
+      "ui": {
+        "finsTitle": "Ukuran foot pocket fin",
+        "footLabel": "Panjang kaki (cm)",
+        "footPlaceholder": "contoh: 26",
+        "footHelp": "Berdiri di atas kertas, tandai ujung tumit dan jari terpanjang, lalu ukur jaraknya. Ukur kedua kaki dan pakai yang lebih panjang.",
+        "footInvalid": "Masukkan panjang kaki antara {min} dan {max} cm.",
+        "pocket": "Ukuran foot pocket",
+        "euSize": "Ukuran sepatu EU",
+        "mondo": "Mondopoint / JP (cm)",
+        "between": "Kaki Anda berada di batas dua ukuran. Coba keduanya jika bisa, atau pilih yang lebih besar jika memakai kaus kaki neoprene.",
+        "socksNote": "Memakai kaus kaki neoprene 2–3 mm? Biasanya perlu naik satu ukuran pocket.",
+        "finsFormula": "Rumus: ukuran EU = 1,5 × (panjang kaki + 1,5 cm). Foot pocket umumnya dijual berpasangan, misalnya 40/41 atau 42/43.",
+        "shopFins": "Lihat koleksi fins",
+        "wetsuitTitle": "Ukuran wetsuit",
+        "bodyType": "Potongan",
+        "bodyTypes": {
+          "male": "Pria",
+          "female": "Wanita"
+        },
+        "height": "Tinggi (cm)",
+        "weight": "Berat (kg)",
+        "wetsuitInvalid": "Masukkan tinggi {minH}–{maxH} cm dan berat {minW}–{maxW} kg.",
+        "sizeResult": "Perkiraan ukuran wetsuit",
+        "sizeBetween": "Tinggi Anda cocok dengan ukuran {h}, berat badan dengan ukuran {w}. Lingkar dada dan pinggang (yang lebih mengikuti berat) biasanya lebih menentukan kenyamanan wetsuit.",
+        "outside": "Ukuran badan Anda di luar tabel umum. Cek tabel ukuran produk atau hubungi kami untuk saran.",
+        "approx": "Perkiraan umum. Setiap brand berbeda, jadi selalu cek tabel ukuran di halaman produk.",
+        "chartTitle": "Tabel ukuran wetsuit umum ({body})",
+        "chartSize": "Ukuran",
+        "chartHeight": "Tinggi",
+        "chartWeight": "Berat",
+        "shopWetsuit": "Lihat koleksi wetsuit"
+      },
+      "content": [
+        {
+          "heading": "Cara memilih ukuran foot pocket",
+          "body": [
+            "Foot pocket yang pas harus terasa rapat tanpa menekan. Jika terlalu longgar, tenaga tendangan hilang dan kaki mudah lecet; jika terlalu sempit, kaki cepat kram dan kedinginan. Karena itu, panjang kaki dalam sentimeter adalah acuan yang lebih akurat daripada ukuran sepatu yang biasa Anda pakai.",
+            "Tool ini menghitung ukuran sepatu EU dengan rumus standar: 1,5 × (panjang kaki + 1,5 cm). Foot pocket fin freediving umumnya dijual dalam rentang dua ukuran, misalnya 40/41 atau 42/43. Jika Anda berencana memakai kaus kaki neoprene, perhitungkan tambahan ketebalannya."
+          ]
+        },
+        {
+          "heading": "Cara memilih ukuran wetsuit",
+          "body": [
+            "Wetsuit freediving dibuat lebih ketat daripada wetsuit scuba agar air tidak masuk dan tubuh tetap hangat. Tinggi badan menentukan panjang lengan dan kaki, sedangkan berat badan lebih menggambarkan lingkar dada dan pinggang. Jika keduanya menunjuk ukuran berbeda, prioritaskan lingkar badan, lalu periksa panjangnya di tabel ukuran produk.",
+            "Tabel di atas adalah rata-rata dari beberapa brand umum dan hanya perkiraan. Setiap brand memiliki potongan sendiri, jadi selalu cek tabel ukuran di halaman produk. Ragu di antara dua ukuran? Hubungi kami dengan tinggi, berat, serta lingkar dada dan pinggang Anda."
+          ]
+        },
+        {
+          "heading": "Mengukur dengan benar",
+          "body": [
+            "Ukur kaki di sore hari saat kaki sedikit lebih besar, sambil berdiri dengan berat badan bertumpu pada kaki. Untuk wetsuit, ukur lingkar dada di bagian terlebar dan lingkar pinggang di atas pusar, dengan pita ukur yang rapat namun tidak menekan."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "Ukuran sepatu saya 42, foot pocket berapa yang cocok?",
+          "a": "Umumnya 42/43. Namun ukuran sepatu antar merek berbeda, jadi lebih akurat jika Anda mengukur panjang kaki dalam sentimeter dan memakai kalkulator di atas."
+        },
+        {
+          "q": "Apakah foot pocket harus terasa ketat?",
+          "a": "Harus pas dan rapat, tetapi tidak menekan jari atau punggung kaki. Tumit tidak boleh terangkat saat Anda menendang."
+        },
+        {
+          "q": "Wetsuit terasa ketat di darat, apakah normal?",
+          "a": "Ya. Neoprene akan sedikit lebih lentur di air. Wetsuit yang longgar justru membuat air masuk dan Anda cepat kedinginan. Tetapi jika napas atau gerakan bahu terasa terbatas, coba ukuran yang lebih besar."
+        },
+        {
+          "q": "Apakah ukuran wetsuit pria dan wanita berbeda?",
+          "a": "Ya. Potongan wanita biasanya lebih pendek di badan dan lebih sempit di bahu. Pilih potongan yang sesuai di kalkulator untuk perkiraan yang lebih tepat."
+        }
+      ]
+    }
   }
 }

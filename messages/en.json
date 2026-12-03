@@ -22,7 +22,8 @@
     "help": "Help",
     "contact": "Contact",
     "about": "About Us",
-    "diveSpots": "Dive Spots"
+    "diveSpots": "Dive Spots",
+    "tools": "Diving Tools"
   },
   "newsletter": {
     "description": "Stay up to date with our latest offers and diving gear.",
@@ -1309,5 +1310,345 @@
     "imageCaption": "Illustrative photo",
     "imageAlt": "Illustrative underwater photo for the {name} guide",
     "notFound": "Spot not found"
+  },
+  "tools": {
+    "common": {
+      "breadcrumbHome": "Home",
+      "breadcrumbTools": "Tools",
+      "faqHeading": "Frequently asked questions",
+      "otherTools": "More tools",
+      "openTool": "Open tool",
+      "disclaimer": "These tools give general estimates for education only. They are not a substitute for training and supervision by a certified instructor."
+    },
+    "items": {
+      "co2o2": {
+        "name": "CO2 & O2 Tables",
+        "description": "Build static breath-hold training tables from your personal best, with a built-in interval timer."
+      },
+      "weight": {
+        "name": "Weight Calculator",
+        "description": "Estimate a starting weight for freediving and snorkeling based on your wetsuit and water type."
+      },
+      "size": {
+        "name": "Size Guide",
+        "description": "Find your fin foot-pocket size from foot length, and your wetsuit size from height and weight."
+      }
+    },
+    "index": {
+      "meta": {
+        "title": "Free Tools for Divers | Arnesh Dive",
+        "description": "Free tools for freedivers and snorkelers: CO2 & O2 table generator with timer, weight calculator, and fin and wetsuit size guide."
+      },
+      "header": {
+        "eyebrow": "Free for every diver",
+        "title": "Tools for Divers",
+        "description": "Practical calculators and guides for your training and dive prep. Free, no sign-up, and built for your phone."
+      },
+      "content": [
+        {
+          "heading": "Made for everyday training",
+          "body": [
+            "We built these tools around the questions our customers ask most: how to train breath-holds at home, how much weight to carry, and which fin or wetsuit size fits. Every calculation runs in your browser, so nothing you enter is sent anywhere.",
+            "Each tool explains the formula it uses, so you understand the numbers instead of just copying them. Bookmark this page and come back whenever you train."
+          ]
+        },
+        {
+          "heading": "Safety comes first",
+          "body": [
+            "Calculator results are a starting point, not a rule. Every body, every set of gear and every dive site is different. Always dive with a buddy, take a freediving course from a certified instructor, and fine-tune your gear with a buoyancy check in the water."
+          ]
+        }
+      ]
+    },
+    "co2o2": {
+      "meta": {
+        "title": "Freediving CO2 & O2 Table Generator + Timer | Arnesh Dive",
+        "description": "Create static apnea CO2 and O2 training tables from your personal best. Free, with an interval timer, beeps, and the formulas explained."
+      },
+      "header": {
+        "title": "CO2 & O2 Table Generator",
+        "description": "Enter your static breath-hold personal best to build standard 8-round CO2 and O2 training tables, then train right away with the interval timer."
+      },
+      "safety": {
+        "title": "Read before you train",
+        "items": [
+          "Dry training only (on land), sitting or lying down. Never do this in water, including a bathtub or pool.",
+          "Never train alone. Have someone stay with you and watch you.",
+          "Stop immediately if you feel dizzy, tingling, tunnel vision or any discomfort.",
+          "Not for people with heart, lung or blood-pressure conditions, epilepsy, or during pregnancy. Talk to a doctor first.",
+          "Do not hyperventilate (breathe fast and deep) before a breath-hold."
+        ]
+      },
+      "ui": {
+        "pbLabel": "Static breath-hold personal best (mm:ss)",
+        "pbPlaceholder": "e.g. 2:30",
+        "pbHelp": "Use your best relaxed breath-hold on land.",
+        "generate": "Build tables",
+        "errors": {
+          "invalid": "Time not recognised. Use minutes:seconds, e.g. 2:30.",
+          "tooShort": "Your personal best should be at least 1:00 for a meaningful table. Practise relaxed breath-holds without a table first.",
+          "tooLong": "Personal best can be at most 12:00. Please check the number you entered."
+        },
+        "tabsLabel": "Table type",
+        "tabs": {
+          "co2": "CO2 table",
+          "o2": "O2 table"
+        },
+        "tabIntro": {
+          "co2": "Fixed hold, shrinking breathing time. Trains your tolerance to the urge to breathe (high CO2).",
+          "o2": "Fixed breathing time, growing holds. Trains your body to cope with low oxygen."
+        },
+        "table": {
+          "round": "Round",
+          "breathe": "Breathe",
+          "hold": "Hold",
+          "total": "Total session time: {time}"
+        },
+        "formulaTitle": "Formulas used",
+        "formulaCo2": "Hold = 50% × personal best ({pb}) = {hold}, rounded down to 5 seconds, the same every round. Breathing starts at 2:00 in round 1 and drops by 15 seconds each round (2:00 → 0:15).",
+        "formulaO2": "Breathing stays at 2:00 every round. Hold in round 8 = 80% × personal best ({pb}) = {max}, rounded down to 5 seconds. Holds grow by 15 seconds per round, or by less so that round 1 is not below 40% of your personal best. Your round 1: {first}."
+      },
+      "timer": {
+        "title": "Interval timer",
+        "round": "Round {current} of {total}",
+        "ready": "Ready",
+        "phase": {
+          "breathe": "Breathe",
+          "hold": "Hold",
+          "done": "Done"
+        },
+        "next": "Next: {phase} {time}",
+        "last": "Final hold",
+        "doneTitle": "Session complete",
+        "done": "Well done! Breathe normally and rest.",
+        "start": "Start",
+        "pause": "Pause",
+        "resume": "Resume",
+        "restart": "Restart session",
+        "reset": "Reset",
+        "sound": "Beep on phase change",
+        "wakeLockOn": "Screen stays on while the timer runs",
+        "wakeLockOff": "This device can't keep the screen on; adjust your screen timeout manually"
+      },
+      "content": [
+        {
+          "heading": "What are CO2 and O2 tables?",
+          "body": [
+            "CO2 and O2 tables are a long-established static apnea training method used by freedivers worldwide. Both consist of several breath-hold rounds with breathing breaks in between, and both are done on land.",
+            "A CO2 table keeps the hold time fixed while the breathing time gets shorter. Carbon dioxide builds up from round to round, so you learn to stay calm as the urge to breathe arrives. An O2 table does the opposite: breathing stays at 2 minutes while the holds get longer, so your body gets used to working with less oxygen."
+          ]
+        },
+        {
+          "heading": "How the tables are calculated",
+          "body": [
+            "This generator uses the 8-round format taught in most beginner freediving courses. For the CO2 table the hold is 50% of your personal best, while breathing starts at 2:00 and drops by 15 seconds each round down to 0:15.",
+            "For the O2 table breathing stays at 2:00 and the hold climbs to 80% of your personal best in the last round. Every value is rounded down to 5 seconds, because a slightly easier table is far safer than one that is too hard."
+          ]
+        },
+        {
+          "heading": "Training tips",
+          "body": [
+            "Train lying down or sitting comfortably, ideally on an empty stomach. Breathe calmly during the breathing phase; don't breathe fast and deep. One table a day is plenty, with at least a day between CO2 and O2 sessions. Re-test your personal best every few weeks so the tables stay accurate."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "Should I start with the CO2 or the O2 table?",
+          "a": "Most beginners start with CO2 tables because the holds are shorter and the focus is on relaxation. Once comfortable, add O2 tables on separate days."
+        },
+        {
+          "q": "How often can I train with these tables?",
+          "a": "Two to four sessions a week is enough for most people. Don't do more than one table a day, and rest if you feel tired."
+        },
+        {
+          "q": "Can I do these tables in a swimming pool?",
+          "a": "No. These tables are for dry training on land only. Holding your breath in water without trained supervision can lead to blackout and drowning."
+        },
+        {
+          "q": "What if I can't finish a round?",
+          "a": "That's normal. Stop the session, breathe normally and try again another day. If it keeps happening, the personal best you entered is probably too high; re-test it while relaxed."
+        }
+      ]
+    },
+    "weight": {
+      "meta": {
+        "title": "Freediving & Snorkeling Weight Calculator | Arnesh Dive",
+        "description": "Estimate a starting weight for freediving and snorkeling from body weight, wetsuit thickness and water type. Free, with the calculation explained."
+      },
+      "header": {
+        "title": "Freediving Weight Calculator",
+        "description": "Estimate how many kilograms of weight to start with, based on your body weight, wetsuit, water type and training focus."
+      },
+      "ui": {
+        "bodyWeight": "Body weight (kg)",
+        "suit": "Wetsuit thickness",
+        "suitNone": "None",
+        "suitMm": "{mm} mm",
+        "water": "Water type",
+        "waters": {
+          "sea": "Sea (salt water)",
+          "fresh": "Fresh (pool, lake)"
+        },
+        "discipline": "Training focus",
+        "disciplines": {
+          "depth": "Depth freediving",
+          "pool": "Pool / dynamic",
+          "spearfishing": "Spearfishing",
+          "snorkeling": "Snorkeling"
+        },
+        "errors": {
+          "invalid": "Enter a body weight between {min} and {max} kg."
+        },
+        "result": "Estimated starting weight",
+        "resultRange": "{low}–{high} kg",
+        "resultZeroValue": "0 kg",
+        "resultZero": "You most likely don't need any weight.",
+        "targets": {
+          "depth": "Target: neutral at around 10 m. Slightly buoyant above it, starting to sink below it.",
+          "pool": "Target: close to neutral at your swimming depth (about 1–2 m), so you don't fight buoyancy.",
+          "spearfishing": "Target: neutral at the depth where you usually hunt, typically 5–10 m.",
+          "snorkeling": "Target: stay afloat at the surface. Weight is only there to help duck dives."
+        },
+        "check": "Always do a buoyancy check with your instructor before diving deeper.",
+        "workingTitle": "Show the calculation",
+        "workingSuit": "Wetsuit: {mm} mm × {perMm} kg/mm × body-size factor {factor} = {kg} kg",
+        "workingSnorkel": "Snorkeling: result × 0.5 so you stay afloat at the surface",
+        "workingFresh": "Fresh water: minus 2.5% × {body} kg = {kg} kg",
+        "workingNoSuit": "No wetsuit in the sea: up to 1 kg",
+        "workingRound": "Result of {raw} kg rounded down to 0.5 kg; the range starts 1 kg below it.",
+        "neckTitle": "Weight belt or neck weight?",
+        "belt": {
+          "title": "Rubber weight belt",
+          "body": "The main choice for depth freediving and spearfishing. Wear it on your hips, not your waist, with a quick-release buckle so it can be dropped fast in an emergency."
+        },
+        "neck": {
+          "title": "Neck weight",
+          "body": "Popular for dynamic training in the pool: it keeps your body horizontal. Usually only 1–1.5 kg and not for deep diving, since it can't be released quickly."
+        }
+      },
+      "content": [
+        {
+          "heading": "How it's calculated",
+          "body": [
+            "This calculator uses the starting point many freediving instructors teach: roughly 1 kg of weight for every 1 mm of wetsuit, for an adult of about 70 kg in sea water, aiming to be neutral at around 10 m.",
+            "That number is then adjusted for body size (body weight divided by 70, capped between 0.8 and 1.3, because body fat matters more than weight). For fresh water the result is reduced by 2.5% of body weight, because fresh water is about 2.5% less dense than sea water, so you sink more easily. For snorkeling the result is halved because you should stay afloat at the surface.",
+            "The final result is always rounded down to 0.5 kg. We chose conservative numbers on purpose: being under-weighted is only an inconvenience, while being over-weighted makes the ascent harder, exactly when a freediver is most at risk."
+          ]
+        },
+        {
+          "heading": "Why neutral at 10 metres?",
+          "body": [
+            "Wetsuit neoprene is full of gas bubbles that compress as you descend, so you lose buoyancy with depth. Being neutral at about 10 m means you float slightly at the surface, which is safer if something goes wrong, while still descending without much effort."
+          ]
+        },
+        {
+          "heading": "How to do a buoyancy check",
+          "body": [
+            "At the surface with all your gear on, breathe out normally and stay still. If you float at eye level, your weight is about right for snorkeling and recreational freediving. For depth, test with an instructor or buddy at your target depth and adjust by 0.5 kg at a time."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "How much weight do I need with a 3 mm wetsuit in the sea?",
+          "a": "For an adult of about 70 kg the starting point is around 2–3 kg. People with more body fat usually need a little more; very muscular people need less."
+        },
+        {
+          "q": "Do I need weight without a wetsuit?",
+          "a": "In the sea, some people need 0–1 kg to make descending easier. In fresh water most people need no weight at all."
+        },
+        {
+          "q": "Is this the same as scuba weighting?",
+          "a": "No. Scuba divers carry a tank and a BCD, so their needs are different. This calculator is only for freediving, spearfishing and snorkeling."
+        },
+        {
+          "q": "Do new and old wetsuits need the same weight?",
+          "a": "Not necessarily. New neoprene is more buoyant and slowly loses buoyancy with use. Repeat your buoyancy check every few months."
+        }
+      ]
+    },
+    "size": {
+      "meta": {
+        "title": "Freediving Fin & Wetsuit Size Guide | Arnesh Dive",
+        "description": "Find your fin foot-pocket size from foot length and an estimated wetsuit size from height and weight. Free, with a generic size chart."
+      },
+      "header": {
+        "title": "Fin & Wetsuit Size Guide",
+        "description": "Measure your foot to find your fin foot-pocket size, and enter your height and weight for an estimated wetsuit size."
+      },
+      "ui": {
+        "finsTitle": "Fin foot-pocket size",
+        "footLabel": "Foot length (cm)",
+        "footPlaceholder": "e.g. 26",
+        "footHelp": "Stand on a sheet of paper, mark your heel and longest toe, then measure the distance. Measure both feet and use the longer one.",
+        "footInvalid": "Enter a foot length between {min} and {max} cm.",
+        "pocket": "Foot-pocket size",
+        "euSize": "EU shoe size",
+        "mondo": "Mondopoint / JP (cm)",
+        "between": "Your foot is on the border between two sizes. Try both if you can, or go up a size if you wear neoprene socks.",
+        "socksNote": "Wearing 2–3 mm neoprene socks? You usually need one pocket size up.",
+        "finsFormula": "Formula: EU size = 1.5 × (foot length + 1.5 cm). Foot pockets are usually sold in pairs of sizes, e.g. 40/41 or 42/43.",
+        "shopFins": "Shop fins",
+        "wetsuitTitle": "Wetsuit size",
+        "bodyType": "Cut",
+        "bodyTypes": {
+          "male": "Men",
+          "female": "Women"
+        },
+        "height": "Height (cm)",
+        "weight": "Weight (kg)",
+        "wetsuitInvalid": "Enter a height of {minH}–{maxH} cm and a weight of {minW}–{maxW} kg.",
+        "sizeResult": "Estimated wetsuit size",
+        "sizeBetween": "Your height matches size {h}, your weight matches size {w}. Chest and waist (which follow weight more closely) usually matter more for wetsuit fit.",
+        "outside": "Your measurements are outside the generic chart. Check the product's size chart or contact us for advice.",
+        "approx": "General estimate. Every brand differs, so always check the size chart on the product page.",
+        "chartTitle": "Generic wetsuit size chart ({body})",
+        "chartSize": "Size",
+        "chartHeight": "Height",
+        "chartWeight": "Weight",
+        "shopWetsuit": "Shop wetsuits"
+      },
+      "content": [
+        {
+          "heading": "Choosing your foot-pocket size",
+          "body": [
+            "A good foot pocket feels snug without pinching. Too loose and you lose kick power and get blisters; too tight and your feet cramp and get cold. That's why your foot length in centimetres is a more reliable guide than the shoe size you usually wear.",
+            "This tool calculates EU shoe size with the standard formula: 1.5 × (foot length + 1.5 cm). Freediving fin foot pockets are usually sold in two-size ranges such as 40/41 or 42/43. If you plan to wear neoprene socks, allow for their thickness."
+          ]
+        },
+        {
+          "heading": "Choosing your wetsuit size",
+          "body": [
+            "Freediving wetsuits fit tighter than scuba wetsuits so water stays out and you stay warm. Height sets arm and leg length, while weight better reflects chest and waist. If the two point to different sizes, prioritise body circumference, then check the length on the product's size chart.",
+            "The chart above is an average of several common brands and only an estimate. Each brand has its own cut, so always check the size chart on the product page. Torn between two sizes? Contact us with your height, weight, chest and waist."
+          ]
+        },
+        {
+          "heading": "Measuring correctly",
+          "body": [
+            "Measure your feet in the afternoon when they're slightly larger, standing with your weight on them. For a wetsuit, measure your chest at its widest point and your waist just above the navel, with the tape snug but not tight."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "My shoe size is 42. Which foot pocket fits?",
+          "a": "Usually 42/43. But shoe sizes vary between brands, so it's more accurate to measure your foot in centimetres and use the calculator above."
+        },
+        {
+          "q": "Should a foot pocket feel tight?",
+          "a": "It should be snug and close-fitting, but not press on your toes or the top of your foot. Your heel shouldn't lift when you kick."
+        },
+        {
+          "q": "My wetsuit feels tight on land. Is that normal?",
+          "a": "Yes. Neoprene becomes a bit more flexible in water, and a loose wetsuit lets water in so you get cold quickly. But if breathing or shoulder movement feels restricted, try a size up."
+        },
+        {
+          "q": "Are men's and women's wetsuit sizes different?",
+          "a": "Yes. Women's cuts are usually shorter in the torso and narrower at the shoulders. Choose the matching cut in the calculator for a better estimate."
+        }
+      ]
+    }
   }
 }

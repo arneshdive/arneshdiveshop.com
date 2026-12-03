@@ -22,7 +22,8 @@
     "help": "Ayuda",
     "contact": "Contacto",
     "about": "Sobre Nosotros",
-    "diveSpots": "Puntos de buceo"
+    "diveSpots": "Puntos de buceo",
+    "tools": "Herramientas de buceo"
   },
   "newsletter": {
     "description": "Mantente al día con nuestras últimas ofertas y equipos de buceo.",
@@ -1309,5 +1310,345 @@
     "imageCaption": "Foto ilustrativa",
     "imageAlt": "Foto submarina ilustrativa para la guía de {name}",
     "notFound": "Spot no encontrado"
+  },
+  "tools": {
+    "common": {
+      "breadcrumbHome": "Inicio",
+      "breadcrumbTools": "Herramientas",
+      "faqHeading": "Preguntas frecuentes",
+      "otherTools": "Más herramientas",
+      "openTool": "Abrir herramienta",
+      "disclaimer": "Estas herramientas ofrecen estimaciones generales con fines educativos. No sustituyen la formación ni la supervisión de un instructor certificado."
+    },
+    "items": {
+      "co2o2": {
+        "name": "Tablas CO2 y O2",
+        "description": "Crea tablas de apnea estática a partir de tu marca personal, con temporizador de intervalos incluido."
+      },
+      "weight": {
+        "name": "Calculadora de lastre",
+        "description": "Calcula un lastre inicial para apnea y snorkel según tu traje y el tipo de agua."
+      },
+      "size": {
+        "name": "Guía de tallas",
+        "description": "Encuentra la talla de calzante de tus aletas según el largo del pie y la talla de traje según altura y peso."
+      }
+    },
+    "index": {
+      "meta": {
+        "title": "Herramientas gratuitas para buceadores | Arnesh Dive",
+        "description": "Herramientas gratuitas para apneístas y snorkelers: generador de tablas CO2 y O2 con temporizador, calculadora de lastre y guía de tallas de aletas y trajes."
+      },
+      "header": {
+        "eyebrow": "Gratis para todos los buceadores",
+        "title": "Herramientas para buceadores",
+        "description": "Calculadoras y guías prácticas para tu entrenamiento y preparación. Gratis, sin registro y pensadas para el móvil."
+      },
+      "content": [
+        {
+          "heading": "Pensadas para entrenar a diario",
+          "body": [
+            "Creamos estas herramientas a partir de las preguntas que más nos hacen nuestros clientes: cómo entrenar la apnea en casa, cuánto lastre llevar y qué talla de aletas o traje elegir. Todos los cálculos se hacen en tu navegador, así que los datos que introduces no se envían a ningún sitio.",
+            "Cada herramienta explica la fórmula que utiliza, para que entiendas los números en lugar de solo copiarlos. Guarda esta página y vuelve cada vez que entrenes."
+          ]
+        },
+        {
+          "heading": "La seguridad es lo primero",
+          "body": [
+            "Los resultados son un punto de partida, no una regla. Cada cuerpo, cada equipo y cada lugar de buceo es distinto. Bucea siempre con compañero, haz un curso de apnea con un instructor certificado y ajusta tu equipo con una prueba de flotabilidad en el agua."
+          ]
+        }
+      ]
+    },
+    "co2o2": {
+      "meta": {
+        "title": "Generador de tablas CO2 y O2 de apnea + temporizador | Arnesh Dive",
+        "description": "Crea tablas de entrenamiento de apnea estática CO2 y O2 a partir de tu marca personal. Gratis, con temporizador de intervalos, pitidos y fórmulas explicadas."
+      },
+      "header": {
+        "title": "Generador de tablas CO2 y O2",
+        "description": "Introduce tu marca personal de apnea estática para crear las tablas estándar de 8 rondas de CO2 y O2, y entrena al momento con el temporizador."
+      },
+      "safety": {
+        "title": "Lee esto antes de entrenar",
+        "items": [
+          "Solo entrenamiento en seco (en tierra), sentado o tumbado. Nunca lo hagas en el agua, ni siquiera en la bañera o la piscina.",
+          "Nunca entrenes solo. Pide a alguien que te acompañe y te vigile.",
+          "Detente de inmediato si sientes mareo, hormigueo, visión de túnel o cualquier molestia.",
+          "No apto para personas con problemas cardíacos, pulmonares o de tensión arterial, epilepsia, ni durante el embarazo. Consulta antes con un médico.",
+          "No hiperventiles (respirar rápido y profundo) antes de una apnea."
+        ]
+      },
+      "ui": {
+        "pbLabel": "Marca personal de apnea estática (mm:ss)",
+        "pbPlaceholder": "p. ej. 2:30",
+        "pbHelp": "Usa tu mejor apnea relajada en tierra.",
+        "generate": "Crear tablas",
+        "errors": {
+          "invalid": "No se reconoce el tiempo. Usa minutos:segundos, por ejemplo 2:30.",
+          "tooShort": "La marca personal debe ser de al menos 1:00 para que la tabla tenga sentido. Practica primero apneas relajadas sin tabla.",
+          "tooLong": "La marca personal puede ser como máximo 12:00. Revisa el número introducido."
+        },
+        "tabsLabel": "Tipo de tabla",
+        "tabs": {
+          "co2": "Tabla CO2",
+          "o2": "Tabla O2"
+        },
+        "tabIntro": {
+          "co2": "Apnea fija y respiración cada vez más corta. Entrena la tolerancia a las ganas de respirar (CO2 alto).",
+          "o2": "Respiración fija y apneas cada vez más largas. Entrena al cuerpo a funcionar con poco oxígeno."
+        },
+        "table": {
+          "round": "Ronda",
+          "breathe": "Respira",
+          "hold": "Apnea",
+          "total": "Duración total de la sesión: {time}"
+        },
+        "formulaTitle": "Fórmulas utilizadas",
+        "formulaCo2": "Apnea = 50% × marca personal ({pb}) = {hold}, redondeada hacia abajo a múltiplos de 5 segundos, igual en todas las rondas. La respiración empieza en 2:00 en la ronda 1 y baja 15 segundos por ronda (2:00 → 0:15).",
+        "formulaO2": "La respiración se mantiene en 2:00 en todas las rondas. Apnea de la ronda 8 = 80% × marca personal ({pb}) = {max}, redondeada hacia abajo a múltiplos de 5 segundos. Las apneas suben 15 segundos por ronda, o menos para que la ronda 1 no quede por debajo del 40% de tu marca. Tu ronda 1: {first}."
+      },
+      "timer": {
+        "title": "Temporizador de intervalos",
+        "round": "Ronda {current} de {total}",
+        "ready": "Listo",
+        "phase": {
+          "breathe": "Respira",
+          "hold": "Apnea",
+          "done": "Terminado"
+        },
+        "next": "Siguiente: {phase} {time}",
+        "last": "Última apnea",
+        "doneTitle": "Sesión completada",
+        "done": "¡Bien hecho! Respira con normalidad y descansa.",
+        "start": "Empezar",
+        "pause": "Pausa",
+        "resume": "Continuar",
+        "restart": "Repetir sesión",
+        "reset": "Reiniciar",
+        "sound": "Pitido al cambiar de fase",
+        "wakeLockOn": "La pantalla se mantiene encendida mientras corre el temporizador",
+        "wakeLockOff": "Este dispositivo no puede mantener la pantalla encendida; ajusta el apagado de pantalla manualmente"
+      },
+      "content": [
+        {
+          "heading": "¿Qué son las tablas CO2 y O2?",
+          "body": [
+            "Las tablas CO2 y O2 son un método clásico de entrenamiento de apnea estática que usan apneístas de todo el mundo. Ambas consisten en varias rondas de apnea con pausas para respirar entre ellas, y se hacen en tierra.",
+            "La tabla CO2 mantiene fijo el tiempo de apnea mientras el tiempo de respiración se acorta. El dióxido de carbono se acumula ronda tras ronda, y aprendes a mantener la calma cuando llegan las ganas de respirar. La tabla O2 hace lo contrario: la respiración se mantiene en 2 minutos y las apneas se alargan, para que tu cuerpo se acostumbre a trabajar con menos oxígeno."
+          ]
+        },
+        {
+          "heading": "Cómo se calculan las tablas",
+          "body": [
+            "Este generador usa el formato de 8 rondas que se enseña en la mayoría de cursos de apnea de iniciación. En la tabla CO2 la apnea es el 50% de tu marca personal, y la respiración empieza en 2:00 y baja 15 segundos por ronda hasta 0:15.",
+            "En la tabla O2 la respiración se mantiene en 2:00 y la apnea sube hasta el 80% de tu marca en la última ronda. Todos los valores se redondean hacia abajo a múltiplos de 5 segundos, porque una tabla algo más fácil es mucho más segura que una demasiado dura."
+          ]
+        },
+        {
+          "heading": "Consejos de entrenamiento",
+          "body": [
+            "Entrena tumbado o sentado cómodamente, idealmente con el estómago vacío. Respira con calma durante la fase de respiración; no respires rápido y profundo. Una tabla al día es suficiente, con al menos un día entre sesiones de CO2 y O2. Vuelve a medir tu marca personal cada pocas semanas para que las tablas sigan siendo adecuadas."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "¿Empiezo con la tabla CO2 o con la O2?",
+          "a": "La mayoría de principiantes empieza con tablas CO2, porque las apneas son más cortas y el foco está en la relajación. Cuando te sientas cómodo, añade tablas O2 en días distintos."
+        },
+        {
+          "q": "¿Con qué frecuencia puedo entrenar con estas tablas?",
+          "a": "De dos a cuatro sesiones por semana bastan para la mayoría. No hagas más de una tabla al día y descansa si te sientes cansado."
+        },
+        {
+          "q": "¿Puedo hacer estas tablas en una piscina?",
+          "a": "No. Estas tablas son solo para entrenamiento en seco. Aguantar la respiración en el agua sin supervisión cualificada puede provocar un síncope y ahogamiento."
+        },
+        {
+          "q": "¿Y si no puedo terminar una ronda?",
+          "a": "Es normal. Detén la sesión, respira con normalidad y vuelve a intentarlo otro día. Si te pasa a menudo, probablemente la marca introducida es demasiado alta; vuelve a medirla relajado."
+        }
+      ]
+    },
+    "weight": {
+      "meta": {
+        "title": "Calculadora de lastre para apnea y snorkel | Arnesh Dive",
+        "description": "Calcula un lastre inicial para apnea y snorkel según tu peso, el grosor del traje y el tipo de agua. Gratis y con el cálculo explicado."
+      },
+      "header": {
+        "title": "Calculadora de lastre para apnea",
+        "description": "Estima cuántos kilos de lastre llevar como punto de partida, según tu peso, traje, tipo de agua y enfoque de entrenamiento."
+      },
+      "ui": {
+        "bodyWeight": "Peso corporal (kg)",
+        "suit": "Grosor del traje",
+        "suitNone": "Sin traje",
+        "suitMm": "{mm} mm",
+        "water": "Tipo de agua",
+        "waters": {
+          "sea": "Mar (agua salada)",
+          "fresh": "Dulce (piscina, lago)"
+        },
+        "discipline": "Enfoque de entrenamiento",
+        "disciplines": {
+          "depth": "Apnea en profundidad",
+          "pool": "Piscina / dinámica",
+          "spearfishing": "Pesca submarina",
+          "snorkeling": "Snorkel"
+        },
+        "errors": {
+          "invalid": "Introduce un peso entre {min} y {max} kg."
+        },
+        "result": "Lastre inicial estimado",
+        "resultRange": "{low}–{high} kg",
+        "resultZeroValue": "0 kg",
+        "resultZero": "Lo más probable es que no necesites lastre.",
+        "targets": {
+          "depth": "Objetivo: flotabilidad neutra a unos 10 m. Flotas ligeramente por encima y empiezas a hundirte por debajo.",
+          "pool": "Objetivo: casi neutro a tu profundidad de nado (unos 1–2 m), para no luchar contra la flotabilidad.",
+          "spearfishing": "Objetivo: neutro a la profundidad donde sueles pescar, normalmente 5–10 m.",
+          "snorkeling": "Objetivo: seguir flotando en superficie. El lastre solo ayuda a hacer la inmersión de pato."
+        },
+        "check": "Haz siempre una prueba de flotabilidad con tu instructor antes de bajar más profundo.",
+        "workingTitle": "Ver el cálculo",
+        "workingSuit": "Traje: {mm} mm × {perMm} kg/mm × factor de tamaño corporal {factor} = {kg} kg",
+        "workingSnorkel": "Snorkel: resultado × 0,5 para seguir flotando en superficie",
+        "workingFresh": "Agua dulce: menos 2,5% × {body} kg = {kg} kg",
+        "workingNoSuit": "Sin traje en el mar: hasta 1 kg",
+        "workingRound": "Resultado de {raw} kg redondeado hacia abajo a 0,5 kg; el rango empieza 1 kg por debajo.",
+        "neckTitle": "¿Cinturón o lastre de cuello?",
+        "belt": {
+          "title": "Cinturón de goma",
+          "body": "La opción principal para apnea en profundidad y pesca submarina. Llévalo en las caderas, no en la cintura, con hebilla de liberación rápida para soltarlo en una emergencia."
+        },
+        "neck": {
+          "title": "Lastre de cuello",
+          "body": "Popular para dinámica en piscina: mantiene el cuerpo horizontal. Normalmente solo 1–1,5 kg y no para inmersiones profundas, porque no se puede soltar rápido."
+        }
+      },
+      "content": [
+        {
+          "heading": "Cómo se calcula",
+          "body": [
+            "Esta calculadora usa el punto de partida que enseñan muchos instructores de apnea: aproximadamente 1 kg de lastre por cada 1 mm de traje, para un adulto de unos 70 kg en agua de mar, buscando flotabilidad neutra a unos 10 m.",
+            "Ese valor se ajusta después al tamaño corporal (peso dividido entre 70, limitado entre 0,8 y 1,3, porque la grasa corporal influye más que el peso). En agua dulce se resta un 2,5% del peso corporal, porque el agua dulce es un 2,5% menos densa que la de mar y te hundes con más facilidad. Para snorkel el resultado se divide entre dos, porque debes seguir flotando en superficie.",
+            "El resultado final siempre se redondea hacia abajo a 0,5 kg. Elegimos valores conservadores a propósito: ir corto de lastre solo es incómodo, mientras que ir sobrelastrado hace más dura la subida, justo cuando el apneísta corre más riesgo."
+          ]
+        },
+        {
+          "heading": "¿Por qué neutro a 10 metros?",
+          "body": [
+            "El neopreno del traje está lleno de burbujas de gas que se comprimen al bajar, así que pierdes flotabilidad con la profundidad. Ser neutro a unos 10 m significa que flotas ligeramente en superficie, lo que es más seguro si algo sale mal, y aun así bajas sin mucho esfuerzo."
+          ]
+        },
+        {
+          "heading": "Cómo hacer una prueba de flotabilidad",
+          "body": [
+            "En superficie, con todo el equipo puesto, exhala con normalidad y quédate quieto. Si flotas a la altura de los ojos, tu lastre es más o menos correcto para snorkel y apnea recreativa. Para profundidad, prueba con un instructor o compañero a tu profundidad objetivo y ajusta de 0,5 kg en 0,5 kg."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "¿Cuánto lastre necesito con un traje de 3 mm en el mar?",
+          "a": "Para un adulto de unos 70 kg, el punto de partida ronda los 2–3 kg. Las personas con más grasa corporal suelen necesitar algo más; las muy musculosas, menos."
+        },
+        {
+          "q": "¿Necesito lastre sin traje?",
+          "a": "En el mar, algunas personas necesitan 0–1 kg para bajar con más facilidad. En agua dulce la mayoría no necesita lastre."
+        },
+        {
+          "q": "¿Es igual que el lastre de buceo con botella?",
+          "a": "No. Los buceadores con botella llevan botella y chaleco, así que sus necesidades son distintas. Esta calculadora es solo para apnea, pesca submarina y snorkel."
+        },
+        {
+          "q": "¿Un traje nuevo y uno usado necesitan el mismo lastre?",
+          "a": "No necesariamente. El neopreno nuevo flota más y pierde flotabilidad poco a poco con el uso. Repite la prueba de flotabilidad cada pocos meses."
+        }
+      ]
+    },
+    "size": {
+      "meta": {
+        "title": "Guía de tallas de aletas y trajes de apnea | Arnesh Dive",
+        "description": "Encuentra la talla de calzante de tus aletas según el largo del pie y una talla de traje estimada según altura y peso. Gratis, con tabla de tallas genérica."
+      },
+      "header": {
+        "title": "Guía de tallas de aletas y trajes",
+        "description": "Mide tu pie para encontrar la talla de calzante, e introduce tu altura y peso para estimar la talla de traje."
+      },
+      "ui": {
+        "finsTitle": "Talla de calzante de aletas",
+        "footLabel": "Largo del pie (cm)",
+        "footPlaceholder": "p. ej. 26",
+        "footHelp": "Ponte de pie sobre una hoja, marca el talón y el dedo más largo, y mide la distancia. Mide ambos pies y usa el más largo.",
+        "footInvalid": "Introduce un largo de pie entre {min} y {max} cm.",
+        "pocket": "Talla de calzante",
+        "euSize": "Talla de calzado EU",
+        "mondo": "Mondopoint / JP (cm)",
+        "between": "Tu pie está en el límite entre dos tallas. Prueba ambas si puedes, o elige la mayor si usas escarpines de neopreno.",
+        "socksNote": "¿Usas escarpines de neopreno de 2–3 mm? Normalmente necesitas una talla de calzante más.",
+        "finsFormula": "Fórmula: talla EU = 1,5 × (largo del pie + 1,5 cm). Los calzantes suelen venderse en pares de tallas, como 40/41 o 42/43.",
+        "shopFins": "Ver aletas",
+        "wetsuitTitle": "Talla de traje",
+        "bodyType": "Corte",
+        "bodyTypes": {
+          "male": "Hombre",
+          "female": "Mujer"
+        },
+        "height": "Altura (cm)",
+        "weight": "Peso (kg)",
+        "wetsuitInvalid": "Introduce una altura de {minH}–{maxH} cm y un peso de {minW}–{maxW} kg.",
+        "sizeResult": "Talla de traje estimada",
+        "sizeBetween": "Tu altura corresponde a la talla {h} y tu peso a la talla {w}. El pecho y la cintura (que siguen más al peso) suelen importar más para el ajuste del traje.",
+        "outside": "Tus medidas quedan fuera de la tabla genérica. Consulta la tabla de tallas del producto o contáctanos.",
+        "approx": "Estimación general. Cada marca es distinta, así que consulta siempre la tabla de tallas en la página del producto.",
+        "chartTitle": "Tabla genérica de tallas de traje ({body})",
+        "chartSize": "Talla",
+        "chartHeight": "Altura",
+        "chartWeight": "Peso",
+        "shopWetsuit": "Ver trajes"
+      },
+      "content": [
+        {
+          "heading": "Cómo elegir la talla de calzante",
+          "body": [
+            "Un buen calzante queda ajustado sin apretar. Si está flojo pierdes potencia de patada y salen rozaduras; si está apretado, los pies se acalambran y se enfrían. Por eso el largo del pie en centímetros es una guía más fiable que tu talla de zapato habitual.",
+            "Esta herramienta calcula la talla EU con la fórmula estándar: 1,5 × (largo del pie + 1,5 cm). Los calzantes de aletas de apnea suelen venderse en rangos de dos tallas, como 40/41 o 42/43. Si vas a usar escarpines de neopreno, ten en cuenta su grosor."
+          ]
+        },
+        {
+          "heading": "Cómo elegir la talla de traje",
+          "body": [
+            "Los trajes de apnea son más ajustados que los de buceo con botella para que no entre agua y conserves el calor. La altura marca el largo de brazos y piernas, mientras que el peso refleja mejor el pecho y la cintura. Si ambos indican tallas distintas, prioriza el contorno y luego revisa el largo en la tabla del producto.",
+            "La tabla de arriba es una media de varias marcas comunes y solo es orientativa. Cada marca tiene su propio patrón, así que consulta siempre la tabla de tallas en la página del producto. ¿Dudas entre dos tallas? Escríbenos con tu altura, peso, pecho y cintura."
+          ]
+        },
+        {
+          "heading": "Cómo medir correctamente",
+          "body": [
+            "Mide los pies por la tarde, cuando están algo más hinchados, de pie y apoyando el peso. Para el traje, mide el pecho en su parte más ancha y la cintura justo por encima del ombligo, con la cinta ajustada pero sin apretar."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "Calzo un 42. ¿Qué calzante me queda bien?",
+          "a": "Normalmente un 42/43. Pero las tallas de calzado varían entre marcas, así que es más preciso medir el pie en centímetros y usar la calculadora de arriba."
+        },
+        {
+          "q": "¿El calzante debe quedar apretado?",
+          "a": "Debe quedar ajustado y pegado, pero sin presionar los dedos ni el empeine. El talón no debe levantarse al patear."
+        },
+        {
+          "q": "Mi traje se siente apretado fuera del agua. ¿Es normal?",
+          "a": "Sí. El neopreno se vuelve algo más flexible en el agua, y un traje holgado deja entrar agua y te enfrías rápido. Pero si la respiración o el movimiento de hombros se ven limitados, prueba una talla más."
+        },
+        {
+          "q": "¿Las tallas de traje de hombre y mujer son distintas?",
+          "a": "Sí. Los cortes de mujer suelen ser más cortos de torso y más estrechos de hombros. Elige el corte adecuado en la calculadora para una estimación más precisa."
+        }
+      ]
+    }
   }
 }

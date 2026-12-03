@@ -3,7 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { hasLocale } from 'next-intl';
 import { db, subscribers } from '@/lib/db';
 import { eq } from 'drizzle-orm';
-import { checkRateLimit, recordFailedAttempt } from '@/lib/auth/rate-limit';
+import { recordFailedAttempt } from '@/lib/auth/rate-limit';
 import { routing } from '@/i18n/routing';
 
 // This route lives outside app/[locale]/** (proxy.ts deliberately never
@@ -35,10 +35,12 @@ export async function POST(request: NextRequest) {
     // Rate limit by IP
     const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
     const rateLimitKey = `subscribe:${ip}`;
-    const rateLimit = await checkRateLimit(rateLimitKey);
+    // Count every signup, not just the blocked ones: recording only after
+    // the limit was hit meant the counter never moved and the limit never
+    // applied.
+    const rateLimit = await recordFailedAttempt(rateLimitKey);
 
     if (!rateLimit.allowed) {
-      await recordFailedAttempt(rateLimitKey);
       return NextResponse.json(
         { error: t('errors.rateLimited', { seconds: rateLimit.resetIn }) },
         { status: 429 }

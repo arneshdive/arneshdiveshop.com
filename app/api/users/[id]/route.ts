@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { db, users, orders } from '@/lib/db';
 import { eq, desc } from 'drizzle-orm';
+import { getSession } from '@/lib/auth/session';
 
 // GET /api/users/[id] - Get user detail with customer profile
 export async function GET(
@@ -8,6 +9,13 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    // Admin only: this returns customers' personal data. The proxy only
+    // guards /api/admin/*, so the check has to live here.
+    const session = await getSession();
+    if (!session || (session.role !== 'admin' && session.role !== 'super_admin')) {
+      return NextResponse.json({ error: 'Tidak diizinkan' }, { status: 403 });
+    }
+
     const { id } = await params;
 
     const user = await db.query.users.findFirst({

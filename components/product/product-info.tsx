@@ -34,9 +34,11 @@ interface ProductInfoProps {
   };
   variants: Variant[];
   variantOptions?: VariantOptionDefinition[];
+  /** Canonical URL of this page, included in the WhatsApp question. */
+  productUrl: string;
 }
 
-export function ProductInfo({ product, variants, variantOptions }: ProductInfoProps) {
+export function ProductInfo({ product, variants, variantOptions, productUrl }: ProductInfoProps) {
   const t = useTranslations('product');
   const tDivingTypes = useTranslations('common.divingTypes');
   const [currentPriceCents, setCurrentPriceCents] = useState<number | null>(null);
@@ -111,6 +113,8 @@ export function ProductInfo({ product, variants, variantOptions }: ProductInfoPr
       {/* Interactive Actions (Quantity, Variants, Add to Cart) */}
       <ProductActions 
         productId={product.id}
+        productName={product.name}
+        productUrl={productUrl}
         variants={variants}
         variantOptions={variantOptions}
         basePriceCents={product.priceCents}

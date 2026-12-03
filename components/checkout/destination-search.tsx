@@ -15,13 +15,14 @@ interface Destination {
 }
 
 interface DestinationSearchProps {
+  id?: string;
   value?: string; // Current destination name
   onSelect: (destination: Destination) => void;
   placeholder?: string;
   className?: string;
 }
 
-export function DestinationSearch({ value, onSelect, placeholder = 'Cari kelurahan atau kecamatan...', className }: DestinationSearchProps) {
+export function DestinationSearch({ id, value, onSelect, placeholder = 'Cari kelurahan atau kecamatan...', className }: DestinationSearchProps) {
   const [search, setSearch] = useState(value || '');
   const [results, setResults] = useState<Destination[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -79,7 +80,13 @@ export function DestinationSearch({ value, onSelect, placeholder = 'Cari kelurah
       <div className="relative">
         <Icon icon="solar:magnifer-linear" className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-neutral-400" />
         <input
+          id={id}
           type="text"
+          // Postal codes are the easiest way in: browsers autofill them and
+          // RajaOngkir's search matches them (e.g. 83118 -> Ampenan kelurahan).
+          name="postal-code"
+          autoComplete="postal-code"
+          enterKeyHint="search"
           value={search}
           onChange={(e) => {
             setSearch(e.target.value);

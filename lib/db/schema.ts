@@ -6,6 +6,7 @@ import {
   boolean,
   jsonb,
   pgEnum,
+  uniqueIndex,
 } from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
 
@@ -318,6 +319,31 @@ export const cartItems = pgTable('cart_items', {
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 });
 
+// ============================================================================
+// Wishlist
+// ============================================================================
+
+// One row per saved product. Products only (not variants): the shopper is
+// bookmarking the item, and picks size/colour when they come back to buy.
+// Signed-in users only - a guest who taps the heart is asked to sign in.
+export const wishlistItems = pgTable(
+  'wishlist_items',
+  {
+    id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
+    userId: text('user_id')
+      .references(() => users.id, { onDelete: 'cascade' })
+      .notNull(),
+    productId: text('product_id')
+      .references(() => products.id, { onDelete: 'cascade' })
+      .notNull(),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+  },
+  (table) => [
+    // Saving twice is a no-op (insert ... on conflict do nothing).
+    uniqueIndex('wishlist_items_user_product_idx').on(table.userId, table.productId),
+  ],
+);
+
 export const checkoutSessions = pgTable('checkout_sessions', {
   id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
   userId: text('user_id').references(() => users.id, { onDelete: 'cascade' }),
@@ -621,6 +647,17 @@ export const paymentsRelations = relations(payments, ({ one }) => ({
   }),
 }));
 
+export const wishlistItemsRelations = relations(wishlistItems, ({ one }) => ({
+  user: one(users, {
+    fields: [wishlistItems.userId],
+    references: [users.id],
+  }),
+  product: one(products, {
+    fields: [wishlistItems.productId],
+    references: [products.id],
+  }),
+}));
+
 export const cartsRelations = relations(carts, ({ many }) => ({
   items: many(cartItems),
 }));
@@ -738,3 +775,5 @@ export type PromotionType = (typeof promotionTypeEnum.enumValues)[number];
 export type BannerPosition = (typeof bannerPositionEnum.enumValues)[number];
 export type UserRole = (typeof userRoleEnum.enumValues)[number];
 export type DivingType = (typeof divingTypeEnum.enumValues)[number];
+
+export type WishlistItem = typeof wishlistItems.$inferSelect;

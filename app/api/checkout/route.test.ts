@@ -31,6 +31,18 @@ vi.mock('@/lib/auth/rate-limit', () => ({
   getRateLimitHeaders: () => ({}),
 }));
 vi.mock('@/lib/db', () => ({ db: { query: { users: { findFirst: findUser } } }, users: { email: 'email' } }));
+// International shipping is switched off in production for now; most tests
+// keep it on so the international contract stays covered for when it returns.
+const shipping = vi.hoisted(() => ({ international: true }));
+vi.mock('@/lib/shipping/countries', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/shipping/countries')>();
+  return {
+    ...actual,
+    get INTERNATIONAL_SHIPPING_ENABLED() {
+      return shipping.international;
+    },
+  };
+});
 
 import { POST } from './route';
 
@@ -126,6 +138,16 @@ describe('checkout address and phone contract', () => {
     expect(mocks.createCheckoutSession).toHaveBeenCalledWith(expect.objectContaining({
       postalCode: '80227', rajaongkirPostalCode: '80227',
     }));
+  });
+
+  it('refuses international orders while international shipping is off', async () => {
+    shipping.international = false;
+    try {
+      expect((await post(international)).status).toBe(400);
+      expect((await post(domestic)).status).toBe(200);
+    } finally {
+      shipping.international = true;
+    }
   });
 
   it('accepts a null RajaOngkir destination internationally and preserves the calling code', async () => {

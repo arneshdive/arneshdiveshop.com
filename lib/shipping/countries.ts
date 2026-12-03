@@ -1,3 +1,11 @@
+/**
+ * Shipping outside Indonesia isn't offered yet. While false, checkout is
+ * locked to Indonesia (buyers abroad are pointed to the contact page) and the
+ * checkout API refuses other countries. The international form, FedEx rates
+ * and PayPal stay in the code: flip this to turn them back on.
+ */
+export const INTERNATIONAL_SHIPPING_ENABLED = false;
+
 export interface Country {
   code: string; // ISO-3166-1 alpha-2
   name: string;

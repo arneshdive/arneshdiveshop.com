@@ -13,6 +13,7 @@ export function AccountSidebar() {
   const navItems = [
     { href: '/account/orders', label: t('sidebar.orders'), icon: 'solar:bag-3-linear' },
     { href: '/account/addresses', label: t('sidebar.addresses'), icon: 'solar:map-point-linear' },
+    { href: '/account/wishlist', label: t('sidebar.wishlist'), icon: 'solar:heart-linear' },
     { href: '/account/settings', label: t('sidebar.settings'), icon: 'solar:settings-linear' },
   ];
 

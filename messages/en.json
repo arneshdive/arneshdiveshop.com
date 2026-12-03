@@ -91,26 +91,26 @@
     },
     "buttons": {
       "processing": "Processing...",
-      "login": "Log In",
-      "register": "Sign Up",
+      "login": "Send sign-in code",
+      "register": "Sign up & send code",
       "redirecting": "Redirecting...",
-      "verify": "Verify"
+      "verify": "Verify & sign in"
     },
     "terms": {
       "prefix": "By continuing, you agree to our",
       "link": "Terms & Conditions",
       "suffix": ""
     },
-    "backToStore": "← Back to store",
-    "backToLogin": "← Back to login",
+    "backToStore": "Back to store",
     "verify": {
-      "title": "Verify Email",
-      "description": "Enter the OTP code sent to",
-      "expiresIn": "Code expires in {minutes} minutes",
+      "title": "Enter code",
+      "description": "Sent to",
+      "expiresIn": "valid for {minutes} minutes",
       "otpLabel": "OTP Code",
-      "otpPlaceholder": "Enter the 6-digit OTP code",
-      "resend": "Resend OTP code",
-      "resendWithCooldown": "Resend OTP code ({seconds}s)"
+      "resend": "Resend",
+      "resendWithCooldown": "Resend ({seconds}s)",
+      "changeEmail": "Change email",
+      "spamHint": "Didn't get it? Check your spam folder."
     },
     "errors": {
       "emailRequired": "Email is required",
@@ -124,6 +124,32 @@
     },
     "success": {
       "otpResent": "A new OTP code has been sent"
+    },
+    "tabsLabel": "Log in or sign up",
+    "hero": {
+      "eyebrow": "Arnesh Dive account",
+      "login": {
+        "title": "Sign in,\nno password.",
+        "subtitle": "Track orders, save shipping addresses and check out faster."
+      },
+      "register": {
+        "title": "Create an account,\nhassle-free.",
+        "subtitle": "Just your name and email. After that, all your orders live in one place."
+      },
+      "verify": {
+        "title": "Check your\ninbox.",
+        "subtitle": "We've sent your sign-in code. It usually arrives within seconds."
+      }
+    },
+    "card": {
+      "login": {
+        "title": "Welcome",
+        "description": "We'll email you a 6-digit code."
+      },
+      "register": {
+        "title": "Create an account",
+        "description": "No password — we'll email you a 6-digit code."
+      }
     }
   },
   "search": {
@@ -162,10 +188,9 @@
     }
   },
   "product": {
-    "addedToast": "Added",
+    "addedToast": "Added to cart",
     "viewCartAction": "View",
-    "addToCartErrorToast": "Failed to add item",
-    "addToCartErrorDescription": "Something went wrong, please try again.",
+    "addToCartErrorToast": "Couldn't add to cart",
     "badgeSale": "Sale",
     "badgeNew": "New",
     "alternateViewAlt": "{title} - alternate view",
@@ -254,7 +279,8 @@
       "orders": "Orders",
       "addresses": "Addresses",
       "settings": "Settings",
-      "logout": "Log out"
+      "logout": "Log out",
+      "wishlist": "Wishlist"
     },
     "addresses": {
       "title": "My Addresses",
@@ -526,11 +552,11 @@
       "incompleteDescription": "The following fields are required: {fields}",
       "fieldEmail": "Email",
       "fieldPhone": "Phone Number",
-      "fieldFirstName": "First Name",
+      "fieldFirstName": "Full Name",
       "fieldLastName": "Last Name",
       "fieldIntlCity": "City",
       "fieldIntlPostalCode": "Postal Code",
-      "fieldDestination": "Sub-district/District",
+      "fieldDestination": "Postal Code/Sub-district",
       "fieldAddress": "Full Address"
     },
     "errors": {
@@ -547,9 +573,9 @@
     },
     "contact": {
       "title": "Contact Information",
-      "firstNameLabel": "First Name",
-      "firstNamePlaceholder": "Your first name",
-      "firstNameRequired": "First name is required",
+      "firstNameLabel": "Full Name",
+      "firstNamePlaceholder": "Recipient's name",
+      "firstNameRequired": "Full name is required",
       "lastNameLabel": "Last Name",
       "lastNamePlaceholder": "Your last name",
       "lastNameRequired": "Last name is required",
@@ -557,7 +583,7 @@
       "emailPlaceholder": "email@example.com",
       "emailRequired": "Email is required",
       "emailInvalid": "Invalid email format",
-      "phoneLabel": "Phone Number",
+      "phoneLabel": "Phone / WhatsApp",
       "phonePlaceholder": "812-3456-7890",
       "phoneRequired": "Phone number is required",
       "phoneInvalid": "Invalid phone number format"
@@ -573,10 +599,10 @@
       "intlPostalCodeLabel": "Postal Code",
       "intlPostalCodePlaceholder": "Postal code",
       "intlPostalCodeRequired": "Postal code is required",
-      "destinationLabel": "Sub-district/District",
-      "destinationPlaceholder": "Search for a sub-district or district...",
-      "destinationRequired": "Sub-district/district is required",
-      "destinationHint": "Type the destination sub-district or district name",
+      "destinationLabel": "Postal Code or Sub-district",
+      "destinationPlaceholder": "e.g. 83118 or Ampenan",
+      "destinationRequired": "Choose a postal code or sub-district",
+      "destinationHint": "Type a postal code or sub-district name, then pick it from the list",
       "destinationSelectedLabel": "Delivery Destination",
       "address1Label": "Full Address",
       "address1Placeholder": "Street, house number, building name, RT/RW...",
@@ -584,7 +610,10 @@
       "address2Label": "Additional Details",
       "optionalTag": "optional",
       "address2Placeholder": "Landmark, notes for courier...",
-      "address1TooShort": "Address is too short (at least 5 characters)"
+      "address1TooShort": "Address is too short (at least 5 characters)",
+      "addDetails": "Add a landmark or note for the courier",
+      "domesticOnly": "We currently ship within Indonesia only. Buying from abroad?",
+      "domesticOnlyContact": "Contact us"
     },
     "shippingMethod": {
       "title": "Shipping Method",
@@ -1132,5 +1161,43 @@
     "allArticles": "All Articles",
     "inThisArticle": "In This Article",
     "readArticle": "Read Article"
+  },
+  "contact": {
+    "askOnWhatsapp": "Ask on WhatsApp",
+    "fabLabel": "Chat with us on WhatsApp",
+    "helpPrompt": "Not sure about size or shipping?",
+    "helpLink": "Chat with us on WhatsApp",
+    "generalMessage": "Hi! I have a question about a product on {site}.",
+    "productMessage": "Hi! I saw {product} on {site} and have a question.\n{url}",
+    "cartMessage": "Hi! I have a question about my order on {site}:\n{items}",
+    "pageMessage": "Hi! I saw this product on {site} and have a question.\n{url}"
+  },
+  "wishlist": {
+    "saveLabel": "Save {name} to wishlist",
+    "removeLabel": "Remove {name} from wishlist",
+    "savedToast": "Saved to wishlist",
+    "removedToast": "Removed from wishlist",
+    "viewAction": "View",
+    "undoAction": "Undo",
+    "errorToast": "Couldn't update wishlist",
+    "authModal": {
+      "dialogTitle": "Log in or sign up to save to your wishlist",
+      "close": "Close",
+      "finishing": "Saving...",
+      "registerTitle": "Save your favourites",
+      "registerDescription": "Create a free account with just your name and email. No password, and this product is saved straight away.",
+      "loginTitle": "Log in to save",
+      "loginDescription": "We'll email you a 6-digit code. Once you're in, this product is saved straight away."
+    },
+    "page": {
+      "title": "Wishlist",
+      "count": "{count, plural, one {# product} other {# products}}",
+      "emptyTitle": "Your wishlist is empty",
+      "emptyDescription": "Tap the heart on any product to save it here.",
+      "emptyCta": "Browse products",
+      "errorTitle": "Couldn't load your wishlist",
+      "errorDescription": "Check your connection, then try again.",
+      "retry": "Try again"
+    }
   }
 }

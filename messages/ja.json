@@ -91,26 +91,26 @@
     },
     "buttons": {
       "processing": "処理中...",
-      "login": "ログイン",
-      "register": "新規登録",
+      "login": "ログインコードを送信",
+      "register": "登録してコードを送信",
       "redirecting": "移動中...",
-      "verify": "確認"
+      "verify": "確認してログイン"
     },
     "terms": {
       "prefix": "続行することで、当社の",
       "link": "利用規約",
       "suffix": "に同意したものとみなされます"
     },
-    "backToStore": "← ストアに戻る",
-    "backToLogin": "← ログインに戻る",
+    "backToStore": "ストアに戻る",
     "verify": {
-      "title": "メール確認",
-      "description": "以下に送信されたOTPコードを入力してください:",
-      "expiresIn": "コードの有効期限は{minutes}分です",
+      "title": "コードを入力",
+      "description": "送信先:",
+      "expiresIn": "有効期限 {minutes}分",
       "otpLabel": "OTPコード",
-      "otpPlaceholder": "6桁のOTPコードを入力",
-      "resend": "OTPコードを再送信",
-      "resendWithCooldown": "OTPコードを再送信 ({seconds}秒)"
+      "resend": "再送信",
+      "resendWithCooldown": "再送信 ({seconds}秒)",
+      "changeEmail": "メールアドレスを変更",
+      "spamHint": "届かない場合は迷惑メールフォルダをご確認ください。"
     },
     "errors": {
       "emailRequired": "メールアドレスは必須です",
@@ -124,6 +124,32 @@
     },
     "success": {
       "otpResent": "新しいOTPコードを送信しました"
+    },
+    "tabsLabel": "ログインまたは新規登録",
+    "hero": {
+      "eyebrow": "Arnesh Dive アカウント",
+      "login": {
+        "title": "パスワード不要で\nログイン。",
+        "subtitle": "注文の追跡、配送先の保存、スムーズなお会計。"
+      },
+      "register": {
+        "title": "かんたん\nアカウント登録。",
+        "subtitle": "お名前とメールアドレスだけ。登録後はすべての注文をひとつの場所で確認できます。"
+      },
+      "verify": {
+        "title": "メールを\nご確認ください。",
+        "subtitle": "ログインコードを送信しました。通常数秒で届きます。"
+      }
+    },
+    "card": {
+      "login": {
+        "title": "ようこそ",
+        "description": "6桁のコードをメールでお送りします。"
+      },
+      "register": {
+        "title": "新規登録",
+        "description": "パスワード不要。6桁のコードをメールでお送りします。"
+      }
     }
   },
   "search": {
@@ -162,10 +188,9 @@
     }
   },
   "product": {
-    "addedToast": "追加しました",
+    "addedToast": "カートに追加しました",
     "viewCartAction": "見る",
-    "addToCartErrorToast": "商品を追加できませんでした",
-    "addToCartErrorDescription": "エラーが発生しました。もう一度お試しください。",
+    "addToCartErrorToast": "追加できませんでした",
     "badgeSale": "セール",
     "badgeNew": "新着",
     "alternateViewAlt": "{title} - 別の画像",
@@ -254,7 +279,8 @@
       "orders": "注文",
       "addresses": "配送先",
       "settings": "設定",
-      "logout": "ログアウト"
+      "logout": "ログアウト",
+      "wishlist": "お気に入り"
     },
     "addresses": {
       "title": "マイ配送先",
@@ -526,11 +552,11 @@
       "incompleteDescription": "以下の項目を入力してください: {fields}",
       "fieldEmail": "メールアドレス",
       "fieldPhone": "電話番号",
-      "fieldFirstName": "名",
+      "fieldFirstName": "氏名",
       "fieldLastName": "姓",
       "fieldIntlCity": "市区町村",
       "fieldIntlPostalCode": "郵便番号",
-      "fieldDestination": "地区/郡",
+      "fieldDestination": "郵便番号/地区",
       "fieldAddress": "住所"
     },
     "errors": {
@@ -547,9 +573,9 @@
     },
     "contact": {
       "title": "連絡先情報",
-      "firstNameLabel": "名",
-      "firstNamePlaceholder": "名を入力",
-      "firstNameRequired": "名は必須です",
+      "firstNameLabel": "氏名",
+      "firstNamePlaceholder": "受取人のお名前",
+      "firstNameRequired": "氏名は必須です",
       "lastNameLabel": "姓",
       "lastNamePlaceholder": "姓を入力",
       "lastNameRequired": "姓は必須です",
@@ -557,7 +583,7 @@
       "emailPlaceholder": "email@example.com",
       "emailRequired": "メールアドレスは必須です",
       "emailInvalid": "メールアドレスの形式が正しくありません",
-      "phoneLabel": "電話番号",
+      "phoneLabel": "電話番号 / WhatsApp",
       "phonePlaceholder": "812-3456-7890",
       "phoneRequired": "電話番号は必須です",
       "phoneInvalid": "電話番号の形式が正しくありません"
@@ -573,10 +599,10 @@
       "intlPostalCodeLabel": "郵便番号",
       "intlPostalCodePlaceholder": "郵便番号",
       "intlPostalCodeRequired": "郵便番号は必須です",
-      "destinationLabel": "地区/郡",
-      "destinationPlaceholder": "地区または郡を検索...",
-      "destinationRequired": "地区/郡を選択してください",
-      "destinationHint": "配送先の地区または郡名を入力してください",
+      "destinationLabel": "郵便番号または地区",
+      "destinationPlaceholder": "例：83118 または Ampenan",
+      "destinationRequired": "郵便番号または地区を選択してください",
+      "destinationHint": "郵便番号または地区名を入力し、リストから選択してください",
       "destinationSelectedLabel": "配送先",
       "address1Label": "住所",
       "address1Placeholder": "町名、番地、建物名など...",
@@ -584,7 +610,10 @@
       "address2Label": "追加情報",
       "optionalTag": "任意",
       "address2Placeholder": "目印、配達員へのメモなど...",
-      "address1TooShort": "住所が短すぎます（5文字以上）"
+      "address1TooShort": "住所が短すぎます（5文字以上）",
+      "addDetails": "目印や配達メモを追加",
+      "domesticOnly": "現在、配送はインドネシア国内のみです。海外からのご購入は",
+      "domesticOnlyContact": "お問い合わせください"
     },
     "shippingMethod": {
       "title": "配送方法",
@@ -1132,5 +1161,43 @@
     "allArticles": "すべての記事",
     "inThisArticle": "この記事の内容",
     "readArticle": "記事を読む"
+  },
+  "contact": {
+    "askOnWhatsapp": "WhatsAppで質問する",
+    "fabLabel": "WhatsAppでお問い合わせ",
+    "helpPrompt": "サイズや送料についてご不明な点は？",
+    "helpLink": "WhatsAppでお問い合わせ",
+    "generalMessage": "こんにちは。{site}の商品について質問があります。",
+    "productMessage": "こんにちは。{site}で{product}を見ました。質問があります。\n{url}",
+    "cartMessage": "こんにちは。{site}での注文について質問があります：\n{items}",
+    "pageMessage": "こんにちは。{site}でこの商品を見ました。質問があります。\n{url}"
+  },
+  "wishlist": {
+    "saveLabel": "{name}をお気に入りに追加",
+    "removeLabel": "{name}をお気に入りから削除",
+    "savedToast": "お気に入りに追加しました",
+    "removedToast": "お気に入りから削除しました",
+    "viewAction": "見る",
+    "undoAction": "元に戻す",
+    "errorToast": "更新できませんでした",
+    "authModal": {
+      "dialogTitle": "お気に入りに保存するにはログインまたは新規登録",
+      "close": "閉じる",
+      "finishing": "保存中...",
+      "registerTitle": "お気に入りを保存しよう",
+      "registerDescription": "お名前とメールアドレスだけで無料登録。パスワード不要で、この商品もすぐに保存されます。",
+      "loginTitle": "ログインして保存",
+      "loginDescription": "6桁のコードをメールでお送りします。ログイン後、この商品はすぐに保存されます。"
+    },
+    "page": {
+      "title": "お気に入り",
+      "count": "{count}点",
+      "emptyTitle": "お気に入りはまだありません",
+      "emptyDescription": "商品のハートをタップすると、ここに保存されます。",
+      "emptyCta": "商品を見る",
+      "errorTitle": "お気に入りを読み込めませんでした",
+      "errorDescription": "接続を確認して、もう一度お試しください。",
+      "retry": "再試行"
+    }
   }
 }

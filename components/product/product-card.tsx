@@ -5,9 +5,10 @@ import { useTranslations } from 'next-intl';
 import { Icon } from '@iconify/react';
 import { Link } from '@/i18n/navigation';
 import Image from 'next/image';
-import { toast } from 'sonner';
+import { useCartToast } from '@/lib/hooks/use-cart-toast';
 import { useCartStore } from '@/lib/store/cart';
 import { ProductBadge, type BadgeType } from '@/components/ui/product-badge';
+import { WishlistButton } from '@/components/product/wishlist-button';
 import { productImageUrl } from '@/lib/utils/product-image';
 import { track } from '@/lib/analytics/track';
 
@@ -35,6 +36,7 @@ interface ProductCardProps {
 
 export function ProductCard({ product }: ProductCardProps) {
   const t = useTranslations('product');
+  const cartToast = useCartToast();
   const addItem = useCartStore((state) => state.addItem);
   const [added, setAdded] = useState(false);
   const [failedImages, setFailedImages] = useState<Set<string>>(new Set());
@@ -80,18 +82,11 @@ export function ProductCard({ product }: ProductCardProps) {
 
     if (result.success) {
       track('add_to_cart', { productId: product.id, title: product.title });
-      toast.success(t('addedToast'), {
-        action: {
-          label: t('viewCartAction'),
-          onClick: () => window.location.href = '/cart',
-        },
-      });
+      cartToast.added();
       setTimeout(() => setAdded(false), 2000);
     } else {
       setAdded(false);
-      toast.error(t('addToCartErrorToast'), {
-        description: result.error || t('addToCartErrorDescription'),
-      });
+      cartToast.failed();
     }
   };
 
@@ -122,6 +117,16 @@ export function ProductCard({ product }: ProductCardProps) {
             })}
           </div>
         )}
+
+        {/* Save to wishlist - over the photo, outside the image link. Like
+            quick-add it only appears on hover (or keyboard focus); phones
+            don't get it at all - there the heart lives on the product page. */}
+        <WishlistButton
+          productId={product.id}
+          productName={product.title}
+          variant="card"
+          className="absolute right-3 top-3 z-10 hidden sm:flex sm:opacity-0 sm:transition-opacity sm:duration-300 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+        />
 
         {/* Product Image Link */}
         <Link

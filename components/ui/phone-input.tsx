@@ -260,7 +260,8 @@ export function PhoneInput({
           className={cn(
             'min-w-0 flex-1 bg-transparent px-3 placeholder:text-neutral-400 focus:outline-none',
             // `lg` mirrors the admin field metrics so it lines up with them.
-            radius === 'lg' ? 'rounded-r-lg py-2.5 text-base' : 'rounded-r-xl py-3 text-sm',
+            // text-base like every other field (and under 16px iOS zooms in on focus)
+            radius === 'lg' ? 'rounded-r-lg py-2.5 text-base' : 'rounded-r-xl py-3 text-base',
           )}
         />
       </div>

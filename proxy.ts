@@ -36,6 +36,7 @@ const LOCALIZED_ROOT_PATHS = [
   '/tentang-kami',
   '/privasi',
   '/syarat',
+  '/spot-diving',
   '/cart',
   '/checkout',
   '/account',

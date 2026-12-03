@@ -21,7 +21,8 @@
     "termsAndConditions": "利用規約",
     "help": "ヘルプ",
     "contact": "お問い合わせ",
-    "about": "私たちについて"
+    "about": "私たちについて",
+    "diveSpots": "ダイビングスポット"
   },
   "newsletter": {
     "description": "最新のキャンペーンやダイビング用品の情報をお届けします。",
@@ -1205,5 +1206,108 @@
     "copy": "リンクをコピー",
     "copied": "コピーしました",
     "more": "その他"
+  },
+  "diveSpots": {
+    "meta": {
+      "title": "インドネシアのおすすめダイビング・シュノーケリングスポット",
+      "description": "インドネシアのダイビング、フリーダイビング、シュノーケリングスポット15か所のガイド。ベストシーズン、水温、透明度、潮流、アクセス、おすすめの器材。",
+      "spotTitle": "{name}のダイビング：ベストシーズン・海況・器材",
+      "spotDescriptionSuffix": "ベストシーズン、海況、おすすめの器材。"
+    },
+    "breadcrumb": {
+      "home": "ホーム",
+      "spots": "ダイビングスポット"
+    },
+    "index": {
+      "eyebrow": "デスティネーションガイド",
+      "title": "インドネシアのダイビング・シュノーケリングスポット",
+      "intro": "トランベンからラジャ・アンパットまで。インドネシアで人気の15スポットのシーズン、海況、適した器材をまとめました。",
+      "disclaimer": "Arnesh Dive はオンラインの器材ショップで、ツアーは催行していません。掲載情報は一般的な目安です。最新の海況は必ず現地の認可オペレーターに確認してください。",
+      "filterActivity": "アクティビティ",
+      "filterRegion": "地域",
+      "all": "すべて",
+      "results": "{count, plural, other {#スポット}}",
+      "empty": "条件に合うスポットはありません。",
+      "reset": "フィルターをリセット",
+      "listName": "インドネシアのダイビング・シュノーケリングスポット"
+    },
+    "card": {
+      "bestSeason": "ベストシーズン",
+      "viewGuide": "ガイドを見る"
+    },
+    "activities": {
+      "freediving": "フリーダイビング",
+      "scuba": "スキューバ",
+      "snorkeling": "シュノーケリング"
+    },
+    "levels": {
+      "pemula": "初心者",
+      "menengah": "中級者",
+      "mahir": "上級者"
+    },
+    "currents": {
+      "ringan": "弱い",
+      "sedang": "中程度",
+      "kuat": "強い",
+      "bervariasi": "変化しやすい"
+    },
+    "regions": {
+      "bali": "バリ",
+      "nusa-tenggara": "ヌサ・トゥンガラ",
+      "sulawesi": "スラウェシ",
+      "maluku-papua": "マルク・パプア",
+      "jawa": "ジャワ",
+      "kalimantan": "カリマンタン"
+    },
+    "facts": {
+      "heading": "基本情報",
+      "province": "州",
+      "activities": "アクティビティ",
+      "level": "レベル",
+      "bestSeason": "ベストシーズン",
+      "waterTemp": "水温",
+      "visibility": "透明度",
+      "current": "潮流",
+      "wetsuit": "おすすめのウェットスーツ",
+      "coordinates": "座標",
+      "openMap": "地図で開く",
+      "yearRound": "通年",
+      "tempValue": "{min}〜{max}°C",
+      "visValue": "{min}〜{max} m",
+      "wetsuitValue": "{min}〜{max} mm",
+      "typicalNote": "上記は引用元に基づく一般的な目安で、保証ではありません。海況は季節、天候、潮汐によって変わります。"
+    },
+    "sections": {
+      "onThisPage": "このページの内容",
+      "about": "スポットについて",
+      "highlights": "見どころ",
+      "conditions": "シーズンと海況",
+      "gettingThere": "アクセス",
+      "gear": "おすすめの器材",
+      "safety": "安全上の注意",
+      "sources": "出典",
+      "nearby": "近くのスポット"
+    },
+    "gear": {
+      "intro": "このスポットの海況に基づく一般的な目安です。経験、認定レベル、オペレーターの指示に合わせて調整してください。",
+      "categories": {
+        "fins": "フィン",
+        "masker": "マスク",
+        "snorkel": "スノーケル",
+        "wetsuit": "ウェットスーツ",
+        "aksesoris": "アクセサリー",
+        "bcd": "BCD",
+        "regulator": "レギュレーター"
+      },
+      "wetsuitHint": "推奨の厚さ {min}〜{max} mm",
+      "shopActivity": "{activity}の器材をすべて見る",
+      "browseAll": "カタログを見る"
+    },
+    "sourcesDisclaimer": "この概要は上記の出典に基づくもので、変更される場合があります。講習、オペレーターのブリーフィング、最新の海況確認に代わるものではありません。",
+    "operatorNote": "Arnesh Dive はツアーを催行していません。ダイビングやシュノーケリングは、現地の認可オペレーターを利用し、ブリーフィングに従ってください。",
+    "languageNote": "このガイドの本文は現在英語のみでご覧いただけます。",
+    "imageCaption": "イメージ写真",
+    "imageAlt": "{name}ガイドのイメージ用水中写真",
+    "notFound": "スポットが見つかりません"
   }
 }

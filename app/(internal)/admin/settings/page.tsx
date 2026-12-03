@@ -8,6 +8,7 @@ import { FieldLabel, Input, Select, Textarea, baseInputStyles } from '@/componen
 import { PhoneInput } from '@/components/ui/phone-input';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { COUNTRIES } from '@/lib/shipping/countries';
+import { domesticCourierCodes, domesticCouriers } from '@/lib/shipping/couriers';
 import { FormCardSkeleton, PageHeader } from '@/components/admin/skeletons';
 import { CHANNELS, CHANNEL_KEYS, type ChannelKey } from '@/lib/social';
 
@@ -59,17 +60,6 @@ export default function SettingsPage() {
   const [citySearch, setCitySearch] = useState('');
   const [showCityDropdown, setShowCityDropdown] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
-
-  // Available couriers for toggle UI
-  const AVAILABLE_COURIERS = [
-    { code: 'jne', name: 'JNE' },
-    { code: 'jnt', name: 'J&T Express' },
-    { code: 'sicepat', name: 'SiCepat' },
-    { code: 'idexpress', name: 'ID Express' },
-    { code: 'anteraja', name: 'AnterAja' },
-    { code: 'pos', name: 'POS Indonesia' },
-    { code: 'tiki', name: 'TIKI' },
-  ] as const;
 
   // Toggle courier on/off
   const toggleCourier = (code: string) => {
@@ -425,11 +415,11 @@ export default function SettingsPage() {
           </p>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            {AVAILABLE_COURIERS.map((courier) => {
-              const isActive = settings.activeCouriers.includes(courier.code);
+            {domesticCourierCodes.map((code) => {
+              const isActive = settings.activeCouriers.includes(code);
               return (
                 <label
-                  key={courier.code}
+                  key={code}
                   className={
                     `flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${
                     isActive
@@ -441,11 +431,11 @@ export default function SettingsPage() {
                   <input
                     type="checkbox"
                     checked={isActive}
-                    onChange={() => toggleCourier(courier.code)}
+                    onChange={() => toggleCourier(code)}
                     className="w-4 h-4 rounded border-neutral-300 text-neutral-900 focus:ring-neutral-900"
                   />
                   <span className={`text-sm font-medium ${isActive ? 'text-neutral-900' : 'text-neutral-500'}`}>
-                    {courier.name}
+                    {domesticCouriers[code].name}
                   </span>
                 </label>
               );

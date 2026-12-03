@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 vi.mock('@iconify/react', () => ({ Icon: () => null }));
 vi.mock('next/image', () => ({ default: () => null }));
@@ -87,5 +87,27 @@ describe('OrderDetail tracking field', () => {
     render(<OrderDetail order={makeOrder({ status: 'cancelled', trackingNumber: 'JNE123' }, 'paid')} />);
     expect(screen.getByText('JNE123', { selector: 'code' })).toBeTruthy();
     expect(screen.queryByRole('textbox')).toBeNull();
+  });
+
+  it('submits the replacement courier and resi together against the current shipment', async () => {
+    const shipmentId = 'c2d53d06-8ab3-4e72-9427-e6a1ef47bef4';
+    const fetchTracking = vi.fn(async () => Response.json({}));
+    vi.stubGlobal('fetch', fetchTracking);
+    try {
+      render(<OrderDetail order={makeOrder({
+        status: 'shipped', trackingNumber: 'JNE123', trackingCourier: 'jne', trackingShipmentId: shipmentId,
+      }, 'paid')} />);
+
+      fireEvent.change(screen.getByLabelText('Kurir'), { target: { value: 'sicepat' } });
+      fireEvent.change(screen.getByLabelText('Resi'), { target: { value: '00123' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Simpan' }));
+
+      await waitFor(() => expect(fetchTracking).toHaveBeenCalledWith('/api/orders/o1/tracking', expect.objectContaining({
+        method: 'PATCH',
+        body: JSON.stringify({ trackingNumber: '00123', courier: 'sicepat', expectedShipmentId: shipmentId }),
+      })));
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

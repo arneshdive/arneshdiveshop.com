@@ -1,103 +1,84 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { getSession } from '@/lib/auth/session';
-import { db } from '@/lib/db';
-import { orders, orderStatusHistory } from '@/lib/db/schema';
-import { eq } from 'drizzle-orm';
+import { db, orders } from '@/lib/db';
+import { assignShipment, getOrderTracking } from '@/lib/queries/order-tracking';
+import { getCustomerIdByUserId } from '@/lib/queries/orders';
+import { domesticCourierCodes, getDomesticCourier } from '@/lib/shipping/couriers';
 
 const updateTrackingSchema = z.object({
-  trackingNumber: z.string().min(1, 'Nomor resi tidak boleh kosong').max(100, 'Nomor resi terlalu panjang'),
+  trackingNumber: z.string().trim().min(1).max(100).regex(/^[^\p{Cc}]+$/u),
+  courier: z.enum(domesticCourierCodes).optional(),
+  expectedShipmentId: z.uuid().nullable().optional(),
 });
 
-/**
- * PATCH /api/orders/[id]/tracking
- * Update tracking number for an order (admin only)
- * 
- * Also sets shippedAt timestamp if not already set
- */
-export async function PATCH(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+type RouteParams = { params: Promise<{ id: string }> };
+
+export async function GET(_request: NextRequest, { params }: RouteParams) {
   try {
     const session = await getSession();
-    
-    // Require authentication
-    if (!session?.userId) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-    
-    // Require admin or super_admin role
-    if (session.role !== 'admin' && session.role !== 'super_admin') {
-      return NextResponse.json({ error: 'Forbidden - Admin access required' }, { status: 403 });
-    }
-    
-    const { id: orderId } = await params;
-    const body = await request.json();
-    
-    // Validate request body
-    const result = updateTrackingSchema.safeParse(body);
-    if (!result.success) {
-      return NextResponse.json(
-        { error: 'Invalid request', details: result.error.flatten() },
-        { status: 400 }
-      );
-    }
-    
-    const { trackingNumber } = result.data;
-    
-    // Get current order
-    const [order] = await db.select().from(orders).where(eq(orders.id, orderId));
-    
-    if (!order) {
+    if (!session?.userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
+    const { id } = await params;
+    const isAdmin = session.role === 'admin' || session.role === 'super_admin';
+    const order = await db.query.orders.findFirst({
+      where: eq(orders.id, id),
+      columns: {
+        id: true, customerId: true, status: true, shippingPhone: true,
+        trackingNumber: true, trackingCourier: true, trackingShipmentId: true,
+      },
+    });
+    if (!order || (!isAdmin && order.customerId !== await getCustomerIdByUserId(session.userId))) {
       return NextResponse.json({ error: 'Order not found' }, { status: 404 });
     }
 
-    // A tracking number only makes sense once the order is paid and has not
-    // been cancelled; the admin UI hides the field in the other states too.
-    if (order.status === 'pending_payment' || order.status === 'cancelled' || order.status === 'refunded') {
-      return NextResponse.json(
-        { error: 'Nomor resi tidak bisa diubah untuk pesanan dengan status ini' },
-        { status: 409 }
-      );
+    const tracking = order.trackingNumber ? await getOrderTracking(order, order.trackingNumber) : null;
+    return NextResponse.json({ tracking }, { headers: { 'Cache-Control': 'private, no-store' } });
+  } catch (error) {
+    console.error('Error loading order tracking:', error);
+    return NextResponse.json({ error: 'Failed to load order tracking' }, { status: 500 });
+  }
+}
+
+export async function PATCH(request: NextRequest, { params }: RouteParams) {
+  try {
+    const session = await getSession();
+    if (!session?.userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    if (session.role !== 'admin' && session.role !== 'super_admin') {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
-    // Update tracking number and set shippedAt if this is a new shipment
-    const now = new Date();
-    const isFirstTracking = !order.trackingNumber;
-    const shouldSetShippedAt = order.status === 'processing' && isFirstTracking;
-    
-    const [updatedOrder] = await db
-      .update(orders)
-      .set({
-        trackingNumber,
-        shippedAt: shouldSetShippedAt ? now : order.shippedAt,
-        status: shouldSetShippedAt ? 'shipped' : order.status,
-        updatedAt: now,
-      })
-      .where(eq(orders.id, orderId))
-      .returning();
-    
-    // If this is the first tracking number, create status history entry
-    if (isFirstTracking && shouldSetShippedAt) {
-      await db.insert(orderStatusHistory).values({
-        orderId,
-        status: 'shipped',
-        note: `Nomor resi: ${trackingNumber}`,
-        changedBy: session.userId,
-      });
+    const body = updateTrackingSchema.safeParse(await request.json().catch(() => null));
+    if (!body.success) return NextResponse.json({ error: 'Nomor resi atau kurir tidak valid' }, { status: 400 });
+
+    const { id } = await params;
+    const order = await db.query.orders.findFirst({ where: eq(orders.id, id) });
+    if (!order) return NextResponse.json({ error: 'Order not found' }, { status: 404 });
+    if (order.status === 'pending_payment' || order.status === 'cancelled' || order.status === 'refunded') {
+      return NextResponse.json({ error: 'Nomor resi tidak bisa diubah untuk pesanan dengan status ini' }, { status: 409 });
     }
-    
-    return NextResponse.json({ 
-      order: updatedOrder,
-      message: 'Nomor resi berhasil diperbarui'
-    });
-    
+
+    const { trackingNumber, expectedShipmentId } = body.data;
+    const domestic = !order.shippingCountryCode || order.shippingCountryCode === 'ID';
+    const courier = domestic ? body.data.courier ?? getDomesticCourier(order.trackingCourier) : 'manual';
+    if (!courier) return NextResponse.json({ error: 'Pilih kurir yang digunakan untuk pengiriman' }, { status: 400 });
+    if (order.trackingShipmentId && courier === order.trackingCourier && trackingNumber === order.trackingNumber) {
+      return NextResponse.json({ order, message: 'Nomor resi berhasil diperbarui' });
+    }
+
+    const conflict = { error: 'Pengiriman sudah diperbarui. Periksa data terbaru sebelum menyimpan lagi.' };
+    if (expectedShipmentId !== undefined && expectedShipmentId !== order.trackingShipmentId) {
+      return NextResponse.json(conflict, { status: 409 });
+    }
+    if (!(await assignShipment(order, courier, trackingNumber, session.userId))) {
+      return NextResponse.json(conflict, { status: 409 });
+    }
+
+    const updatedOrder = await db.query.orders.findFirst({ where: eq(orders.id, id) });
+    return NextResponse.json({ order: updatedOrder, message: 'Nomor resi berhasil diperbarui' });
   } catch (error) {
-    console.error('Error updating tracking number:', error);
-    return NextResponse.json(
-      { error: 'Failed to update tracking number' },
-      { status: 500 }
-    );
+    console.error('Error updating order tracking:', error);
+    return NextResponse.json({ error: 'Gagal memperbarui pengiriman' }, { status: 500 });
   }
 }

@@ -28,42 +28,77 @@ if (RAJAONGKIR_API_KEYS.length === 0) {
   console.warn('RAJAONGKIR_API_KEY is not set. Shipping calculation will not work.');
 }
 
-// Sticky key index: only advances when the current key's daily quota is
-// exhausted (API responds 429). Persists for the life of the server process
-// so every request keeps using the same key until it actually runs out.
+// Use a key until it runs out, and start from the first one on a new day.
+const HOUR = 60 * 60 * 1000;
 let currentKeyIndex = 0;
+let currentQuotaDay = -1;
 
 /**
  * Fetch with automatic key failover. Tries the current key; if it comes
- * back 429 (daily limit exceeded), permanently switches to the next key
+ * back 429 (daily limit exceeded), switches to the next key for the day
  * and retries, continuing until a non-429 response or the keys run out.
  */
-async function rajaongkirFetch(url: string, init: RequestInit = {}): Promise<Response> {
+async function rajaongkirFetch(
+  url: string,
+  init: RequestInit = {},
+  reserveRequest?: () => Promise<boolean>,
+): Promise<Response> {
   if (RAJAONGKIR_API_KEYS.length === 0) {
     throw new Error('RAJAONGKIR_API_KEY is not configured');
+  }
+
+  const quotaDay = Math.floor((Date.now() + 7 * HOUR) / (24 * HOUR));
+  if (quotaDay !== currentQuotaDay) {
+    currentKeyIndex = 0;
+    currentQuotaDay = quotaDay;
   }
 
   let response: Response;
 
   while (true) {
-    const apiKey = RAJAONGKIR_API_KEYS[currentKeyIndex]!;
+    if (reserveRequest && !(await reserveRequest())) {
+      return new Response(null, { status: 429 });
+    }
+    const keyIndex = currentKeyIndex;
+    const apiKey = RAJAONGKIR_API_KEYS[keyIndex]!;
     response = await fetch(url, {
       ...init,
       headers: { ...init.headers, key: apiKey },
     });
 
-    if (response.status !== 429 || currentKeyIndex >= RAJAONGKIR_API_KEYS.length - 1) {
+    if (response.status !== 429 || keyIndex >= RAJAONGKIR_API_KEYS.length - 1 || quotaDay !== currentQuotaDay) {
       return response;
     }
 
-    currentKeyIndex += 1;
-    console.warn(
-      `[RajaOngkir] API key ${currentKeyIndex} hit its daily limit, switching to key ${currentKeyIndex + 1}`
-    );
+    if (currentKeyIndex === keyIndex) {
+      currentKeyIndex += 1;
+      console.warn(
+        `[RajaOngkir] API key ${keyIndex + 1} hit its daily limit, switching to key ${currentKeyIndex + 1}`
+      );
+    }
   }
 }
 
 export const rajaongkirClient = {
+  async trackWaybill(
+    courier: 'jne' | 'jnt',
+    trackingNumber: string,
+    lastPhoneNumber: string | undefined,
+    reserveRequest: () => Promise<boolean>,
+  ): Promise<Response> {
+    const parameters = new URLSearchParams({ awb: trackingNumber, courier });
+    const body = new URLSearchParams(parameters);
+    if (lastPhoneNumber) body.set('last_phone_number', lastPhoneNumber);
+
+    return rajaongkirFetch(`${RAJAONGKIR_BASE_URL}/track/waybill?${parameters}`, {
+      method: 'POST',
+      body,
+      cache: 'no-store',
+      redirect: 'error',
+      signal: AbortSignal.timeout(8_000),
+    }, reserveRequest);
+  },
+
   /**
    * Get all provinces
    * Endpoint: GET /destination/province

@@ -183,13 +183,7 @@ export function ProductActions({
         </div>
       </div>
 
-      {/* Stock Status */}
-      {isActive ? (
-        <p className="text-sm text-green-600 mb-6 flex items-center gap-2">
-          <Icon icon="solar:check-circle-linear" className="w-4 h-4" />
-          {t('inStock')}
-        </p>
-      ) : (
+      {!isActive && (
         <p className="text-sm text-red-600 mb-6 flex items-center gap-2">
           <Icon icon="solar:close-circle-linear" className="w-4 h-4" />
           {t('outOfStock')}

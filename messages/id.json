@@ -419,10 +419,36 @@
           "discount": "Diskon"
         },
         "tracking": {
-          "title": "Nomor Resi",
+          "title": "Pelacakan Pengiriman",
           "copyHint": "Salin nomor resi",
           "shippedOn": "Dikirim pada {date}",
-          "inTransit": "Pesanan sedang dalam perjalanan. Nomor resi akan tersedia segera setelah kurir mengambil paket."
+          "inTransit": "Pesanan sedang dalam perjalanan. Nomor resi akan tersedia segera setelah kurir mengambil paket.",
+          "numberLabel": "Nomor resi",
+          "officialSite": "Lacak di Situs Resmi",
+          "copied": "Nomor resi disalin",
+          "copyFailed": "Gagal menyalin nomor resi",
+          "lastLocation": "Lokasi scan terakhir: {city}",
+          "lastUpdated": "Terakhir diperbarui {date}",
+          "loading": "Memuat pelacakan…",
+          "waitingForScan": "Menunggu scan pertama dari {courier}.",
+          "unavailable": "Pembaruan dari kurir belum tersedia.",
+          "carrierUnknown": "Kurir belum tercatat.",
+          "noNumber": "Nomor resi tidak tersedia.",
+          "courierChanged": "Kurir diubah dari {from} ke {to}",
+          "courierConfirmed": "Kurir dikonfirmasi: {courier}",
+          "numberChanged": "Nomor resi diperbarui",
+          "event": {
+            "waiting": "Menunggu pengambilan",
+            "pickedUp": "Paket diterima kurir",
+            "arrived": "Paket tiba di fasilitas kurir",
+            "departed": "Paket berangkat dari fasilitas kurir",
+            "inTransit": "Dalam perjalanan",
+            "outForDelivery": "Sedang diantar",
+            "delivered": "Paket diterima",
+            "returned": "Dikembalikan ke pengirim",
+            "exception": "Pengiriman terkendala",
+            "scan": "Paket dipindai kurir"
+          }
         },
         "status": {
           "title": "Status Pesanan",

@@ -419,10 +419,36 @@
           "discount": "Discount"
         },
         "tracking": {
-          "title": "Tracking Number",
+          "title": "Shipment Tracking",
           "copyHint": "Copy tracking number",
           "shippedOn": "Shipped on {date}",
-          "inTransit": "Your order is on its way. A tracking number will be available soon after the courier picks up the package."
+          "inTransit": "Your order is on its way. A tracking number will be available soon after the courier picks up the package.",
+          "numberLabel": "Tracking number",
+          "officialSite": "Track on Courier Site",
+          "copied": "Tracking number copied",
+          "copyFailed": "Could not copy the tracking number",
+          "lastLocation": "Last scan location: {city}",
+          "lastUpdated": "Last updated {date}",
+          "loading": "Loading tracking…",
+          "waitingForScan": "Waiting for the first scan from {courier}.",
+          "unavailable": "Courier updates are currently unavailable.",
+          "carrierUnknown": "No courier has been recorded.",
+          "noNumber": "Tracking number unavailable.",
+          "courierChanged": "Courier changed from {from} to {to}",
+          "courierConfirmed": "Courier confirmed: {courier}",
+          "numberChanged": "Tracking number updated",
+          "event": {
+            "waiting": "Awaiting pickup",
+            "pickedUp": "Received by courier",
+            "arrived": "Arrived at courier facility",
+            "departed": "Departed courier facility",
+            "inTransit": "In transit",
+            "outForDelivery": "Out for delivery",
+            "delivered": "Delivered",
+            "returned": "Returned to sender",
+            "exception": "Delivery exception",
+            "scan": "Scanned by courier"
+          }
         },
         "status": {
           "title": "Order Status",

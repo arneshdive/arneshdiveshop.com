@@ -35,6 +35,9 @@ interface ApiOrder {
   orderNumber: string;
   status: OrderStatus;
   trackingNumber: string | null;
+  trackingCourier?: string | null;
+  trackingShipmentId?: string | null;
+  shippingMethod?: string | null;
   shippedAt: string | null;
   subtotalCents: number;
   shippingCents: number;
@@ -47,6 +50,7 @@ interface ApiOrder {
   shippingFirstName: string;
   shippingLastName: string;
   shippingPhone: string | null;
+  shippingCountryCode?: string | null;
   shippingAddress1: string;
   shippingAddress2: string | null;
   shippingCity: string;

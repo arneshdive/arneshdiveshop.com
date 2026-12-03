@@ -468,6 +468,7 @@ export async function POST(request: NextRequest) {
       discountCents: 0,
       totalCents,
       idempotencyKey: checkoutSessionId, // Idempotency key to prevent duplicates
+      shippingMethod: session.shippingMethod,
       shippingFirstName: session.fullName.split(' ')[0] || session.fullName,
       shippingLastName: session.fullName.split(' ').slice(1).join(' ') || '',
       shippingPhone: session.phone,

@@ -23,10 +23,11 @@ export async function GET(request: NextRequest) {
     
     // Admin can see all orders
     if (session?.role === 'admin' || session?.role === 'super_admin') {
-      let result = await listOrders({ page, pageSize, status });
+      const query = { page, pageSize, status, includeShippingMethodHint: true };
+      let result = await listOrders(query);
       // Refresh still-pending Midtrans payments on this page, then re-read.
       if (await refreshPendingMidtransOrders(result.orders, 'admin')) {
-        result = await listOrders({ page, pageSize, status });
+        result = await listOrders(query);
       }
       return NextResponse.json(result);
     }

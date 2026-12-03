@@ -10,6 +10,8 @@ import { cn } from '@/lib/utils/cn';
 import { productImageUrl } from '@/lib/utils/product-image';
 import type { OrderStatus } from '@/lib/db/schema';
 import { formatPhone } from '@/lib/phone';
+import { FieldLabel, Select, baseInputStyles } from '@/components/admin/input';
+import { domesticCourierCodes, domesticCouriers, getDomesticCourier } from '@/lib/shipping/couriers';
 
 type PaymentStatus = 'pending' | 'paid' | 'failed' | 'expired' | 'cancelled' | 'refunded';
 
@@ -50,6 +52,9 @@ interface ApiOrder {
   orderNumber: string;
   status: OrderStatus;
   trackingNumber: string | null;
+  trackingCourier?: string | null;
+  trackingShipmentId?: string | null;
+  shippingMethod?: string | null;
   shippedAt: string | null;
   subtotalCents: number;
   shippingCents: number;
@@ -207,104 +212,121 @@ function buildTimeline(order: ApiOrder): TimelineStep[] {
 interface TrackingFieldProps {
   orderId: string;
   current: string | null;
+  currentCourier: string | null;
+  suggestedCourier: string | null;
+  shipmentId: string | null;
+  domestic: boolean;
   editable: boolean;
   onSaved?: () => void;
 }
 
-/**
- * Shows the tracking number and edits it in the same input. The parent keys
- * it by order + saved number, so switching orders or saving resets the draft.
- */
-function TrackingField({ orderId, current, editable, onSaved }: TrackingFieldProps) {
+const courierOptions = domesticCourierCodes.map((id) => ({ id, name: domesticCouriers[id].name }));
+
+function TrackingField({ orderId, current, currentCourier, suggestedCourier, shipmentId, domestic, editable, onSaved }: TrackingFieldProps) {
   const [value, setValue] = useState(current ?? '');
+  const [courier, setCourier] = useState(currentCourier ?? suggestedCourier ?? '');
   const [isSaving, setIsSaving] = useState(false);
   const trimmed = value.trim();
-  const isDirty = trimmed !== '' && trimmed !== (current ?? '');
+  const canSave = trimmed !== '' && (!domestic || courier !== '') &&
+    (trimmed !== (current ?? '') || (domestic && courier !== currentCourier));
 
   const save = async () => {
-    if (!isDirty || isSaving) return;
+    if (!canSave || isSaving) return;
     setIsSaving(true);
     try {
       const response = await fetch(`/api/orders/${orderId}/tracking`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ trackingNumber: trimmed }),
+        body: JSON.stringify({
+          trackingNumber: trimmed,
+          courier: domestic ? courier : undefined,
+          expectedShipmentId: shipmentId,
+        }),
       });
       if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.error || 'Failed to update tracking');
+        toast.error(error.error || 'Gagal menyimpan pengiriman');
+        if (response.status === 409) onSaved?.();
+        return;
       }
-      toast.success('Nomor resi berhasil disimpan');
+      toast.success('Pengiriman berhasil disimpan');
       onSaved?.();
-    } catch (error) {
-      console.error('Error updating tracking:', error);
-      toast.error('Gagal menyimpan nomor resi');
+    } catch {
+      toast.error('Gagal menyimpan pengiriman');
     } finally {
       setIsSaving(false);
     }
   };
 
-  const copy = () => {
+  const copy = async () => {
     if (!current) return;
-    navigator.clipboard.writeText(current);
-    toast.success('Nomor resi disalin');
+    try {
+      await navigator.clipboard.writeText(current);
+      toast.success('Nomor resi disalin');
+    } catch {
+      toast.error('Gagal menyalin nomor resi');
+    }
   };
 
-  return (
-    <div className="flex items-center gap-3 mb-6">
-      {editable ? (
-        <label
-          htmlFor={`tracking-${orderId}`}
-          className="text-xs font-semibold uppercase tracking-wider text-neutral-500"
-        >
-          Resi
-        </label>
-      ) : (
+  const savedCourier = getDomesticCourier(currentCourier);
+  if (!editable) {
+    return (
+      <div className="flex flex-wrap items-center gap-3 mb-6">
         <span className="text-xs font-semibold uppercase tracking-wider text-neutral-500">Resi</span>
+        {savedCourier && <span className="text-sm font-medium">{domesticCouriers[savedCourier].name}</span>}
+        <code className="break-all font-mono text-sm font-medium bg-neutral-100 px-2 py-0.5 rounded">{current}</code>
+        <button type="button" onClick={copy} className="text-neutral-400 hover:text-neutral-600 transition-colors" title="Salin">
+          <Icon icon="solar:copy-linear" className="w-4 h-4" />
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <form className="flex flex-col gap-3 mb-6 sm:flex-row sm:flex-wrap sm:items-end" onSubmit={(event) => { event.preventDefault(); void save(); }}>
+      {domestic && (
+        <Select
+          label="Kurir"
+          options={courierOptions}
+          value={courier}
+          onChange={(event) => setCourier(event.target.value)}
+          disabled={isSaving}
+          className="text-sm"
+        />
       )}
-      {editable ? (
-        <>
-          <div className="relative flex-1">
-            <input
-              id={`tracking-${orderId}`}
-              type="text"
-              value={value}
-              onChange={(e) => setValue(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && save()}
-              placeholder="Masukkan nomor resi"
-              className={cn(
-                'w-full pl-3 py-1.5 text-sm font-mono bg-white border border-neutral-200 rounded-lg focus:outline-none focus:border-neutral-900 placeholder:font-sans',
-                current ? 'pr-9' : 'pr-3'
-              )}
-            />
-            {current && (
-              <button
-                type="button"
-                onClick={copy}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600 transition-colors"
-                title="Salin"
-              >
-                <Icon icon="solar:copy-linear" className="w-4 h-4" />
-              </button>
-            )}
-          </div>
-          <button
-            onClick={save}
-            disabled={!isDirty || isSaving}
-            className="px-3 py-1.5 text-sm font-medium bg-neutral-900 text-white rounded-lg hover:bg-neutral-800 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-          >
-            {isSaving ? <Icon icon="solar:spinner-line" className="w-4 h-4 animate-spin" /> : 'Simpan'}
-          </button>
-        </>
-      ) : (
-        <>
-          <code className="font-mono text-sm font-medium bg-neutral-100 px-2 py-0.5 rounded">{current}</code>
-          <button onClick={copy} className="text-neutral-400 hover:text-neutral-600 transition-colors" title="Salin">
-            <Icon icon="solar:copy-linear" className="w-4 h-4" />
-          </button>
-        </>
-      )}
-    </div>
+      <div className="flex-1 min-w-0 sm:min-w-44">
+        <FieldLabel htmlFor={`tracking-${orderId}`}>Resi</FieldLabel>
+        <div className="relative">
+          <input
+            id={`tracking-${orderId}`}
+            type="text"
+            value={value}
+            onChange={(event) => setValue(event.target.value)}
+            placeholder="Masukkan nomor resi"
+            maxLength={100}
+            disabled={isSaving}
+            className={cn(baseInputStyles, 'font-mono text-sm placeholder:font-sans', current && 'pr-10')}
+          />
+          {current && (
+            <button
+              type="button"
+              onClick={copy}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600 transition-colors"
+              title="Salin resi tersimpan"
+            >
+              <Icon icon="solar:copy-linear" className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+      </div>
+      <button
+        type="submit"
+        disabled={!canSave || isSaving}
+        className="px-3 py-2.5 text-sm font-medium bg-neutral-900 text-white rounded-lg hover:bg-neutral-800 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+      >
+        {isSaving ? 'Menyimpan…' : 'Simpan'}
+      </button>
+    </form>
   );
 }
 
@@ -411,9 +433,13 @@ export function OrderDetail({ order, onStatusUpdate }: OrderDetailProps) {
           the order can't ship (unpaid/cancelled) unless a number already exists. */}
       {(canEditTracking || order.trackingNumber) && (
         <TrackingField
-          key={`${order.id}:${order.trackingNumber ?? ''}`}
+          key={`${order.id}:${order.trackingShipmentId ?? ''}:${order.trackingNumber ?? ''}:${order.shippingMethod ?? ''}`}
           orderId={order.id}
           current={order.trackingNumber}
+          currentCourier={getDomesticCourier(order.trackingCourier)}
+          suggestedCourier={getDomesticCourier(order.shippingMethod?.split('-')[0])}
+          shipmentId={order.trackingShipmentId ?? null}
+          domestic={!order.shippingCountryCode || order.shippingCountryCode === 'ID'}
           editable={canEditTracking}
           onSaved={onStatusUpdate}
         />

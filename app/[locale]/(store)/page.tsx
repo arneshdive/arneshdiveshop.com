@@ -8,6 +8,9 @@ import { USPSection } from '@/components/layout/usp-section';
 import { HeroBannerCarousel } from '@/components/store/hero-banner-carousel';
 import { DivingTypeGrid } from '@/components/store/diving-type-grid';
 import { getStorefrontProducts } from '@/lib/queries/products';
+import { getLatestBlogPosts } from '@/lib/queries/blog';
+import { BlogCard } from '@/components/blog/blog-card';
+import { Link } from '@/i18n/navigation';
 import type { MockProduct } from '@/lib/data/mock-products';
 import type { Banner } from '@/lib/db/schema';
 import { computeProductPriceDisplay } from '@/lib/utils/product-pricing';
@@ -116,6 +119,10 @@ export default async function HomePage({ params }: HomePageProps) {
   const allProducts = await getStorefrontProducts({ limit: 8 });
   const latestProducts: MockProduct[] = allProducts.map(toMockProduct);
 
+  // Latest journal posts: links new articles from the most-crawled page.
+  // Refreshed when a scheduled post goes live (invalidateStorefrontBlog).
+  const latestPosts = await getLatestBlogPosts(3).catch(() => []);
+
   return (
     <>
       {/* Hero Section - Dynamic Banner Carousel */}
@@ -160,6 +167,29 @@ export default async function HomePage({ params }: HomePageProps) {
         viewAllLabel={t('viewAll')}
         products={latestProducts}
       />
+
+      {/* Latest from the Dive Journal */}
+      {latestPosts.length > 0 && (
+        <section className="py-16 bg-neutral-50">
+          <div className="max-w-[1440px] mx-auto px-6 lg:px-12">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between mb-10">
+              <div className="max-w-2xl">
+                <span className="text-xs uppercase tracking-widest text-neutral-500 mb-4 block">{t('journal.eyebrow')}</span>
+                <h2 className="text-3xl lg:text-5xl tracking-tighter font-bold mb-3">{t('journal.heading')}</h2>
+                <p className="text-base text-neutral-600">{t('journal.description')}</p>
+              </div>
+              <Link href="/blog" className="text-sm font-medium text-neutral-900 underline underline-offset-4 hover:text-neutral-600 whitespace-nowrap">
+                {t('journal.viewAll')}
+              </Link>
+            </div>
+            <div className="grid gap-10 md:grid-cols-3">
+              {latestPosts.map((post) => (
+                <BlogCard key={post.id} post={post} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Community - Instagram Feed */}
       <section className="py-16">

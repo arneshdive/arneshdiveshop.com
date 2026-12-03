@@ -788,6 +788,12 @@
       "swimmingSubtitle": "Gerak bebas, napas lega.",
       "otherTitle": "Lainnya",
       "otherSubtitle": "Lengkapi semua kebutuhan selammu."
+    },
+    "journal": {
+      "eyebrow": "Dive Journal",
+      "heading": "Panduan terbaru untuk penyelam",
+      "description": "Tips gear, latihan, dan keselamatan freediving, scuba, dan spearfishing.",
+      "viewAll": "Semua artikel"
     }
   },
   "faq": {

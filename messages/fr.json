@@ -788,6 +788,12 @@
       "swimmingSubtitle": "Bougez librement, respirez sereinement.",
       "otherTitle": "Autres",
       "otherSubtitle": "Complétez tous vos besoins de plongée."
+    },
+    "journal": {
+      "eyebrow": "Dive Journal",
+      "heading": "Derniers guides pour plongeurs",
+      "description": "Conseils matériel, entraînement et sécurité pour l'apnée, la plongée et la chasse sous-marine.",
+      "viewAll": "Tous les articles"
     }
   },
   "faq": {

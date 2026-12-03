@@ -46,4 +46,6 @@ export function invalidateStorefrontBlog() {
   revalidateTag(BLOG_TAG, { expire: 0 });
   revalidatePath('/[locale]/(store)/blog', 'page');
   revalidatePath('/[locale]/(store)/blog/[slug]', 'page');
+  // The homepage lists the latest posts.
+  revalidatePath('/[locale]/(store)', 'page');
 }

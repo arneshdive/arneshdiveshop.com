@@ -788,6 +788,12 @@
       "swimmingSubtitle": "自由に動き、楽に呼吸する。",
       "otherTitle": "その他",
       "otherSubtitle": "すべてのダイビングニーズに対応。"
+    },
+    "journal": {
+      "eyebrow": "Dive Journal",
+      "heading": "ダイバー向け最新ガイド",
+      "description": "フリーダイビング、スキューバ、スピアフィッシングの器材・トレーニング・安全のヒント。",
+      "viewAll": "すべての記事"
     }
   },
   "faq": {

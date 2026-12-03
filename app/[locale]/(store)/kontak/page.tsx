@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link, getPathname } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { Icon } from '@iconify/react';
@@ -44,7 +44,9 @@ export async function generateMetadata({ params }: KontakPageProps): Promise<Met
   };
 }
 
-export default async function KontakPage() {
+export default async function KontakPage({ params }: KontakPageProps) {
+  const { locale } = await params;
+  setRequestLocale(locale);
   const settings = await getPublicShopSettings();
   const t = await getTranslations('kontak');
 

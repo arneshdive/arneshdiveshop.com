@@ -43,6 +43,11 @@ export interface PhoneInputProps {
   placeholder?: string;
   className?: string;
   labels?: Partial<PhoneInputLabels>;
+  /**
+   * Corner radius, to match the surrounding form: the storefront's fields are
+   * `xl`, admin's (components/admin/input.tsx) are `lg`.
+   */
+  radius?: 'lg' | 'xl';
 }
 
 function deriveState(value: string, fallback: CountryCode): { country: CountryCode; national: string } {
@@ -75,6 +80,7 @@ export function PhoneInput({
   placeholder = '812-3456-7890',
   className,
   labels: labelOverrides,
+  radius = 'xl',
 }: PhoneInputProps) {
   const labels = { ...DEFAULT_LABELS, ...labelOverrides };
   const listId = useId();
@@ -215,7 +221,10 @@ export function PhoneInput({
     <div ref={wrapperRef} className={cn('relative w-full', className)}>
       <div
         className={cn(
-          'flex w-full items-stretch rounded-xl border bg-white transition-colors focus-within:border-neutral-900',
+          'flex w-full items-stretch border bg-white transition-colors focus-within:border-neutral-900',
+          radius === 'lg'
+            ? 'rounded-lg focus-within:ring-1 focus-within:ring-inset focus-within:ring-neutral-900'
+            : 'rounded-xl',
           invalid ? 'border-red-400 focus-within:border-red-500' : 'border-neutral-200',
           disabled && 'opacity-50 cursor-not-allowed'
         )}
@@ -227,7 +236,10 @@ export function PhoneInput({
           aria-label={labels.chooseCountry}
           aria-haspopup="listbox"
           aria-expanded={isOpen}
-          className="flex shrink-0 items-center gap-1.5 rounded-l-xl border-r border-neutral-200 pl-3 pr-2 text-sm text-neutral-800 hover:bg-neutral-50"
+          className={cn(
+            'flex shrink-0 items-center gap-1.5 border-r border-neutral-200 pl-3 pr-2 text-sm text-neutral-800 hover:bg-neutral-50',
+            radius === 'lg' ? 'rounded-l-lg' : 'rounded-l-xl',
+          )}
         >
           <Icon icon={flagIcon(country)} className="h-5 w-5" />
           <span className="tabular-nums">{getDialCode(country)}</span>
@@ -245,7 +257,11 @@ export function PhoneInput({
           onBlur={onBlur}
           placeholder={placeholder}
           aria-invalid={invalid || undefined}
-          className="min-w-0 flex-1 rounded-r-xl bg-transparent px-3 py-3 text-sm placeholder:text-neutral-400 focus:outline-none"
+          className={cn(
+            'min-w-0 flex-1 bg-transparent px-3 placeholder:text-neutral-400 focus:outline-none',
+            // `lg` mirrors the admin field metrics so it lines up with them.
+            radius === 'lg' ? 'rounded-r-lg py-2.5 text-base' : 'rounded-r-xl py-3 text-sm',
+          )}
         />
       </div>
 

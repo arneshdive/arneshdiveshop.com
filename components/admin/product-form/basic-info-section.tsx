@@ -1,6 +1,6 @@
 'use client';
 
-import { Input, Textarea, NumberInput } from '@/components/admin/input';
+import { Input, Textarea, NumberInput, fieldLabelStyles } from '@/components/admin/input';
 import type { ProductFormData } from '@/lib/hooks/use-product-form';
 
 interface BasicInfoSectionProps {
@@ -32,7 +32,7 @@ export function BasicInfoSection({ formData, setFormData }: BasicInfoSectionProp
       {/* Status & Berat */}
       <div className="grid sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-medium text-neutral-700 mb-2">
+          <label className={fieldLabelStyles}>
             Status
           </label>
           <label className="flex items-center gap-2 cursor-pointer">

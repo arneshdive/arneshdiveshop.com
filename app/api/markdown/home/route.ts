@@ -1,8 +1,8 @@
-import { getProducts } from '@/lib/queries/products';
+import { getStorefrontProducts } from '@/lib/queries/products';
 import { formatCurrency } from '@/lib/utils/format';
 import { siteConfig } from '@/config/site';
 
-function productLine(p: Awaited<ReturnType<typeof getProducts>>[number]) {
+function productLine(p: Awaited<ReturnType<typeof getStorefrontProducts>>[number]) {
   const price = formatCurrency(p.priceCents);
   const brand = p.brand?.name ? ` · ${p.brand.name}` : '';
   return `- [${p.name}](${siteConfig.url}/produk/${p.slug}) — ${price}${brand}`;
@@ -14,9 +14,9 @@ function productLine(p: Awaited<ReturnType<typeof getProducts>>[number]) {
 // browser actually sees.
 export async function GET() {
   const [newArrivals, onSale, latest] = await Promise.all([
-    getProducts({ isActive: true, isNewArrival: true, limit: 4 }),
-    getProducts({ isActive: true, isOnSale: true, limit: 4 }),
-    getProducts({ isActive: true, limit: 8 }),
+    getStorefrontProducts({ isNewArrival: true, limit: 4 }),
+    getStorefrontProducts({ isOnSale: true, limit: 4 }),
+    getStorefrontProducts({ limit: 8 }),
   ]);
 
   const body = [

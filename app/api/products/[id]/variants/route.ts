@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { revalidatePath } from 'next/cache';
+import { invalidateStorefrontProducts } from '@/lib/cache/storefront';
 import { z } from 'zod';
 import { db, productVariants } from '@/lib/db';
 import { requireAdmin } from '@/lib/auth/admin';
@@ -93,9 +93,7 @@ export async function POST(
       throw new Error('Failed to create variant');
     }
 
-    revalidatePath('/', 'layout');
-    revalidatePath('/produk', 'page');
-    revalidatePath(`/produk/${product.slug}`, 'page');
+    invalidateStorefrontProducts(product);
 
     return NextResponse.json({ variant: newVariant }, { status: 201 });
   } catch (error) {

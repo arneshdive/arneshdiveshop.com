@@ -6,6 +6,7 @@ import { db, users, type User } from '@/lib/db';
 import { eq } from 'drizzle-orm';
 import { verifyOtp, type OtpFailureReason } from '@/lib/auth/otp';
 import { createSession, setSessionCookie, getSession } from '@/lib/auth/session';
+import { recordLogin } from '@/lib/auth/last-login';
 import {
   checkRateLimit,
   recordFailedAttempt,
@@ -159,6 +160,7 @@ export async function POST(request: NextRequest) {
     });
 
     await setSessionCookie(token);
+    await recordLogin(user.id);
     await clearAttempts(rateLimitKey);
 
     // Bring along whatever they put in the cart before signing in (e.g. the

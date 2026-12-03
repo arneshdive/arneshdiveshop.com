@@ -17,7 +17,7 @@ const paymentStatusLabel: Record<PaymentStatus, { label: string; className: stri
   pending: { label: 'Menunggu', className: 'text-amber-600' },
   paid: { label: 'Dibayar', className: 'text-green-600' },
   failed: { label: 'Gagal', className: 'text-red-600' },
-  expired: { label: 'Kadaluarsa', className: 'text-red-600' },
+  expired: { label: 'Kedaluwarsa', className: 'text-red-600' },
   cancelled: { label: 'Dibatalkan', className: 'text-red-600' },
   refunded: { label: 'Dikembalikan', className: 'text-neutral-500' },
 };
@@ -107,9 +107,208 @@ interface OrderDetailProps {
   onStatusUpdate?: () => void;
 }
 
+// Statuses where a tracking number can be entered or changed. Unpaid,
+// cancelled and refunded orders won't ship; the API enforces the same rule.
+const TRACKING_EDITABLE: OrderStatus[] = ['processing', 'shipped', 'delivered'];
+
+type StepState = 'done' | 'current' | 'upcoming' | 'failed';
+
+interface TimelineStep {
+  key: 'created' | 'payment' | 'packing' | 'shipping' | 'delivered' | 'cancelled' | 'refunded';
+  icon: string;
+  label: string;
+  detail?: string;
+  state: StepState;
+}
+
+const PAYMENT_FAILURE: Partial<Record<PaymentStatus, { label: string; detail: string }>> = {
+  expired: { label: 'Pembayaran Kedaluwarsa', detail: 'Batas waktu pembayaran habis' },
+  failed: { label: 'Pembayaran Gagal', detail: 'Pembayaran ditolak' },
+  cancelled: { label: 'Pembayaran Dibatalkan', detail: 'Pembayaran dibatalkan' },
+};
+
+/**
+ * Turns the order into the steps shown under "Status Pesanan".
+ *
+ * A normal order walks the five steps. When it stops early (payment expired
+ * or failed, or the order was cancelled) the step where it stopped turns red
+ * and the steps after it are dropped, since they will never happen.
+ */
+function buildTimeline(order: ApiOrder): TimelineStep[] {
+  const payment = order.payments[0];
+  const paid = payment?.status === 'paid' || payment?.status === 'refunded'
+    || ['processing', 'shipped', 'delivered', 'refunded'].includes(order.status);
+  const shipped = Boolean(order.shippedAt) || ['shipped', 'delivered', 'refunded'].includes(order.status);
+  const delivered = order.status === 'delivered' || order.status === 'refunded';
+
+  // Index of the furthest step the order reached.
+  const reached = delivered ? 4 : shipped ? 3 : paid ? 2 : 0;
+
+  const created: Omit<TimelineStep, 'state'> = {
+    key: 'created', icon: 'solar:cart-check-linear', label: 'Pesanan Dibuat', detail: formatDate(order.createdAt),
+  };
+  const paymentStep: Omit<TimelineStep, 'state'> = {
+    key: 'payment', icon: 'solar:wallet-money-linear', label: 'Pembayaran Dikonfirmasi',
+    detail: paid ? (payment?.paidAt ? formatDate(payment.paidAt) : undefined) : 'Menunggu pembayaran',
+  };
+  const steps: Omit<TimelineStep, 'state'>[] = [
+    created,
+    paymentStep,
+    {
+      key: 'packing', icon: 'solar:box-linear', label: 'Sedang Dikemas',
+      detail: paid ? 'Pesanan sedang disiapkan' : 'Menunggu konfirmasi pembayaran',
+    },
+    {
+      key: 'shipping', icon: 'solar:delivery-linear', label: 'Dalam Pengiriman',
+      detail: shipped
+        ? (order.trackingNumber ? `Resi: ${order.trackingNumber}` : 'Pesanan sedang dalam perjalanan')
+        : 'Menunggu pengiriman',
+    },
+    {
+      key: 'delivered', icon: 'solar:check-circle-linear', label: 'Pesanan Diterima',
+      detail: delivered ? 'Pesanan telah sampai' : 'Menunggu pengiriman selesai',
+    },
+  ];
+
+  const paymentFailure = !paid && payment ? PAYMENT_FAILURE[payment.status] : undefined;
+
+  if (paymentFailure) {
+    return [
+      { ...created, state: 'done' },
+      { ...paymentStep, ...paymentFailure, icon: 'solar:close-circle-linear', state: 'failed' },
+    ];
+  }
+
+  if (order.status === 'cancelled') {
+    return [
+      ...steps.slice(0, reached + 1).map(step => ({ ...step, state: 'done' as const })),
+      {
+        key: 'cancelled', icon: 'solar:close-circle-linear', label: 'Pesanan Dibatalkan',
+        detail: formatDate(order.updatedAt), state: 'failed',
+      },
+    ];
+  }
+
+  const timeline: TimelineStep[] = steps.map((step, index) => ({
+    ...step,
+    state: index <= reached ? 'done' : index === reached + 1 ? 'current' : 'upcoming',
+  }));
+
+  if (order.status === 'refunded') {
+    timeline.push({
+      key: 'refunded', icon: 'solar:refresh-linear', label: 'Dana Dikembalikan',
+      detail: formatDate(order.updatedAt), state: 'done',
+    });
+  }
+
+  return timeline;
+}
+
+interface TrackingFieldProps {
+  orderId: string;
+  current: string | null;
+  editable: boolean;
+  onSaved?: () => void;
+}
+
+/**
+ * Shows the tracking number and edits it in the same input. The parent keys
+ * it by order + saved number, so switching orders or saving resets the draft.
+ */
+function TrackingField({ orderId, current, editable, onSaved }: TrackingFieldProps) {
+  const [value, setValue] = useState(current ?? '');
+  const [isSaving, setIsSaving] = useState(false);
+  const trimmed = value.trim();
+  const isDirty = trimmed !== '' && trimmed !== (current ?? '');
+
+  const save = async () => {
+    if (!isDirty || isSaving) return;
+    setIsSaving(true);
+    try {
+      const response = await fetch(`/api/orders/${orderId}/tracking`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ trackingNumber: trimmed }),
+      });
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to update tracking');
+      }
+      toast.success('Nomor resi berhasil disimpan');
+      onSaved?.();
+    } catch (error) {
+      console.error('Error updating tracking:', error);
+      toast.error('Gagal menyimpan nomor resi');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const copy = () => {
+    if (!current) return;
+    navigator.clipboard.writeText(current);
+    toast.success('Nomor resi disalin');
+  };
+
+  return (
+    <div className="flex items-center gap-3 mb-6">
+      {editable ? (
+        <label
+          htmlFor={`tracking-${orderId}`}
+          className="text-xs font-semibold uppercase tracking-wider text-neutral-500"
+        >
+          Resi
+        </label>
+      ) : (
+        <span className="text-xs font-semibold uppercase tracking-wider text-neutral-500">Resi</span>
+      )}
+      {editable ? (
+        <>
+          <div className="relative flex-1">
+            <input
+              id={`tracking-${orderId}`}
+              type="text"
+              value={value}
+              onChange={(e) => setValue(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && save()}
+              placeholder="Masukkan nomor resi"
+              className={cn(
+                'w-full pl-3 py-1.5 text-sm font-mono bg-white border border-neutral-200 rounded-lg focus:outline-none focus:border-neutral-900 placeholder:font-sans',
+                current ? 'pr-9' : 'pr-3'
+              )}
+            />
+            {current && (
+              <button
+                type="button"
+                onClick={copy}
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600 transition-colors"
+                title="Salin"
+              >
+                <Icon icon="solar:copy-linear" className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+          <button
+            onClick={save}
+            disabled={!isDirty || isSaving}
+            className="px-3 py-1.5 text-sm font-medium bg-neutral-900 text-white rounded-lg hover:bg-neutral-800 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            {isSaving ? <Icon icon="solar:spinner-line" className="w-4 h-4 animate-spin" /> : 'Simpan'}
+          </button>
+        </>
+      ) : (
+        <>
+          <code className="font-mono text-sm font-medium bg-neutral-100 px-2 py-0.5 rounded">{current}</code>
+          <button onClick={copy} className="text-neutral-400 hover:text-neutral-600 transition-colors" title="Salin">
+            <Icon icon="solar:copy-linear" className="w-4 h-4" />
+          </button>
+        </>
+      )}
+    </div>
+  );
+}
+
 export function OrderDetail({ order, onStatusUpdate }: OrderDetailProps) {
-  const [trackingNumber, setTrackingNumber] = useState('');
-  const [isUpdatingTracking, setIsUpdatingTracking] = useState(false);
   const [updatingStatus, setUpdatingStatus] = useState<OrderStatus | null>(null);
   const [isSyncingPayment, setIsSyncingPayment] = useState(false);
   const [failedImages, setFailedImages] = useState<Set<string>>(new Set());
@@ -136,32 +335,8 @@ export function OrderDetail({ order, onStatusUpdate }: OrderDetailProps) {
   const status = orderStatusConfig[order.status];
   const availableTransitions = VALID_TRANSITIONS[order.status];
 
-  const handleUpdateTracking = async () => {
-    if (!trackingNumber.trim()) return;
-    
-    setIsUpdatingTracking(true);
-    try {
-      const response = await fetch(`/api/orders/${order.id}/tracking`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ trackingNumber: trackingNumber.trim() }),
-      });
-
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.error || 'Failed to update tracking');
-      }
-
-      toast.success('Nomor resi berhasil diperbarui');
-      setTrackingNumber('');
-      onStatusUpdate?.();
-    } catch (error) {
-      console.error('Error updating tracking:', error);
-      toast.error('Gagal memperbarui nomor resi');
-    } finally {
-      setIsUpdatingTracking(false);
-    }
-  };
+  const timeline = buildTimeline(order);
+  const canEditTracking = TRACKING_EDITABLE.includes(order.status);
 
   const handleStatusChange = async (newStatus: OrderStatus) => {
     setUpdatingStatus(newStatus);
@@ -232,202 +407,81 @@ export function OrderDetail({ order, onStatusUpdate }: OrderDetailProps) {
         </span>
       </div>
 
-      {/* Tracking Number - Compact */}
-      <div className="flex items-center gap-3 mb-6">
-        <span className="text-xs font-semibold uppercase tracking-wider text-neutral-500">Resi:</span>
-        {order.trackingNumber ? (
-          <>
-            <code className="font-mono text-sm font-medium bg-neutral-100 px-2 py-0.5 rounded">{order.trackingNumber}</code>
-            <button
-              onClick={() => navigator.clipboard.writeText(order.trackingNumber!)}
-              className="text-neutral-400 hover:text-neutral-600 transition-colors"
-              title="Salin"
-            >
-              <Icon icon="solar:copy-linear" className="w-4 h-4" />
-            </button>
-          </>
-        ) : (
-          <span className="text-sm text-neutral-400">Belum ada</span>
-        )}
-        <div className="flex-1" />
-        <input
-          type="text"
-          value={trackingNumber}
-          onChange={(e) => setTrackingNumber(e.target.value)}
-          placeholder={order.trackingNumber ? "Ubah resi..." : "Masukkan resi..."}
-          className="w-40 px-3 py-1.5 text-sm bg-white border border-neutral-200 rounded-lg focus:outline-none focus:border-neutral-900"
-          onKeyDown={(e) => e.key === 'Enter' && handleUpdateTracking()}
+      {/* Tracking number: one field to both read and change it. Hidden when
+          the order can't ship (unpaid/cancelled) unless a number already exists. */}
+      {(canEditTracking || order.trackingNumber) && (
+        <TrackingField
+          key={`${order.id}:${order.trackingNumber ?? ''}`}
+          orderId={order.id}
+          current={order.trackingNumber}
+          editable={canEditTracking}
+          onSaved={onStatusUpdate}
         />
-        <button
-          onClick={handleUpdateTracking}
-          disabled={isUpdatingTracking || !trackingNumber.trim()}
-          className="px-3 py-1.5 text-sm font-medium bg-neutral-900 text-white rounded-lg hover:bg-neutral-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          {isUpdatingTracking ? <Icon icon="solar:spinner-line" className="w-4 h-4 animate-spin" /> : 'Simpan'}
-        </button>
-      </div>
+      )}
 
-      {/* Delivery Timeline */}
+      {/* Order timeline */}
       <div className="bg-neutral-50 rounded-2xl p-5 mb-6">
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-500 mb-5">Status Pengiriman</h3>
-        <div className="space-y-0">
-          {/* Order Placed */}
-          <div className="flex gap-4">
-            <div className="flex flex-col items-center">
-              <div className="w-8 h-8 rounded-full bg-neutral-900 flex items-center justify-center">
-                <Icon icon="solar:cart-check-linear" className="w-4 h-4 text-white" />
-              </div>
-              <div className={cn(
-                'w-px h-8',
-                order.payments[0]?.status === 'paid' ? 'bg-neutral-900' : 'bg-neutral-200'
-              )} />
-            </div>
-            <div className="flex-1 pb-6">
-              <p className="font-medium tracking-tight text-neutral-900">Pesanan Dibuat</p>
-              <p className="text-sm text-neutral-500 mt-0.5">{formatDate(order.createdAt)}</p>
-            </div>
-          </div>
-
-          {/* Payment Confirmed */}
-          <div className="flex gap-4">
-            <div className="flex flex-col items-center">
-              <div className={cn(
-                'w-8 h-8 rounded-full flex items-center justify-center',
-                order.payments[0]?.status === 'paid' ? 'bg-neutral-900' : 'bg-neutral-200'
-              )}>
-                <Icon icon="solar:wallet-money-linear" className={cn(
-                  'w-4 h-4',
-                  order.payments[0]?.status === 'paid' ? 'text-white' : 'text-neutral-400'
-                )} />
-              </div>
-              <div className={cn(
-                'w-px h-8',
-                ['processing', 'shipped', 'delivered'].includes(order.status) ? 'bg-neutral-900' : 'bg-neutral-200'
-              )} />
-            </div>
-            <div className="flex-1 pb-6">
-              <div className="flex items-center gap-3">
-                <p className={cn(
-                  'font-medium tracking-tight',
-                  order.payments[0]?.status === 'paid' ? 'text-neutral-900' : 'text-neutral-400'
-                )}>
-                  Pembayaran Dikonfirmasi
-                </p>
-                {order.status === 'pending_payment' && (
-                  <button
-                    onClick={handleSyncPayment}
-                    disabled={isSyncingPayment}
-                    className="px-2 py-0.5 text-xs font-medium text-neutral-500 border border-neutral-300 rounded hover:bg-neutral-50 hover:text-neutral-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
-                  >
-                    {isSyncingPayment ? (
-                      <Icon icon="solar:spinner-line" className="w-3 h-3 animate-spin" />
-                    ) : (
-                      <Icon icon="solar:refresh-linear" className="w-3 h-3" />
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-500 mb-5">Status Pesanan</h3>
+        <ol>
+          {timeline.map((step, index) => {
+            const next = timeline[index + 1];
+            const isLast = !next;
+            return (
+              <li key={step.key} className="flex gap-4">
+                <div className="flex flex-col items-center">
+                  <div className={cn(
+                    'w-8 h-8 rounded-full flex items-center justify-center',
+                    step.state === 'done' && (step.key === 'delivered' ? 'bg-green-600' : 'bg-neutral-900'),
+                    step.state === 'failed' && 'bg-red-50 ring-1 ring-red-200',
+                    (step.state === 'current' || step.state === 'upcoming') && 'bg-neutral-200'
+                  )}>
+                    <Icon icon={step.icon} className={cn(
+                      'w-4 h-4',
+                      step.state === 'done' && 'text-white',
+                      step.state === 'failed' && 'text-red-600',
+                      (step.state === 'current' || step.state === 'upcoming') && 'text-neutral-400'
+                    )} />
+                  </div>
+                  {!isLast && (
+                    <div className={cn(
+                      'w-px h-8',
+                      next.state === 'done' ? 'bg-neutral-900' : next.state === 'failed' ? 'bg-red-200' : 'bg-neutral-200'
+                    )} />
+                  )}
+                </div>
+                <div className={cn('flex-1', !isLast && 'pb-6')}>
+                  <div className="flex items-center gap-3">
+                    <p className={cn(
+                      'font-medium tracking-tight',
+                      step.state === 'done' && 'text-neutral-900',
+                      step.state === 'failed' && 'text-red-600',
+                      (step.state === 'current' || step.state === 'upcoming') && 'text-neutral-400'
+                    )}>
+                      {step.label}
+                    </p>
+                    {step.key === 'payment' && step.state === 'current' && order.status === 'pending_payment' && (
+                      <button
+                        onClick={handleSyncPayment}
+                        disabled={isSyncingPayment}
+                        className="px-2 py-0.5 text-xs font-medium text-neutral-500 border border-neutral-300 rounded hover:bg-neutral-50 hover:text-neutral-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
+                      >
+                        {isSyncingPayment ? (
+                          <Icon icon="solar:spinner-line" className="w-3 h-3 animate-spin" />
+                        ) : (
+                          <Icon icon="solar:refresh-linear" className="w-3 h-3" />
+                        )}
+                        Cek
+                      </button>
                     )}
-                    Cek
-                  </button>
-                )}
-              </div>
-              <p className="text-sm text-neutral-500 mt-0.5">
-                {order.payments[0]?.paidAt ? formatDate(order.payments[0].paidAt) : 'Menunggu pembayaran'}
-              </p>
-            </div>
-          </div>
-
-          {/* Processing */}
-          <div className="flex gap-4">
-            <div className="flex flex-col items-center">
-              <div className={cn(
-                'w-8 h-8 rounded-full flex items-center justify-center',
-                ['processing', 'shipped', 'delivered'].includes(order.status) ? 'bg-neutral-900' : 'bg-neutral-200'
-              )}>
-                <Icon icon="solar:box-linear" className={cn(
-                  'w-4 h-4',
-                  ['processing', 'shipped', 'delivered'].includes(order.status) ? 'text-white' : 'text-neutral-400'
-                )} />
-              </div>
-              <div className={cn(
-                'w-px h-8',
-                ['shipped', 'delivered'].includes(order.status) ? 'bg-neutral-900' : 'bg-neutral-200'
-              )} />
-            </div>
-            <div className="flex-1 pb-6">
-              <p className={cn(
-                'font-medium tracking-tight',
-                ['processing', 'shipped', 'delivered'].includes(order.status) ? 'text-neutral-900' : 'text-neutral-400'
-              )}>
-                Sedang Dikemas
-              </p>
-              <p className="text-sm text-neutral-500 mt-0.5">
-                {['processing', 'shipped', 'delivered'].includes(order.status)
-                  ? 'Pesanan sedang disiapkan'
-                  : 'Menunggu konfirmasi pembayaran'}
-              </p>
-            </div>
-          </div>
-
-          {/* Shipped */}
-          <div className="flex gap-4">
-            <div className="flex flex-col items-center">
-              <div className={cn(
-                'w-8 h-8 rounded-full flex items-center justify-center',
-                ['shipped', 'delivered'].includes(order.status) ? 'bg-neutral-900' : 'bg-neutral-200'
-              )}>
-                <Icon icon="solar:delivery-linear" className={cn(
-                  'w-4 h-4',
-                  ['shipped', 'delivered'].includes(order.status) ? 'text-white' : 'text-neutral-400'
-                )} />
-              </div>
-              <div className={cn(
-                'w-px h-8',
-                order.status === 'delivered' ? 'bg-neutral-900' : 'bg-neutral-200'
-              )} />
-            </div>
-            <div className="flex-1 pb-6">
-              <p className={cn(
-                'font-medium tracking-tight',
-                ['shipped', 'delivered'].includes(order.status) ? 'text-neutral-900' : 'text-neutral-400'
-              )}>
-                Dalam Pengiriman
-              </p>
-              <p className="text-sm text-neutral-500 mt-0.5">
-                {['shipped', 'delivered'].includes(order.status)
-                  ? order.trackingNumber 
-                    ? `Resi: ${order.trackingNumber}`
-                    : 'Pesanan sedang dalam perjalanan'
-                  : 'Menunggu pengiriman'}
-              </p>
-            </div>
-          </div>
-
-          {/* Delivered */}
-          <div className="flex gap-4">
-            <div className="flex flex-col items-center">
-              <div className={cn(
-                'w-8 h-8 rounded-full flex items-center justify-center',
-                order.status === 'delivered' ? 'bg-green-600' : 'bg-neutral-200'
-              )}>
-                <Icon icon="solar:check-circle-linear" className={cn(
-                  'w-4 h-4',
-                  order.status === 'delivered' ? 'text-white' : 'text-neutral-400'
-                )} />
-              </div>
-            </div>
-            <div className="flex-1">
-              <p className={cn(
-                'font-medium',
-                order.status === 'delivered' ? 'text-neutral-900' : 'text-neutral-400'
-              )}>
-                Pesanan Diterima
-              </p>
-              <p className="text-sm text-neutral-500 mt-0.5">
-                {order.status === 'delivered'
-                  ? 'Pesanan telah sampai'
-                  : 'Menunggu pengiriman selesai'}
-              </p>
-            </div>
-          </div>
-        </div>
+                  </div>
+                  {step.detail && (
+                    <p className="text-sm text-neutral-500 mt-0.5">{step.detail}</p>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ol>
       </div>
 
       {/* Grid Layout for Info Cards */}

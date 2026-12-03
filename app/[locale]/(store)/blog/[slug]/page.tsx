@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link, getPathname } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { Icon } from '@iconify/react';
@@ -17,6 +17,11 @@ interface BlogPostPageProps {
 }
 
 export const revalidate = 300;
+
+// Generate and cache each slug on its first visit, including newly added items.
+export function generateStaticParams() {
+  return [];
+}
 
 const dateFormatter = new Intl.DateTimeFormat('id-ID', {
   day: 'numeric',
@@ -75,7 +80,8 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
 }
 
 export default async function BlogPostPage({ params }: BlogPostPageProps) {
-  const { slug } = await params;
+  const { slug, locale } = await params;
+  setRequestLocale(locale);
   const post = await getBlogPostBySlug(slug);
 
   if (!post) notFound();

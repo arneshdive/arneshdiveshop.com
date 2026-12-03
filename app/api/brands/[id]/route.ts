@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { revalidatePath } from 'next/cache';
+import { invalidateStorefrontTaxonomy } from '@/lib/cache/storefront';
 import { z } from 'zod';
 import { db, brands } from '@/lib/db';
 import { eq } from 'drizzle-orm';
@@ -99,8 +99,7 @@ export async function PUT(
       throw new Error('Failed to update brand');
     }
 
-    revalidatePath('/', 'layout');
-    revalidatePath('/produk', 'page');
+    invalidateStorefrontTaxonomy();
 
     return NextResponse.json({ brand: updatedBrand });
   } catch (error) {
@@ -150,8 +149,7 @@ export async function DELETE(
     // Delete brand
     await db.delete(brands).where(eq(brands.id, id));
 
-    revalidatePath('/', 'layout');
-    revalidatePath('/produk', 'page');
+    invalidateStorefrontTaxonomy();
 
     return NextResponse.json({ success: true });
   } catch (error) {

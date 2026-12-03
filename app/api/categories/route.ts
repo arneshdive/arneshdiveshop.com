@@ -1,3 +1,4 @@
+import { invalidateStorefrontTaxonomy } from '@/lib/cache/storefront';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { db, categories, products } from '@/lib/db';
@@ -120,6 +121,8 @@ export async function POST(request: NextRequest) {
       description: description || null,
     }).returning();
 
+    if (!newCategory) throw new Error('Failed to create category');
+    invalidateStorefrontTaxonomy();
     return NextResponse.json({ category: newCategory }, { status: 201 });
   } catch (error) {
     console.error('Error creating category:', error);

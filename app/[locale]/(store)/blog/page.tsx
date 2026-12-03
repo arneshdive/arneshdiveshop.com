@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link, getPathname } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { Icon } from '@iconify/react';
@@ -53,7 +53,9 @@ const dateFormatter = new Intl.DateTimeFormat('id-ID', {
   year: 'numeric',
 });
 
-export default async function PanduanIndexPage() {
+export default async function PanduanIndexPage({ params }: BlogIndexPageProps) {
+  const { locale } = await params;
+  setRequestLocale(locale);
   const posts = await getPublishedBlogPosts();
   const featuredPost = posts.find((post) => post.isFeatured) ?? posts[0];
   const remainingPosts = featuredPost ? posts.filter((post) => post.id !== featuredPost.id) : [];

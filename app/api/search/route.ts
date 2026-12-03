@@ -36,8 +36,10 @@ export async function GET(request: NextRequest) {
     const minPrice = minPriceRupiah ? parseInt(minPriceRupiah, 10) * 100 : undefined;
     const maxPrice = maxPriceRupiah ? parseInt(maxPriceRupiah, 10) * 100 : undefined;
 
-    const page = searchParams.get('page') ? Math.max(1, parseInt(searchParams.get('page')!, 10)) : 1;
-    const pageSize = searchParams.get('pageSize') ? parseInt(searchParams.get('pageSize')!, 10) : 24;
+    const requestedPage = Number.parseInt(searchParams.get('page') ?? '1', 10);
+    const requestedSize = Number.parseInt(searchParams.get('pageSize') ?? '24', 10);
+    const page = Number.isFinite(requestedPage) ? Math.max(1, requestedPage) : 1;
+    const pageSize = Number.isFinite(requestedSize) ? Math.min(60, Math.max(1, requestedSize)) : 24;
     const offset = (page - 1) * pageSize;
 
     // Build filters

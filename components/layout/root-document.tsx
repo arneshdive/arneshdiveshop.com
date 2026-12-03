@@ -1,8 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter } from 'next/font/google';
-import { getLocale } from 'next-intl/server';
 import Script from 'next/script';
-import './globals.css';
+import '@/app/globals.css';
 import { siteConfig } from '@/config/site';
 import { JsonLd } from '@/components/seo/json-ld';
 import { getPublicShopSettings } from '@/lib/queries/settings';
@@ -47,12 +46,13 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function RootLayout({
+export default async function RootDocument({
   children,
+  locale,
 }: Readonly<{
   children: React.ReactNode;
+  locale: string;
 }>) {
-  const locale = await getLocale();
   const settings = await getPublicShopSettings();
 
   return (

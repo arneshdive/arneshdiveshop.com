@@ -7,6 +7,7 @@ import { Icon } from '@iconify/react';
 import { MapContainer, TileLayer, Marker, useMap, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { baseInputStyles } from '@/components/admin/input';
 
 // Fix for default marker icon in react-leaflet
 const markerIcon = new L.Icon({
@@ -182,7 +183,7 @@ function MapContent({
             onChange={(e) => setSearchInput(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
             placeholder="Cari alamat..."
-            className="w-full pl-12 pr-4 py-3 border border-neutral-200 rounded-xl text-sm focus:border-neutral-900 focus:outline-none transition-colors"
+            className={`${baseInputStyles} pl-12`}
           />
         </div>
         <div className="flex items-center justify-between mt-2">

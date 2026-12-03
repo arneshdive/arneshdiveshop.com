@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { db, users, orders } from '@/lib/db';
-import { eq, desc } from 'drizzle-orm';
+import { eq, desc, count } from 'drizzle-orm';
 import { getSession } from '@/lib/auth/session';
 
 // GET /api/users/[id] - Get user detail with customer profile
@@ -40,7 +40,20 @@ export async function GET(
       );
     }
 
-    return NextResponse.json({ user });
+    // `orders` above is only the 10 most recent, so the total is counted
+    // separately for the "Total Pesanan" stat.
+    let orderCount = 0;
+    if (user.customer) {
+      const [row] = await db
+        .select({ value: count() })
+        .from(orders)
+        .where(eq(orders.customerId, user.customer.id));
+      orderCount = row?.value ?? 0;
+    }
+
+    return NextResponse.json({
+      user: user.customer ? { ...user, customer: { ...user.customer, orderCount } } : user,
+    });
   } catch (error) {
     console.error('Error fetching user:', error);
     return NextResponse.json(

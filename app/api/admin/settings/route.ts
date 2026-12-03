@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server';
-import { revalidatePath } from 'next/cache';
+import { revalidateTag } from 'next/cache';
 import { db } from '@/lib/db';
 import { shopSettings } from '@/lib/db/schema';
 import { eq } from 'drizzle-orm';
-import { validateCourierCodes } from '@/lib/queries/settings';
+import { validateCourierCodes, SHOP_SETTINGS_CACHE_TAG } from '@/lib/queries/settings';
 import { toE164, toWhatsAppDigits } from '@/lib/phone';
 
 // GET /api/admin/settings - Fetch shop settings
@@ -99,9 +99,6 @@ export async function PUT(request: Request) {
       .where(eq(shopSettings.id, 'default'))
       .returning();
 
-    // Revalidate cached settings so footer shows updated data
-    revalidatePath('/', 'layout');
-
     if (updated.length === 0) {
       // Create if doesn't exist
       const created = await db
@@ -111,9 +108,11 @@ export async function PUT(request: Request) {
           ...updateData,
         })
         .returning();
+      revalidateTag(SHOP_SETTINGS_CACHE_TAG, { expire: 0 });
       return NextResponse.json(created[0]);
     }
 
+    revalidateTag(SHOP_SETTINGS_CACHE_TAG, { expire: 0 });
     return NextResponse.json(updated[0]);
   } catch (error) {
     console.error('Error updating shop settings:', error);

@@ -1,3 +1,4 @@
+import { invalidateStorefrontTaxonomy } from '@/lib/cache/storefront';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { db, brands } from '@/lib/db';
@@ -109,6 +110,7 @@ export async function POST(request: NextRequest) {
       throw new Error('Failed to create brand');
     }
 
+    invalidateStorefrontTaxonomy();
     return NextResponse.json({ brand: newBrand }, { status: 201 });
   } catch (error) {
     console.error('Error creating brand:', error);

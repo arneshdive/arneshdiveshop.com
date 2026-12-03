@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { revalidatePath } from 'next/cache';
+import { invalidateStorefrontTaxonomy } from '@/lib/cache/storefront';
 import { z } from 'zod';
 import { db, categories, products } from '@/lib/db';
 import { eq, count } from 'drizzle-orm';
@@ -92,8 +92,7 @@ export async function PUT(
       .where(eq(categories.id, id))
       .returning();
 
-    revalidatePath('/', 'layout');
-    revalidatePath('/produk', 'page');
+    invalidateStorefrontTaxonomy();
 
     return NextResponse.json({ category: updated });
   } catch (error) {
@@ -146,8 +145,7 @@ export async function DELETE(
 
     await db.delete(categories).where(eq(categories.id, id));
 
-    revalidatePath('/', 'layout');
-    revalidatePath('/produk', 'page');
+    invalidateStorefrontTaxonomy();
 
     return NextResponse.json({ success: true });
   } catch (error) {

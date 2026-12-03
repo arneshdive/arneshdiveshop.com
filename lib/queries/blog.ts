@@ -2,6 +2,7 @@ import { cache } from 'react';
 import { unstable_cache } from 'next/cache';
 import { and, asc, desc, eq, isNull, lte, ne, or } from 'drizzle-orm';
 import { blogPosts, db, type DivingType } from '@/lib/db';
+import { BLOG_TAG } from '@/lib/cache/storefront';
 
 function publishedCondition() {
   return and(
@@ -13,7 +14,10 @@ function publishedCondition() {
 /**
  * Public blog queries intentionally read from the database. There is no admin
  * surface for editorial content: posts can be inserted or edited directly in
- * `blog_posts`, then appear on the storefront on the next route revalidation.
+ * `blog_posts`. Blog pages don't re-render on a short timer (Vercel compute):
+ * the daily cron refreshes them when a scheduled post becomes due, and the
+ * pages fall back to a once-a-day refresh. A post edited by hand shows up after
+ * the next cron run, or straight away after a deploy.
  */
 export const getPublishedBlogPosts = cache(async () => {
   return db
@@ -95,13 +99,13 @@ async function queryBlogPostForFilter(categorySlug?: string, divingType?: string
   return undefined;
 }
 
-// Editorial content can be edited directly in the DB; retain its five-minute
-// refresh while avoiding extra database work on every catalogue cache hit.
+// Cached until the blog cache is invalidated (invalidateStorefrontBlog), so a
+// catalogue page doesn't query blog_posts on every render.
 const cachedBlogPostForFilter = unstable_cache(
   async (categorySlug: string | null, divingType: string | null) =>
     (await queryBlogPostForFilter(categorySlug ?? undefined, divingType ?? undefined)) ?? null,
   ['storefront-filter-article-v1'],
-  { revalidate: 300 },
+  { tags: [BLOG_TAG], revalidate: false },
 );
 
 export function getBlogPostForFilter(categorySlug?: string, divingType?: string) {

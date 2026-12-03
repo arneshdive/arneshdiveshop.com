@@ -5,10 +5,12 @@ import { getPathname } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { siteConfig } from '@/config/site';
 import { submitToIndexNow } from '@/lib/seo/indexnow';
+import { invalidateStorefrontBlog } from '@/lib/cache/storefront';
 
 export const dynamic = 'force-dynamic';
 
-// Runs daily (vercel.json). The window overlaps a little so a late or retried
+// Runs daily at 01:05 UTC = 08:05 WIB (vercel.json), just after scheduled
+// posts go live at 08:00 WIB. The window overlaps a little so a late or retried
 // run doesn't miss anything; resubmitting a URL is harmless.
 const WINDOW_MS = 26 * 60 * 60 * 1000;
 
@@ -17,7 +19,8 @@ function allLocales(href: string) {
 }
 
 /**
- * Submits URLs that went live or changed in the last day to IndexNow.
+ * Publishes the day's scheduled blog posts (refreshes the blog cache) and
+ * submits URLs that went live or changed in the last day to IndexNow.
  * Blog posts are scheduled ahead with a future `publishedAt`, so "went live"
  * means publishedAt fell inside the window — no deploy or edit happens then.
  */
@@ -51,7 +54,11 @@ export async function GET(request: NextRequest) {
     ...posts.flatMap((p) => allLocales(`/blog/${p.slug}`)),
     ...changedProducts.flatMap((p) => allLocales(`/produk/${p.slug}`)),
   ];
-  if (posts.length > 0) urls.push(...allLocales('/blog'));
+  if (posts.length > 0) {
+    // Re-render the blog before telling search engines about the new URLs.
+    invalidateStorefrontBlog();
+    urls.push(...allLocales('/blog'));
+  }
 
   try {
     const result = await submitToIndexNow(urls);

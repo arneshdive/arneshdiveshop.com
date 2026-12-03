@@ -1,4 +1,5 @@
 import type { CreateTransactionInput, CreateTransactionResult, PaymentStatusType } from './types';
+import { SITE_URL } from '@/lib/site-url';
 
 /**
  * PayPal Orders v2 API client
@@ -98,7 +99,7 @@ class PayPalProvider {
    * providers identically.
    */
   async createTransaction(input: CreateTransactionInput): Promise<CreateTransactionResult> {
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
+    const appUrl = SITE_URL;
     const value = (input.amountCents / 100).toFixed(2);
 
     const order = await this.request<PayPalOrderResponse>('/v2/checkout/orders', {

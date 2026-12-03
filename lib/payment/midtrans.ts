@@ -6,6 +6,7 @@ import type {
   WebhookPayload,
   PaymentStatusType,
 } from './types';
+import { SITE_URL } from '@/lib/site-url';
 
 // Local type for Midtrans transaction request
 // The midtrans-client package doesn't export types properly
@@ -200,7 +201,7 @@ class MidtransProvider implements PaymentProvider {
         'danamon_online',
       ],
       callbacks: {
-        finish: `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/checkout/callback`,
+        finish: `${SITE_URL}/checkout/callback`,
       },
       expiry: {
         unit: 'hours',

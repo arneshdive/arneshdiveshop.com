@@ -14,6 +14,7 @@ import { productImageUrl } from '@/lib/utils/product-image';
 import type { OrderStatus, PaymentStatus } from '@/lib/db/schema';
 import { formatPhone } from '@/lib/phone';
 import { PayAgainButton, showPayAgain } from '@/components/account/pay-again-button';
+import { ShipmentTracking } from '@/components/account/shipment-tracking';
 
 interface OrderItem {
   id: string;
@@ -50,6 +51,8 @@ interface Order {
   orderNumber: string;
   status: OrderStatus;
   trackingNumber: string | null;
+  trackingCourier: string | null;
+  trackingShipmentId: string | null;
   shippedAt: string | null;
   subtotalCents: number;
   shippingCents: number;
@@ -457,44 +460,16 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
 
       {/* Info Grid */}
       <div className="grid sm:grid-cols-2 gap-6 mb-8">
-        {/* Tracking Number */}
-        {order.status === 'shipped' || order.status === 'delivered' ? (
-          <div className="bg-neutral-50 rounded-2xl p-6 sm:col-span-2">
-            <h3 className="font-semibold tracking-tight mb-4">{t('orders.detail.tracking.title')}</h3>
-            {order.trackingNumber ? (
-              <div>
-                <div className="flex items-center gap-3 mb-2">
-                  <div className="flex-1 bg-white rounded-xl px-4 py-3 border border-neutral-200">
-                    <p className="font-mono text-lg font-semibold tracking-wide">{order.trackingNumber}</p>
-                  </div>
-                  <button
-                    onClick={() => navigator.clipboard.writeText(order.trackingNumber!)}
-                    className="p-3 bg-neutral-900 text-white rounded-xl hover:bg-neutral-800 transition-colors"
-                    title={t('orders.detail.tracking.copyHint')}
-                  >
-                    <Icon icon="solar:copy-linear" className="w-5 h-5" />
-                  </button>
-                </div>
-                {order.shippedAt && (
-                  <p className="text-sm text-neutral-500">
-                    {t('orders.detail.tracking.shippedOn', { date: formatDate(order.shippedAt) })}
-                  </p>
-                )}
-              </div>
-            ) : (
-              <div className="flex items-start gap-3">
-                <div className="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center flex-shrink-0">
-                  <Icon icon="solar:delivery-linear" className="w-5 h-5 text-purple-600" />
-                </div>
-                <div>
-                  <p className="text-sm text-neutral-600">
-                    {t('orders.detail.tracking.inTransit')}
-                  </p>
-                </div>
-              </div>
-            )}
-          </div>
-        ) : null}
+        {(order.trackingNumber || order.status === 'shipped' || order.status === 'delivered') && (
+          <ShipmentTracking
+            key={`${order.id}:${order.trackingShipmentId ?? order.trackingNumber ?? ''}`}
+            orderId={order.id}
+            trackingNumber={order.trackingNumber}
+            courier={order.trackingCourier}
+            shippedAt={order.shippedAt}
+            delivered={order.status === 'delivered'}
+          />
+        )}
 
         {/* Order Status */}
         <div className="bg-neutral-50 rounded-2xl p-6">

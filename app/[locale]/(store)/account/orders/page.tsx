@@ -291,7 +291,7 @@ function OrderCard({ order, onChanged }: OrderCardProps) {
         <p className="text-sm">
           {t('orders.total')}: <strong className="text-lg font-semibold tracking-tight">{formatRupiah(order.totalCents, order.currency as 'IDR' | 'USD')}</strong>
         </p>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {isPendingPayment && (
             <AnimatedButton onClick={handleBayarSekarang} className="px-5 py-2.5 text-sm">
               {t('orders.payNow')}
@@ -301,8 +301,10 @@ function OrderCard({ order, onChanged }: OrderCardProps) {
             <PayAgainButton orderId={order.id} onDone={onChanged} className="px-5 py-2.5 text-sm" />
           )}
           {order.status === 'shipped' && (
-            <AnimatedButton variant="outline" className="px-4 py-2 text-sm">
-              {t('orders.trackShipment')}
+            <AnimatedButton variant="outline" asChild className="px-4 py-2 text-sm">
+              <Link href={`/account/orders/${order.id}#shipment-tracking`}>
+                {t('orders.trackShipment')}
+              </Link>
             </AnimatedButton>
           )}
           <AnimatedButton variant="outline" asChild className="px-4 py-2 text-sm">

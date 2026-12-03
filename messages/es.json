@@ -419,10 +419,36 @@
           "discount": "Descuento"
         },
         "tracking": {
-          "title": "Número de Seguimiento",
+          "title": "Seguimiento del envío",
           "copyHint": "Copiar número de seguimiento",
           "shippedOn": "Enviado el {date}",
-          "inTransit": "Tu pedido está en camino. El número de seguimiento estará disponible poco después de que el mensajero recoja el paquete."
+          "inTransit": "Tu pedido está en camino. El número de seguimiento estará disponible poco después de que el mensajero recoja el paquete.",
+          "numberLabel": "Número de seguimiento",
+          "officialSite": "Rastrear en el sitio oficial",
+          "copied": "Número de seguimiento copiado",
+          "copyFailed": "No se pudo copiar el número de seguimiento",
+          "lastLocation": "Última ubicación registrada: {city}",
+          "lastUpdated": "Última actualización: {date}",
+          "loading": "Cargando seguimiento…",
+          "waitingForScan": "Esperando el primer registro de {courier}.",
+          "unavailable": "Las actualizaciones del transportista no están disponibles.",
+          "carrierUnknown": "Aún no se ha registrado el transportista.",
+          "noNumber": "Número de seguimiento no disponible.",
+          "courierChanged": "El transportista cambió de {from} a {to}",
+          "courierConfirmed": "Transportista confirmado: {courier}",
+          "numberChanged": "Número de seguimiento actualizado",
+          "event": {
+            "waiting": "Pendiente de recogida",
+            "pickedUp": "Recibido por el transportista",
+            "arrived": "Llegó al centro del transportista",
+            "departed": "Salió del centro del transportista",
+            "inTransit": "En tránsito",
+            "outForDelivery": "En reparto",
+            "delivered": "Entregado",
+            "returned": "Devuelto al remitente",
+            "exception": "Incidencia en la entrega",
+            "scan": "Escaneado por el transportista"
+          }
         },
         "status": {
           "title": "Estado del Pedido",

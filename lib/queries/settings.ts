@@ -2,6 +2,7 @@ import { db, shopSettings } from '@/lib/db';
 import { eq } from 'drizzle-orm';
 import { unstable_cache } from 'next/cache';
 import { siteConfig } from '@/config/site';
+import { domesticCourierCodes, domesticCouriers } from '@/lib/shipping/couriers';
 import { resolveChannels } from '@/lib/social';
 
 // ============================================================================
@@ -9,15 +10,7 @@ import { resolveChannels } from '@/lib/social';
 // ============================================================================
 
 // All supported couriers
-export const COURIERS = [
-  { code: 'jne', name: 'JNE' },
-  { code: 'jnt', name: 'J&T Express' },
-  { code: 'sicepat', name: 'SiCepat' },
-  { code: 'idexpress', name: 'ID Express' },
-  { code: 'anteraja', name: 'AnterAja' },
-  { code: 'pos', name: 'POS Indonesia' },
-  { code: 'tiki', name: 'TIKI' },
-] as const;
+export const COURIERS = domesticCourierCodes.map((code) => ({ code, name: domesticCouriers[code].name }));
 
 export type CourierCode = (typeof COURIERS)[number]['code'];
 

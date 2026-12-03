@@ -6,9 +6,11 @@ import {
   boolean,
   jsonb,
   pgEnum,
+  index,
   uniqueIndex,
 } from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
+import type { TrackingSnapshot, TrackingLookupState } from '@/lib/shipping/tracking-types';
 
 // ============================================================================
 // Enums
@@ -411,14 +413,35 @@ export const orders = pgTable('orders', {
   shippingPostalCode: text('shipping_postal_code').notNull(),
   shippingCountry: text('shipping_country').notNull(),
   shippingCountryCode: text('shipping_country_code'), // ISO-3166-1 alpha-2, e.g. 'ID', 'SG'
+  shippingMethod: text('shipping_method'), // Courier and service selected at checkout
   notes: text('notes'), // Customer notes
   // Shipping tracking
   trackingNumber: text('tracking_number'), // Nomor resi
+  trackingCourier: text('tracking_courier'),
+  trackingShipmentId: text('tracking_shipment_id'),
   shippedAt: timestamp('shipped_at'), // When order was shipped
   deliveredAt: timestamp('delivered_at'), // When order was delivered
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 });
+
+// Each assigned courier and resi gets its own record, including its scan history.
+export const orderShipments = pgTable('order_shipments', {
+  id: text('id').primaryKey(),
+  orderId: text('order_id').notNull().references(() => orders.id, { onDelete: 'cascade' }),
+  courier: text('courier').notNull(),
+  trackingNumber: text('tracking_number').notNull(),
+  previousCourier: text('previous_courier'),
+  previousTrackingNumber: text('previous_tracking_number'),
+  changedBy: text('changed_by').references(() => users.id, { onDelete: 'set null' }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  snapshot: jsonb('snapshot').$type<TrackingSnapshot>(),
+  lookupState: text('lookup_state').$type<TrackingLookupState>(),
+  lastUpdatedAt: timestamp('last_updated_at', { withTimezone: true }),
+  nextCheckAt: timestamp('next_check_at', { withTimezone: true }),
+}, (table) => [
+  index('order_shipments_order_id_created_at_idx').on(table.orderId, table.createdAt),
+]);
 
 export const orderItems = pgTable('order_items', {
   id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),

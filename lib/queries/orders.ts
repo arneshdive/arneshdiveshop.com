@@ -8,7 +8,7 @@ import {
   checkoutSessions,
   orderStatusHistory,
 } from '@/lib/db/schema';
-import { eq, and, desc, sql } from 'drizzle-orm';
+import { eq, and, desc, inArray, sql, type SQL } from 'drizzle-orm';
 import type { Order, OrderItem, Payment, NewOrderItem, NewOrder } from '@/lib/db/schema';
 import { getCartWithItems } from './cart';
 
@@ -52,6 +52,7 @@ export interface OrderListOptions {
   pageSize?: number;
   customerId?: string;
   status?: string;
+  includeShippingMethodHint?: boolean;
 }
 
 // ============================================================================
@@ -243,6 +244,7 @@ export async function createOrderFromCheckout(input: CreateOrderInput): Promise<
       discountCents: 0,
       totalCents,
       idempotencyKey: input.idempotencyKey,
+      shippingMethod: checkoutSession.shippingMethod,
       shippingFirstName: checkoutSession.fullName.split(' ')[0] || checkoutSession.fullName,
       shippingLastName: checkoutSession.fullName.split(' ').slice(1).join(' ') || '',
       shippingPhone: checkoutSession.phone,
@@ -459,15 +461,15 @@ export async function listOrders(options: OrderListOptions = {}): Promise<{
   pageSize: number;
   totalPages: number;
 }> {
-  const { page = 1, pageSize = 20, customerId, status } = options;
+  const { page = 1, pageSize = 20, customerId, status, includeShippingMethodHint } = options;
   
   // Build where conditions
-  const conditions: any[] = [];
+  const conditions: SQL[] = [];
   if (customerId) {
     conditions.push(eq(orders.customerId, customerId));
   }
   if (status) {
-    conditions.push(eq(orders.status, status as any));
+    conditions.push(eq(orders.status, status as Order['status']));
   }
   
   // Get total count
@@ -517,6 +519,22 @@ export async function listOrders(options: OrderListOptions = {}): Promise<{
     offset: (page - 1) * pageSize,
   });
   
+  if (includeShippingMethodHint) {
+    const sessionIds = ordersList.flatMap((order) =>
+      !order.shippingMethod && order.idempotencyKey ? [order.idempotencyKey] : [],
+    );
+    if (sessionIds.length > 0) {
+      const sessions = await db.select({ id: checkoutSessions.id, method: checkoutSessions.shippingMethod })
+        .from(checkoutSessions).where(inArray(checkoutSessions.id, sessionIds));
+      const methods = new Map(sessions.map(({ id, method }) => [id, method]));
+      for (const order of ordersList) {
+        if (!order.shippingMethod && order.idempotencyKey) {
+          order.shippingMethod = methods.get(order.idempotencyKey) ?? null;
+        }
+      }
+    }
+  }
+
   return {
     orders: ordersList as OrderWithItems[],
     total,

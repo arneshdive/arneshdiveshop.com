@@ -419,10 +419,36 @@
           "discount": "Remise"
         },
         "tracking": {
-          "title": "Numéro de Suivi",
+          "title": "Suivi de l’expédition",
           "copyHint": "Copier le numéro de suivi",
           "shippedOn": "Expédiée le {date}",
-          "inTransit": "Votre commande est en route. Un numéro de suivi sera disponible peu après la prise en charge du colis par le transporteur."
+          "inTransit": "Votre commande est en route. Un numéro de suivi sera disponible peu après la prise en charge du colis par le transporteur.",
+          "numberLabel": "Numéro de suivi",
+          "officialSite": "Suivre sur le site officiel",
+          "copied": "Numéro de suivi copié",
+          "copyFailed": "Impossible de copier le numéro de suivi",
+          "lastLocation": "Dernier lieu de scan : {city}",
+          "lastUpdated": "Dernière mise à jour : {date}",
+          "loading": "Chargement du suivi…",
+          "waitingForScan": "En attente du premier scan de {courier}.",
+          "unavailable": "Les mises à jour du transporteur sont indisponibles.",
+          "carrierUnknown": "Aucun transporteur n’a été enregistré.",
+          "noNumber": "Numéro de suivi indisponible.",
+          "courierChanged": "Le transporteur a changé de {from} à {to}",
+          "courierConfirmed": "Transporteur confirmé : {courier}",
+          "numberChanged": "Numéro de suivi mis à jour",
+          "event": {
+            "waiting": "En attente de prise en charge",
+            "pickedUp": "Pris en charge par le transporteur",
+            "arrived": "Arrivé au centre du transporteur",
+            "departed": "Parti du centre du transporteur",
+            "inTransit": "En transit",
+            "outForDelivery": "En cours de livraison",
+            "delivered": "Livré",
+            "returned": "Retourné à l’expéditeur",
+            "exception": "Incident de livraison",
+            "scan": "Scanné par le transporteur"
+          }
         },
         "status": {
           "title": "Statut de la Commande",

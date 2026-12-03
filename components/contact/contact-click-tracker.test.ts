@@ -10,6 +10,8 @@ describe('contactChannel', () => {
     expect(contactChannel('mailto:support@arneshdive.com')).toBe('email');
     expect(contactChannel('tel:+628174722020')).toBe('phone');
     expect(contactChannel('https://www.tiktok.com/@arnesh')).toBe('tiktok');
+    expect(contactChannel('https://shopee.co.id/haeste_diveshop')).toBe('shopee');
+    expect(contactChannel('https://www.tokopedia.com/haeste-diveshop')).toBe('tokopedia');
   });
 
   it('ignores everything else', () => {

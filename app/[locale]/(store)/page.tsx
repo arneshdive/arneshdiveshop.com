@@ -17,6 +17,8 @@ import { computeProductPriceDisplay } from '@/lib/utils/product-pricing';
 import { getPathname } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { siteConfig } from '@/config/site';
+import { getPublicShopSettings } from '@/lib/queries/settings';
+import { resolveChannels } from '@/lib/social';
 
 export const revalidate = false;
 
@@ -85,6 +87,9 @@ function toMockProduct(product: Awaited<ReturnType<typeof getStorefrontProducts>
 export default async function HomePage({ params }: HomePageProps) {
   const { locale } = await params;
   setRequestLocale(locale);
+  // Brand Instagram from Admin -> Pengaturan (falls back to the default link)
+  const { channels } = await getPublicShopSettings();
+  const instagram = channels.find((c) => c.key === 'instagram') ?? resolveChannels({})[0]!;
   const t = await getTranslations('home');
 
   // Static hero banners — banner management isn't built yet, so this
@@ -192,7 +197,7 @@ export default async function HomePage({ params }: HomePageProps) {
       )}
 
       {/* Community - Instagram Feed */}
-      <section className="py-16">
+      <section className="py-16" data-contact-location="home_instagram">
         <div className="max-w-[1440px] mx-auto px-6 lg:px-12">
           <div className="flex flex-col justify-between items-end mb-8">
             <div className="flex flex-col w-full items-center justify-center max-w-3xl mx-auto text-center">
@@ -202,7 +207,7 @@ export default async function HomePage({ params }: HomePageProps) {
               <p className="text-lg tracking-tight mb-8">{t('community.description2')}</p>
               <AnimatedButton asChild variant="outline" size="sm">
                 <a
-                  href={siteConfig.links.instagram}
+                  href={instagram.url}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -212,12 +217,12 @@ export default async function HomePage({ params }: HomePageProps) {
               </AnimatedButton>
             </div>
             <a
-              href={siteConfig.links.instagram}
+              href={instagram.url}
               target="_blank"
               rel="noopener noreferrer"
               className="text-neutral-400 text-sm hover:text-neutral-600 transition-colors hidden sm:flex items-center gap-1"
             >
-              @arnesh.official
+              {instagram.handle}
               <Icon icon="solar:arrow-right-up-linear" className="w-4 h-4" />
             </a>
           </div>

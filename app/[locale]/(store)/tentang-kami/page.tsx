@@ -6,6 +6,7 @@ import { Icon } from '@iconify/react';
 import { AnimatedButton } from '@/components/ui/animated-button';
 import { USPSection } from '@/components/layout/usp-section';
 import { siteConfig } from '@/config/site';
+import { getPublicShopSettings } from '@/lib/queries/settings';
 
 interface TentangKamiPageProps {
   params: Promise<{ locale: string }>;
@@ -46,12 +47,13 @@ export default async function TentangKamiPage({ params }: TentangKamiPageProps) 
   setRequestLocale(locale);
   const t = await getTranslations('tentangKami');
 
+  // Marketplaces first, then social: edited in Admin -> Pengaturan (lib/social.ts)
+  const settings = await getPublicShopSettings();
   const channels = [
     { label: t('sections.channels.website'), href: siteConfig.url, icon: 'solar:global-linear' },
-    { label: t('sections.channels.shopee'), href: siteConfig.links.shopee, icon: 'simple-icons:shopee' },
-    { label: t('sections.channels.tokopedia'), href: siteConfig.links.tokopedia, icon: 'simple-icons:tokopedia' },
-    { label: `${t('sections.channels.instagram')} · Arnesh Dive`, href: siteConfig.links.instagram, icon: 'mdi:instagram' },
-    { label: `${t('sections.channels.instagram')} · Haeste Diveshop`, href: siteConfig.links.haesteInstagram, icon: 'mdi:instagram' },
+    ...[...settings.channels]
+      .sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'marketplace' ? -1 : 1))
+      .map((c) => ({ label: c.label, href: c.url, icon: c.icon })),
   ];
 
   return (
@@ -85,7 +87,7 @@ export default async function TentangKamiPage({ params }: TentangKamiPageProps) 
 
           <section>
             <h2 className="text-xl font-semibold mb-6">{t('sections.channels.heading')}</h2>
-            <div className="flex flex-wrap gap-3 not-prose">
+            <div className="flex flex-wrap gap-3 not-prose" data-contact-location="about_page">
               {channels.map((channel) => (
                 <AnimatedButton key={channel.label} asChild variant="outline" size="sm">
                   <a href={channel.href} target="_blank" rel="noopener noreferrer">

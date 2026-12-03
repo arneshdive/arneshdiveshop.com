@@ -1,4 +1,5 @@
 import { siteConfig } from '@/config/site';
+import { resolveChannels } from '@/lib/social';
 
 interface PublicBusinessSettings {
   storeName: string;
@@ -9,6 +10,8 @@ interface PublicBusinessSettings {
   addressProvince: string | null;
   addressPostalCode: string | null;
   addressCountry: string | null;
+  /** Social/marketplace links from Admin -> Pengaturan (lib/social.ts). */
+  channels?: { key: string; url: string }[];
 }
 
 const days: Record<string, string> = {
@@ -40,6 +43,9 @@ function openingHours(businessHours: string) {
 }
 
 export function getBusinessJsonLd(settings: PublicBusinessSettings) {
+  const channels = settings.channels ?? resolveChannels({});
+  const sameAs = channels.map((c) => c.url);
+  const brandInstagram = channels.find((c) => c.key === 'instagram')?.url ?? siteConfig.links.instagram;
   const digits = settings.phone.replace(/\D/g, '');
   const telephone = digits.startsWith('0') ? `+62${digits.slice(1)}` : `+${digits}`;
   const hours = openingHours(settings.businessHours);
@@ -69,13 +75,8 @@ export function getBusinessJsonLd(settings: PublicBusinessSettings) {
       '@type': 'Brand',
       name: siteConfig.name,
       url: siteConfig.url,
-      sameAs: siteConfig.links.instagram,
+      sameAs: brandInstagram,
     },
-    sameAs: [
-      siteConfig.links.instagram,
-      siteConfig.links.haesteInstagram,
-      siteConfig.links.shopee,
-      siteConfig.links.tokopedia,
-    ],
+    sameAs,
   };
 }

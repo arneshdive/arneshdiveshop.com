@@ -9,6 +9,7 @@ import { PhoneInput } from '@/components/ui/phone-input';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { COUNTRIES } from '@/lib/shipping/countries';
 import { FormCardSkeleton, PageHeader } from '@/components/admin/skeletons';
+import { CHANNELS, CHANNEL_KEYS, type ChannelKey } from '@/lib/social';
 
 interface RajaongkirCity {
   id: string;
@@ -30,13 +31,15 @@ interface ShopSettingsData {
   rajaongkirCityName: string | null;
   originPostalCode: string | null;
   originCountryCode: string;
-  instagram: string | null;
-  tiktok: string | null;
   activeCouriers: string[];
 }
 
+type SettingsForm = ShopSettingsData & Record<ChannelKey, string>;
+
+const emptyChannels = Object.fromEntries(CHANNEL_KEYS.map((key) => [key, ''])) as Record<ChannelKey, string>;
+
 export default function SettingsPage() {
-  const [settings, setSettings] = useState<ShopSettingsData>({
+  const [settings, setSettings] = useState<SettingsForm>({
     storeName: '',
     email: '',
     phone: '',
@@ -46,9 +49,8 @@ export default function SettingsPage() {
     rajaongkirCityName: null,
     originPostalCode: null,
     originCountryCode: 'ID',
-    instagram: null,
-    tiktok: null,
     activeCouriers: ['jne', 'jnt', 'sicepat'],
+    ...emptyChannels,
   });
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -106,9 +108,8 @@ export default function SettingsPage() {
             rajaongkirCityName: data.rajaongkirCityName || null,
             originPostalCode: data.originPostalCode || null,
             originCountryCode: data.originCountryCode || 'ID',
-            instagram: data.instagram || '',
-            tiktok: data.tiktok || '',
             activeCouriers: data.activeCouriers || ['jne', 'jnt', 'sicepat'],
+            ...Object.fromEntries(CHANNEL_KEYS.map((key) => [key, data[key] || ''])) as Record<ChannelKey, string>,
           });
           if (data.rajaongkirCityName) {
             setCitySearch(data.rajaongkirCityName);
@@ -165,6 +166,12 @@ export default function SettingsPage() {
       });
       
       if (response.ok) {
+        // Usernames come back as full links (lib/social normalizes them)
+        const saved = await response.json();
+        setSettings((prev) => ({
+          ...prev,
+          ...Object.fromEntries(CHANNEL_KEYS.map((key) => [key, saved[key] || ''])) as Record<ChannelKey, string>,
+        }));
         toast.success('Pengaturan berhasil disimpan');
       } else {
         const data = await response.json();
@@ -273,6 +280,37 @@ export default function SettingsPage() {
             rows={4}
             maxLength={200}
           />
+        </div>
+
+        {/* Social media & marketplaces */}
+        <div className="bg-white rounded-xl p-6 space-y-4">
+          <div>
+            <h2 className="text-base font-medium tracking-tight text-neutral-900">Media Sosial & Marketplace</h2>
+            <p className="text-sm text-neutral-500 mt-1">
+              Tampil di footer, halaman Kontak, dan Tentang Kami, dan setiap kliknya tercatat di Analitik. Isi dengan link lengkap atau username.
+            </p>
+          </div>
+          <div className="grid sm:grid-cols-2 gap-4">
+            {CHANNEL_KEYS.map((key) => {
+              const channel = CHANNELS[key];
+              return (
+                <div key={key}>
+                  <Input
+                    label={channel.label}
+                    inputMode="url"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    value={settings[key]}
+                    onChange={(e) => setSettings({ ...settings, [key]: e.target.value })}
+                    placeholder={channel.default ?? 'Link atau @username'}
+                  />
+                  <p className="text-xs text-neutral-400 mt-1.5">
+                    {channel.default ? 'Kosong = pakai link bawaan' : 'Kosong = tidak ditampilkan'}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
         </div>
 
         {/* Shipping Origin */}

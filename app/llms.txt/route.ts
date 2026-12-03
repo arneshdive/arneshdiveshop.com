@@ -1,12 +1,14 @@
 import { siteConfig } from '@/config/site';
 import { DIVING_TYPES, formatDivingType } from '@/lib/constants/diving-types';
+import { getPublicShopSettings } from '@/lib/queries/settings';
 
 // llms.txt (llmstxt.org draft): a short, LLM-oriented map of the site.
 // Plain Route Handler to match the app/robots.txt/route.ts convention —
 // keeps this dynamic (siteConfig-driven) instead of a static public/ file.
 // Activity list is read from DIVING_TYPES rather than hardcoded, so this
 // can't silently fall out of sync if a type is added/removed later.
-export function GET() {
+export async function GET() {
+  const { channels } = await getPublicShopSettings();
   const labels = DIVING_TYPES.map((type) => formatDivingType(type).toLowerCase());
   const activities = `${labels.slice(0, -1).join(', ')}, dan ${labels.at(-1)}`;
   const body = [
@@ -26,7 +28,7 @@ export function GET() {
     `- [Sitemap](${siteConfig.url}/sitemap.xml)`,
     '',
     '## Optional',
-    `- [Instagram](${siteConfig.links.instagram})`,
+    ...channels.map((c) => `- [${c.label}](${c.url})`),
     '',
   ].join('\n');
 

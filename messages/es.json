@@ -1205,5 +1205,108 @@
     "copy": "Copiar enlace",
     "copied": "Copiado",
     "more": "Más"
+  },
+  "diveSpots": {
+    "meta": {
+      "title": "Los mejores spots de buceo y snorkel en Indonesia",
+      "description": "Guía de 15 spots de buceo, apnea y snorkel en Indonesia: mejor temporada, temperatura del agua, visibilidad, corrientes, cómo llegar y equipo recomendado.",
+      "spotTitle": "Buceo en {name}: mejor temporada, condiciones y equipo",
+      "spotDescriptionSuffix": "Mejor temporada, condiciones del agua y equipo recomendado."
+    },
+    "breadcrumb": {
+      "home": "Inicio",
+      "spots": "Spots de buceo"
+    },
+    "index": {
+      "eyebrow": "Guía de destinos",
+      "title": "Spots de buceo y snorkel en Indonesia",
+      "intro": "De Tulamben a Raja Ampat: temporada, condiciones del agua y el equipo adecuado para 15 de los spots favoritos de Indonesia.",
+      "disclaimer": "Arnesh Dive es una tienda de equipo online y no organiza viajes. Esta información es general y describe condiciones habituales; confirma siempre las condiciones actuales con operadores locales autorizados.",
+      "filterActivity": "Actividad",
+      "filterRegion": "Región",
+      "all": "Todos",
+      "results": "{count, plural, one {# spot} other {# spots}}",
+      "empty": "Ningún spot coincide con estos filtros.",
+      "reset": "Restablecer filtros",
+      "listName": "Spots de buceo y snorkel en Indonesia"
+    },
+    "card": {
+      "bestSeason": "Mejor temporada",
+      "viewGuide": "Ver guía"
+    },
+    "activities": {
+      "freediving": "Apnea",
+      "scuba": "Buceo",
+      "snorkeling": "Snorkel"
+    },
+    "levels": {
+      "pemula": "Principiante",
+      "menengah": "Intermedio",
+      "mahir": "Avanzado"
+    },
+    "currents": {
+      "ringan": "Suave",
+      "sedang": "Moderada",
+      "kuat": "Fuerte",
+      "bervariasi": "Variable"
+    },
+    "regions": {
+      "bali": "Bali",
+      "nusa-tenggara": "Nusa Tenggara",
+      "sulawesi": "Célebes",
+      "maluku-papua": "Molucas y Papúa",
+      "jawa": "Java",
+      "kalimantan": "Kalimantan"
+    },
+    "facts": {
+      "heading": "Datos rápidos",
+      "province": "Provincia",
+      "activities": "Actividades",
+      "level": "Nivel",
+      "bestSeason": "Mejor temporada",
+      "waterTemp": "Temperatura del agua",
+      "visibility": "Visibilidad",
+      "current": "Corriente",
+      "wetsuit": "Traje recomendado",
+      "coordinates": "Coordenadas",
+      "openMap": "Abrir en el mapa",
+      "yearRound": "Todo el año",
+      "tempValue": "{min}–{max} °C",
+      "visValue": "{min}–{max} m",
+      "wetsuitValue": "{min}–{max} mm",
+      "typicalNote": "Son rangos habituales según las fuentes citadas, no garantías. Las condiciones cambian con la temporada, el clima y las mareas."
+    },
+    "sections": {
+      "onThisPage": "En esta página",
+      "about": "Sobre este spot",
+      "highlights": "Qué se puede ver",
+      "conditions": "Temporada y condiciones",
+      "gettingThere": "Cómo llegar",
+      "gear": "Equipo recomendado",
+      "safety": "Notas de seguridad",
+      "sources": "Fuentes",
+      "nearby": "Spots cercanos"
+    },
+    "gear": {
+      "intro": "Sugerencias generales según las condiciones de este spot. Ajústalas a tu experiencia, certificación y las indicaciones de tu operador.",
+      "categories": {
+        "fins": "Aletas",
+        "masker": "Máscaras",
+        "snorkel": "Tubos de snorkel",
+        "wetsuit": "Trajes de neopreno",
+        "aksesoris": "Accesorios",
+        "bcd": "Chalecos BCD",
+        "regulator": "Reguladores"
+      },
+      "wetsuitHint": "Grosor sugerido {min}–{max} mm",
+      "shopActivity": "Todo el equipo de {activity}",
+      "browseAll": "Ver el catálogo"
+    },
+    "sourcesDisclaimer": "Este resumen se basa en las fuentes anteriores y puede cambiar. No sustituye la formación, el briefing del operador ni la consulta de las condiciones actuales.",
+    "operatorNote": "Arnesh Dive no organiza viajes. Para bucear o hacer snorkel, recurre a un operador local autorizado y sigue su briefing.",
+    "languageNote": "Por ahora, el contenido de esta guía solo está disponible en inglés.",
+    "imageCaption": "Foto ilustrativa",
+    "imageAlt": "Foto submarina ilustrativa para la guía de {name}",
+    "notFound": "Spot no encontrado"
   }
 }

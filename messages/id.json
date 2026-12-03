@@ -1205,5 +1205,108 @@
     "copy": "Salin tautan",
     "copied": "Tersalin",
     "more": "Lainnya"
+  },
+  "diveSpots": {
+    "meta": {
+      "title": "Spot Diving & Snorkeling Terbaik di Indonesia",
+      "description": "Panduan 15 spot diving, freediving, dan snorkeling di Indonesia: musim terbaik, suhu air, visibilitas, arus, cara ke sana, dan gear yang disarankan.",
+      "spotTitle": "Spot Diving {name}: Musim Terbaik, Kondisi & Gear",
+      "spotDescriptionSuffix": "Musim terbaik, kondisi air, dan gear yang disarankan."
+    },
+    "breadcrumb": {
+      "home": "Beranda",
+      "spots": "Spot Diving"
+    },
+    "index": {
+      "eyebrow": "Panduan Destinasi",
+      "title": "Spot Diving & Snorkeling di Indonesia",
+      "intro": "Dari Tulamben sampai Raja Ampat: ringkasan musim, kondisi air, dan perlengkapan yang cocok untuk 15 spot favorit penyelam dan snorkeler di Indonesia.",
+      "disclaimer": "Arnesh Dive adalah toko perlengkapan online dan tidak menyelenggarakan trip. Informasi di sini bersifat umum dan menggambarkan kondisi yang biasa terjadi; selalu konfirmasi kondisi terbaru dengan operator lokal berlisensi.",
+      "filterActivity": "Aktivitas",
+      "filterRegion": "Wilayah",
+      "all": "Semua",
+      "results": "{count, plural, other {# spot}}",
+      "empty": "Belum ada spot yang cocok dengan filter ini.",
+      "reset": "Atur ulang filter",
+      "listName": "Spot diving dan snorkeling di Indonesia"
+    },
+    "card": {
+      "bestSeason": "Musim terbaik",
+      "viewGuide": "Lihat panduan"
+    },
+    "activities": {
+      "freediving": "Freediving",
+      "scuba": "Scuba",
+      "snorkeling": "Snorkeling"
+    },
+    "levels": {
+      "pemula": "Pemula",
+      "menengah": "Menengah",
+      "mahir": "Mahir"
+    },
+    "currents": {
+      "ringan": "Ringan",
+      "sedang": "Sedang",
+      "kuat": "Kuat",
+      "bervariasi": "Bervariasi"
+    },
+    "regions": {
+      "bali": "Bali",
+      "nusa-tenggara": "Nusa Tenggara",
+      "sulawesi": "Sulawesi",
+      "maluku-papua": "Maluku & Papua",
+      "jawa": "Jawa",
+      "kalimantan": "Kalimantan"
+    },
+    "facts": {
+      "heading": "Info singkat",
+      "province": "Provinsi",
+      "activities": "Aktivitas",
+      "level": "Level",
+      "bestSeason": "Musim terbaik",
+      "waterTemp": "Suhu air",
+      "visibility": "Visibilitas",
+      "current": "Arus",
+      "wetsuit": "Saran wetsuit",
+      "coordinates": "Koordinat",
+      "openMap": "Buka di peta",
+      "yearRound": "Sepanjang tahun",
+      "tempValue": "{min}–{max}°C",
+      "visValue": "{min}–{max} m",
+      "wetsuitValue": "{min}–{max} mm",
+      "typicalNote": "Angka di atas adalah kisaran umum dari sumber yang dikutip, bukan jaminan. Kondisi berubah menurut musim, cuaca, dan pasang surut."
+    },
+    "sections": {
+      "onThisPage": "Di halaman ini",
+      "about": "Tentang spot ini",
+      "highlights": "Yang bisa dilihat",
+      "conditions": "Musim & kondisi",
+      "gettingThere": "Cara ke sana",
+      "gear": "Gear yang disarankan",
+      "safety": "Catatan keselamatan",
+      "sources": "Sumber",
+      "nearby": "Spot terdekat"
+    },
+    "gear": {
+      "intro": "Saran umum berdasarkan kondisi di spot ini. Sesuaikan dengan pengalaman, sertifikasi, dan arahan operator Anda.",
+      "categories": {
+        "fins": "Fins",
+        "masker": "Masker",
+        "snorkel": "Snorkel",
+        "wetsuit": "Wetsuit",
+        "aksesoris": "Aksesoris",
+        "bcd": "BCD",
+        "regulator": "Regulator"
+      },
+      "wetsuitHint": "Saran ketebalan {min}–{max} mm",
+      "shopActivity": "Semua gear {activity}",
+      "browseAll": "Jelajahi katalog"
+    },
+    "sourcesDisclaimer": "Ringkasan ini disusun dari sumber di atas dan bisa berubah. Ini bukan pengganti pelatihan, briefing operator, atau pengecekan kondisi terkini.",
+    "operatorNote": "Arnesh Dive tidak menyelenggarakan trip. Untuk penyelaman dan snorkeling, gunakan operator lokal berlisensi dan ikuti briefing mereka.",
+    "languageNote": "",
+    "imageCaption": "Foto ilustrasi",
+    "imageAlt": "Foto ilustrasi bawah laut untuk panduan {name}",
+    "notFound": "Spot tidak ditemukan"
   }
 }

@@ -1205,5 +1205,108 @@
     "copy": "Copier le lien",
     "copied": "Copié",
     "more": "Plus"
+  },
+  "diveSpots": {
+    "meta": {
+      "title": "Les meilleurs spots de plongée et de snorkeling en Indonésie",
+      "description": "Guide de 15 spots de plongée, d'apnée et de snorkeling en Indonésie : meilleure saison, température de l'eau, visibilité, courants, accès et équipement conseillé.",
+      "spotTitle": "Plonger à {name} : meilleure saison, conditions et équipement",
+      "spotDescriptionSuffix": "Meilleure saison, conditions et équipement conseillé."
+    },
+    "breadcrumb": {
+      "home": "Accueil",
+      "spots": "Spots de plongée"
+    },
+    "index": {
+      "eyebrow": "Guide des destinations",
+      "title": "Spots de plongée et de snorkeling en Indonésie",
+      "intro": "De Tulamben à Raja Ampat : saison, conditions de l'eau et équipement adapté pour 15 spots parmi les plus appréciés d'Indonésie.",
+      "disclaimer": "Arnesh Dive est une boutique d'équipement en ligne et n'organise pas de sorties. Ces informations sont générales et décrivent des conditions habituelles ; vérifiez toujours les conditions actuelles auprès d'opérateurs locaux agréés.",
+      "filterActivity": "Activité",
+      "filterRegion": "Région",
+      "all": "Tous",
+      "results": "{count, plural, one {# spot} other {# spots}}",
+      "empty": "Aucun spot ne correspond à ces filtres.",
+      "reset": "Réinitialiser les filtres",
+      "listName": "Spots de plongée et de snorkeling en Indonésie"
+    },
+    "card": {
+      "bestSeason": "Meilleure saison",
+      "viewGuide": "Voir le guide"
+    },
+    "activities": {
+      "freediving": "Apnée",
+      "scuba": "Plongée",
+      "snorkeling": "Snorkeling"
+    },
+    "levels": {
+      "pemula": "Débutant",
+      "menengah": "Intermédiaire",
+      "mahir": "Confirmé"
+    },
+    "currents": {
+      "ringan": "Faible",
+      "sedang": "Modéré",
+      "kuat": "Fort",
+      "bervariasi": "Variable"
+    },
+    "regions": {
+      "bali": "Bali",
+      "nusa-tenggara": "Petites îles de la Sonde",
+      "sulawesi": "Célèbes",
+      "maluku-papua": "Moluques et Papouasie",
+      "jawa": "Java",
+      "kalimantan": "Kalimantan"
+    },
+    "facts": {
+      "heading": "En bref",
+      "province": "Province",
+      "activities": "Activités",
+      "level": "Niveau",
+      "bestSeason": "Meilleure saison",
+      "waterTemp": "Température de l'eau",
+      "visibility": "Visibilité",
+      "current": "Courant",
+      "wetsuit": "Combinaison conseillée",
+      "coordinates": "Coordonnées",
+      "openMap": "Ouvrir sur la carte",
+      "yearRound": "Toute l'année",
+      "tempValue": "{min}–{max} °C",
+      "visValue": "{min}–{max} m",
+      "wetsuitValue": "{min}–{max} mm",
+      "typicalNote": "Ce sont des fourchettes habituelles selon les sources citées, pas des garanties. Les conditions varient selon la saison, la météo et les marées."
+    },
+    "sections": {
+      "onThisPage": "Sur cette page",
+      "about": "À propos de ce spot",
+      "highlights": "Ce que l'on peut voir",
+      "conditions": "Saison et conditions",
+      "gettingThere": "Comment s'y rendre",
+      "gear": "Équipement conseillé",
+      "safety": "Consignes de sécurité",
+      "sources": "Sources",
+      "nearby": "Spots à proximité"
+    },
+    "gear": {
+      "intro": "Conseils généraux selon les conditions de ce spot. Adaptez-les à votre expérience, votre niveau et aux consignes de votre opérateur.",
+      "categories": {
+        "fins": "Palmes",
+        "masker": "Masques",
+        "snorkel": "Tubas",
+        "wetsuit": "Combinaisons",
+        "aksesoris": "Accessoires",
+        "bcd": "Gilets stabilisateurs",
+        "regulator": "Détendeurs"
+      },
+      "wetsuitHint": "Épaisseur conseillée {min}–{max} mm",
+      "shopActivity": "Tout l'équipement {activity}",
+      "browseAll": "Voir le catalogue"
+    },
+    "sourcesDisclaimer": "Ce résumé s'appuie sur les sources ci-dessus et peut évoluer. Il ne remplace ni une formation, ni le briefing d'un opérateur, ni la vérification des conditions du moment.",
+    "operatorNote": "Arnesh Dive n'organise pas de sorties. Pour plonger ou faire du snorkeling, passez par un opérateur local agréé et suivez son briefing.",
+    "languageNote": "Pour l'instant, le contenu de ce guide n'est disponible qu'en anglais.",
+    "imageCaption": "Photo d'illustration",
+    "imageAlt": "Photo sous-marine d'illustration pour le guide {name}",
+    "notFound": "Spot introuvable"
   }
 }

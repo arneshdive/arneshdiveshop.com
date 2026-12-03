@@ -1205,5 +1205,108 @@
     "copy": "Copy link",
     "copied": "Copied",
     "more": "More"
+  },
+  "diveSpots": {
+    "meta": {
+      "title": "Best Diving & Snorkeling Spots in Indonesia",
+      "description": "A guide to 15 diving, freediving and snorkeling spots in Indonesia: best season, water temperature, visibility, currents, getting there and suggested gear.",
+      "spotTitle": "Diving in {name}: Best Season, Conditions & Gear",
+      "spotDescriptionSuffix": "Best season, water conditions and suggested gear."
+    },
+    "breadcrumb": {
+      "home": "Home",
+      "spots": "Dive Spots"
+    },
+    "index": {
+      "eyebrow": "Destination Guide",
+      "title": "Diving & Snorkeling Spots in Indonesia",
+      "intro": "From Tulamben to Raja Ampat: season, water conditions and the right gear for 15 of Indonesia's favourite spots for divers and snorkelers.",
+      "disclaimer": "Arnesh Dive is an online gear shop and does not run trips. This is general information describing typical conditions; always confirm current conditions with licensed local operators.",
+      "filterActivity": "Activity",
+      "filterRegion": "Region",
+      "all": "All",
+      "results": "{count, plural, one {# spot} other {# spots}}",
+      "empty": "No spots match these filters yet.",
+      "reset": "Reset filters",
+      "listName": "Diving and snorkeling spots in Indonesia"
+    },
+    "card": {
+      "bestSeason": "Best season",
+      "viewGuide": "View guide"
+    },
+    "activities": {
+      "freediving": "Freediving",
+      "scuba": "Scuba",
+      "snorkeling": "Snorkeling"
+    },
+    "levels": {
+      "pemula": "Beginner",
+      "menengah": "Intermediate",
+      "mahir": "Advanced"
+    },
+    "currents": {
+      "ringan": "Mild",
+      "sedang": "Moderate",
+      "kuat": "Strong",
+      "bervariasi": "Variable"
+    },
+    "regions": {
+      "bali": "Bali",
+      "nusa-tenggara": "Nusa Tenggara",
+      "sulawesi": "Sulawesi",
+      "maluku-papua": "Maluku & Papua",
+      "jawa": "Java",
+      "kalimantan": "Kalimantan"
+    },
+    "facts": {
+      "heading": "Quick facts",
+      "province": "Province",
+      "activities": "Activities",
+      "level": "Level",
+      "bestSeason": "Best season",
+      "waterTemp": "Water temperature",
+      "visibility": "Visibility",
+      "current": "Current",
+      "wetsuit": "Suggested wetsuit",
+      "coordinates": "Coordinates",
+      "openMap": "Open in map",
+      "yearRound": "Year-round",
+      "tempValue": "{min}–{max}°C",
+      "visValue": "{min}–{max} m",
+      "wetsuitValue": "{min}–{max} mm",
+      "typicalNote": "These are typical ranges from the cited sources, not guarantees. Conditions change with season, weather and tides."
+    },
+    "sections": {
+      "onThisPage": "On this page",
+      "about": "About this spot",
+      "highlights": "What you can see",
+      "conditions": "Season & conditions",
+      "gettingThere": "Getting there",
+      "gear": "Suggested gear",
+      "safety": "Safety notes",
+      "sources": "Sources",
+      "nearby": "Nearby spots"
+    },
+    "gear": {
+      "intro": "General suggestions based on conditions at this spot. Adjust to your experience, certification and your operator's advice.",
+      "categories": {
+        "fins": "Fins",
+        "masker": "Masks",
+        "snorkel": "Snorkels",
+        "wetsuit": "Wetsuits",
+        "aksesoris": "Accessories",
+        "bcd": "BCDs",
+        "regulator": "Regulators"
+      },
+      "wetsuitHint": "Suggested thickness {min}–{max} mm",
+      "shopActivity": "All {activity} gear",
+      "browseAll": "Browse the catalogue"
+    },
+    "sourcesDisclaimer": "This summary is based on the sources above and may change. It does not replace training, an operator briefing or checking current conditions.",
+    "operatorNote": "Arnesh Dive does not run trips. For diving and snorkeling, use a licensed local operator and follow their briefing.",
+    "languageNote": "",
+    "imageCaption": "Illustrative photo",
+    "imageAlt": "Illustrative underwater photo for the {name} guide",
+    "notFound": "Spot not found"
   }
 }

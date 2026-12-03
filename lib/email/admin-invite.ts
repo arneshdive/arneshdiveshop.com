@@ -3,8 +3,9 @@
  */
 
 import { sendEmail } from './resend';
+import { SITE_URL } from '@/lib/site-url';
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
+const APP_URL = SITE_URL;
 
 /**
  * Generate HTML email for admin invitation

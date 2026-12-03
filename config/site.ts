@@ -1,3 +1,5 @@
+import { SITE_URL } from '@/lib/site-url';
+
 // Owner-confirmed public storefront; independent of DB shipping/admin addresses.
 const publicStoreAddress = {
   streetAddress: 'Ruko Griya Pesona Rinjani, Jl. Adi Sucipto Blok B15, Ampenan Utara, Kec. Ampenan',
@@ -18,7 +20,7 @@ export const siteConfig = {
   // name (arneshdiveshop.com), not the brand, so the tab just shows "Arnesh".
   shortName: "Arnesh",
   description: 'Perlengkapan freediving dan scuba diving premium untuk setiap level penyelam',
-  url: process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000',
+  url: SITE_URL,
   publicStoreAddress: {
     ...publicStoreAddress,
     formatted: [

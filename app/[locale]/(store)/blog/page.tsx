@@ -11,7 +11,10 @@ import { JsonLd } from '@/components/seo/json-ld';
 import { getPublishedBlogPosts } from '@/lib/queries/blog';
 import { siteConfig } from '@/config/site';
 
-export const revalidate = 300;
+// No short timer (Vercel compute): the daily cron re-renders blog pages when a
+// scheduled post goes live (invalidateStorefrontBlog). Once a day is only the
+// fallback in case a cron run is missed.
+export const revalidate = 86400;
 
 interface BlogIndexPageProps {
   params: Promise<{ locale: string }>;

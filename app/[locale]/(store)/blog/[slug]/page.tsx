@@ -17,7 +17,10 @@ interface BlogPostPageProps {
   params: Promise<{ slug: string; locale: string }>;
 }
 
-export const revalidate = 300;
+// No short timer (Vercel compute): the daily cron re-renders blog pages when a
+// scheduled post goes live (invalidateStorefrontBlog). Once a day is only the
+// fallback in case a cron run is missed.
+export const revalidate = 86400;
 
 // Generate and cache each slug on its first visit, including newly added items.
 export function generateStaticParams() {

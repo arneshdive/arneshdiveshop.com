@@ -331,12 +331,15 @@ export function RankedList({
   items,
   columnLabel,
   valueLabel = 'Pengunjung',
+  max: maxOverride,
 }: {
-  items: { label: string; value: number; prefix?: string }[];
+  items: { label: string; value: number; prefix?: string; /** Text shown instead of the number, e.g. "33% · 1/3". */ display?: string }[];
   columnLabel: string;
   valueLabel?: string;
+  /** Value of a full-width bar; defaults to the largest item (pass 100 for percentages). */
+  max?: number;
 }) {
-  const max = Math.max(...items.map((i) => i.value));
+  const max = maxOverride ?? Math.max(...items.map((i) => i.value));
   return (
     <div className="px-6 pb-6">
       <div className="flex justify-between text-xs font-medium text-neutral-400 mb-2">
@@ -348,13 +351,13 @@ export function RankedList({
           <li key={item.label} className="relative flex items-center justify-between h-9 px-3 text-sm">
             <div
               className="absolute inset-y-0 left-0 rounded-lg bg-neutral-100"
-              style={{ width: `${(item.value / max) * 100}%` }}
+              style={{ width: `${max ? Math.min((item.value / max) * 100, 100) : 0}%` }}
             />
             <span className="relative truncate text-neutral-700 pr-4">
               {item.prefix && <span className="mr-2">{item.prefix}</span>}
               {item.label}
             </span>
-            <span className="relative tabular-nums font-medium text-neutral-900">{numberFmt.format(item.value)}</span>
+            <span className="relative tabular-nums font-medium text-neutral-900">{item.display ?? numberFmt.format(item.value)}</span>
           </li>
         ))}
       </ul>

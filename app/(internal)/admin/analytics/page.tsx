@@ -214,17 +214,16 @@ function TrafficUnavailable({ status }: { status: 'error' | 'not_configured' }) 
   );
 }
 
-const contactChannelLabels: Record<string, { label: string; icon: string }> = {
-  whatsapp: { label: 'WhatsApp', icon: 'mdi:whatsapp' },
-  instagram: { label: 'Instagram', icon: 'mdi:instagram' },
-  email: { label: 'Email', icon: 'solar:letter-linear' },
-  phone: { label: 'Telepon', icon: 'solar:phone-linear' },
-  tiktok: { label: 'TikTok', icon: 'ic:baseline-tiktok' },
-  facebook: { label: 'Facebook', icon: 'mdi:facebook' },
-  shopee: { label: 'Shopee', icon: 'simple-icons:shopee' },
-  tokopedia: { label: 'Tokopedia', icon: 'simple-icons:tokopedia' },
+const contactChannelLabels: Record<string, string> = {
+  whatsapp: 'WhatsApp',
+  instagram: 'Instagram',
+  email: 'Email',
+  phone: 'Telepon',
+  tiktok: 'TikTok',
+  facebook: 'Facebook',
+  shopee: 'Shopee',
+  tokopedia: 'Tokopedia',
 };
-const MARKETPLACES = ['shopee', 'tokopedia'];
 const contactLocationLabels: Record<string, string> = {
   product_page: 'Halaman produk',
   floating: 'Tombol mengambang (HP)',
@@ -248,114 +247,28 @@ const checkoutFieldLabels: Record<string, string> = {
   intlPostalCode: 'Kode pos (luar negeri)',
 };
 
-/** Where the checkout form loses people: per-device completion and the fields left empty. */
-function CheckoutFormCard({ form }: { form: TrafficOverview['checkoutForm'] }) {
+/** A card holding one ranked list, or "Belum ada data." — the shape every analytics card shares. */
+function ListCard({
+  title,
+  description,
+  items,
+  columnLabel,
+  valueLabel,
+  max,
+}: {
+  title: string;
+  description?: string;
+  items: { label: string; value: number; display?: string }[];
+  columnLabel: string;
+  valueLabel?: string;
+  max?: number;
+}) {
   return (
-    <Card
-      title="Hambatan Checkout"
-      description="Berapa yang menyelesaikan form setelah membuka checkout, dan kolom yang masih kosong saat menekan Bayar."
-    >
-      {form.byDevice.length === 0 ? (
-        <EmptyNote>Belum ada yang membuka checkout pada periode ini.</EmptyNote>
+    <Card title={title} description={description}>
+      {items.length ? (
+        <RankedList items={items} columnLabel={columnLabel} valueLabel={valueLabel} max={max} />
       ) : (
-        <div className="grid gap-6 lg:grid-cols-2">
-          <div className="px-6 pb-6">
-            <div className="flex justify-between text-xs font-medium text-neutral-400 mb-2">
-              <span>Perangkat</span>
-              <span>Form lengkap / buka checkout</span>
-            </div>
-            <ul className="space-y-3">
-              {form.byDevice.map((d) => {
-                const pct = d.opened ? Math.round((d.completed / d.opened) * 100) : 0;
-                return (
-                  <li key={d.device}>
-                    <div className="flex items-baseline justify-between text-sm mb-1">
-                      <span className="text-neutral-700">{deviceLabels[d.device] ?? (d.device || 'Tidak diketahui')}</span>
-                      <span className="tabular-nums text-neutral-500">
-                        <span className="font-semibold text-neutral-900">{pct}%</span> · {numberFmt.format(d.completed)}/{numberFmt.format(d.opened)}
-                      </span>
-                    </div>
-                    <div className="h-2 rounded-full bg-neutral-100 overflow-hidden">
-                      <div className="h-full rounded-full bg-neutral-900" style={{ width: `${Math.min(pct, 100)}%` }} />
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-          {form.blockedFields.length ? (
-            <RankedList
-              items={form.blockedFields.map((f) => ({ label: checkoutFieldLabels[f.key] ?? f.key, value: f.value }))}
-              columnLabel="Kolom yang masih kosong"
-            />
-          ) : (
-            <EmptyNote>Belum ada yang tertahan di form.</EmptyNote>
-          )}
-        </div>
-      )}
-    </Card>
-  );
-}
-
-/**
- * Clicks out to WhatsApp, social media and the Shopee/Tokopedia stores: the
- * interest the site creates beyond its own checkout.
- */
-function ContactClicksCard({ contacts }: { contacts: TrafficOverview['contacts'] }) {
-  const total = contacts.channels.reduce((a, c) => a + c.value, 0);
-  const whatsapp = contacts.channels.find((c) => c.key === 'whatsapp')?.value ?? 0;
-  const marketplace = contacts.channels.filter((c) => MARKETPLACES.includes(c.key)).reduce((a, c) => a + c.value, 0);
-  return (
-    <Card
-      title="Kontak & Marketplace dari Website"
-      description="Klik ke WhatsApp, media sosial, email, dan toko Shopee/Tokopedia. Chat WhatsApp dari website ini menyebut “arneshdiveshop.com” di kalimat pertama."
-    >
-      {total === 0 ? (
-        <EmptyNote>Belum ada klik kontak atau marketplace pada periode ini.</EmptyNote>
-      ) : (
-        <div className="grid gap-6 lg:grid-cols-3">
-          <div className="px-6 pb-6">
-            <div className="grid grid-cols-2 gap-4 mb-4">
-              <div>
-                <p className="text-3xl font-semibold tracking-tight tabular-nums text-neutral-900">{numberFmt.format(whatsapp)}</p>
-                <p className="text-sm text-neutral-500">klik WhatsApp</p>
-              </div>
-              <div>
-                <p className="text-3xl font-semibold tracking-tight tabular-nums text-neutral-900">{numberFmt.format(marketplace)}</p>
-                <p className="text-sm text-neutral-500">ke Shopee/Tokopedia</p>
-              </div>
-            </div>
-            <p className="text-xs text-neutral-400 mb-3">Total {numberFmt.format(total)} klik keluar</p>
-            <ul className="space-y-2">
-              {contacts.channels.map((c) => {
-                const meta = contactChannelLabels[c.key] ?? { label: c.key || 'Lainnya', icon: 'solar:link-linear' };
-                return (
-                  <li key={c.key} className="flex items-center justify-between text-sm">
-                    <span className="flex items-center gap-2 text-neutral-700">
-                      <Icon icon={meta.icon} className="w-4 h-4 text-neutral-500" />
-                      {meta.label}
-                    </span>
-                    <span className="tabular-nums font-medium text-neutral-900">{numberFmt.format(c.value)}</span>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-          <RankedList
-            items={contacts.locations.map((l) => ({ label: contactLocationLabels[l.key] ?? l.key, value: l.value }))}
-            columnLabel="Lokasi tombol"
-            valueLabel="Klik"
-          />
-          {contacts.products.length ? (
-            <RankedList
-              items={contacts.products.map((p) => ({ label: p.key, value: p.value }))}
-              columnLabel="Produk yang ditanyakan"
-              valueLabel="Klik"
-            />
-          ) : (
-            <EmptyNote>Belum ada pertanyaan dari halaman produk.</EmptyNote>
-          )}
-        </div>
+        <EmptyNote>Belum ada data.</EmptyNote>
       )}
     </Card>
   );
@@ -447,9 +360,54 @@ export default function AdminAnalytics() {
                 </Card>
               </div>
 
-              <CheckoutFormCard form={u.checkoutForm} />
+              <div className="grid gap-6 lg:grid-cols-2">
+                <ListCard
+                  title="Form Checkout per Perangkat"
+                  description="Yang mengisi form sampai lengkap, dari yang membuka checkout"
+                  items={u.checkoutForm.byDevice.map((d) => {
+                    const pct = d.opened ? Math.round((d.completed / d.opened) * 100) : 0;
+                    return {
+                      label: deviceLabels[d.device] ?? (d.device || 'Tidak diketahui'),
+                      value: pct,
+                      display: `${pct}% · ${numberFmt.format(d.completed)}/${numberFmt.format(d.opened)}`,
+                    };
+                  })}
+                  columnLabel="Perangkat"
+                  valueLabel="Lengkap"
+                  max={100}
+                />
+                <ListCard
+                  title="Kolom Kosong saat Bayar"
+                  description="Kolom yang belum diisi saat tombol Bayar ditekan"
+                  items={u.checkoutForm.blockedFields.map((f) => ({ label: checkoutFieldLabels[f.key] ?? f.key, value: f.value }))}
+                  columnLabel="Kolom"
+                  valueLabel="Kali"
+                />
+              </div>
 
-              <ContactClicksCard contacts={u.contacts} />
+              <div className="grid gap-6 lg:grid-cols-3">
+                <ListCard
+                  title="Klik Kontak & Marketplace"
+                  description="Klik dari website ke WhatsApp, sosial media, dan Shopee/Tokopedia"
+                  items={u.contacts.channels.map((c) => ({ label: contactChannelLabels[c.key] ?? (c.key || 'Lainnya'), value: c.value }))}
+                  columnLabel="Tujuan"
+                  valueLabel="Klik"
+                />
+                <ListCard
+                  title="Lokasi Tombol"
+                  description="Di mana tombol kontak diklik"
+                  items={u.contacts.locations.map((l) => ({ label: contactLocationLabels[l.key] ?? l.key, value: l.value }))}
+                  columnLabel="Lokasi"
+                  valueLabel="Klik"
+                />
+                <ListCard
+                  title="Produk yang Ditanyakan"
+                  description="Chat WhatsApp dari halaman produk"
+                  items={u.contacts.products.map((p) => ({ label: p.key, value: p.value }))}
+                  columnLabel="Produk"
+                  valueLabel="Klik"
+                />
+              </div>
             </>
           ) : (
             <TrafficUnavailable status={data.trafficStatus === 'error' ? 'error' : 'not_configured'} />

@@ -6,6 +6,7 @@ import { Link } from '@/i18n/navigation';
 import { Accordion, AccordionItem } from '@/components/ui/accordion';
 import { ExpandableText } from '@/components/ui/expandable-text';
 import { ProductActions } from '@/components/product/product-actions';
+import { ShareButtons } from '@/components/ui/share-buttons';
 import { formatRupiah } from '@/lib/utils/format';
 import { computeProductPriceDisplay } from '@/lib/utils/product-pricing';
 import type { DivingType } from '@/lib/db/schema';
@@ -122,6 +123,8 @@ export function ProductInfo({ product, variants, variantOptions, productUrl }: P
         isActive={product.isActive}
         onPriceChange={handlePriceChange}
       />
+
+      <ShareButtons url={productUrl} title={product.name} kind="product" className="mb-8" />
 
       {/* Accordion */}
       <Accordion>

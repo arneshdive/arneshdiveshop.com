@@ -16,7 +16,8 @@ import posthog from 'posthog-js';
  */
 
 const key = process.env.NEXT_PUBLIC_POSTHOG_KEY;
-const EXCLUDED_PATH = /^\/(?:admin|auth|print)(?:\/|$)/;
+// Locale-prefixed too: the sign-in page lives at /en/auth, /fr/auth, …
+const EXCLUDED_PATH = /^(?:\/[a-z]{2})?\/(?:admin|auth|print)(?:\/|$)/;
 
 if (process.env.NODE_ENV === 'production' && key?.startsWith('phc_')) {
   posthog.init(key, {

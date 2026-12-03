@@ -1199,5 +1199,11 @@
       "errorDescription": "Vérifiez votre connexion, puis réessayez.",
       "retry": "Réessayer"
     }
+  },
+  "share": {
+    "label": "Partager",
+    "copy": "Copier le lien",
+    "copied": "Copié",
+    "more": "Plus"
   }
 }

@@ -1199,5 +1199,11 @@
       "errorDescription": "Check your connection, then try again.",
       "retry": "Try again"
     }
+  },
+  "share": {
+    "label": "Share",
+    "copy": "Copy link",
+    "copied": "Copied",
+    "more": "More"
   }
 }

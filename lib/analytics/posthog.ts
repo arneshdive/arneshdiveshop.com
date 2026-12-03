@@ -63,7 +63,7 @@ const SESSION = `coalesce(properties.$session_id, properties.umami_visit_id)`;
 const LOCAL_TS = `toTimeZone(timestamp, '${SHOP_TIMEZONE}')`;
 // Staff pages aren't storefront traffic. The live tracker already skips them,
 // but the imported Umami history includes them.
-const STOREFRONT = `NOT match(coalesce(properties.$pathname, ''), '^/(admin|auth|print)(/|$)')`;
+const STOREFRONT = `NOT match(coalesce(properties.$pathname, ''), '^(/[a-z]{2})?/(admin|auth|print)(/|$)')`;
 
 const num = (v: unknown) => Number(v ?? 0) || 0;
 

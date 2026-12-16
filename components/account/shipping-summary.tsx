@@ -4,19 +4,22 @@ import { Icon } from '@iconify/react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Link } from '@/i18n/navigation';
+import { cn } from '@/lib/utils/cn';
 import { getOrderShipping, shippingTitle, type OrderShippingSource } from '@/lib/shipping/order-shipping';
 
 interface ShippingSummaryProps {
   orderId: string;
   order: OrderShippingSource;
   trackingNumber: string | null;
+  /** Rendered inside a parent card: no background or padding of its own. */
+  embedded?: boolean;
 }
 
 /**
  * One compact line on the order page: courier + service, the resi to copy, and
  * the way to the full shipping page (tracking history, weight, estimate).
  */
-export function ShippingSummary({ orderId, order, trackingNumber }: ShippingSummaryProps) {
+export function ShippingSummary({ orderId, order, trackingNumber, embedded }: ShippingSummaryProps) {
   const t = useTranslations('account.orders.detail');
   const title = shippingTitle(getOrderShipping(order));
 
@@ -31,7 +34,11 @@ export function ShippingSummary({ orderId, order, trackingNumber }: ShippingSumm
   };
 
   return (
-    <section aria-label={t('shippingDetails.title')} className="bg-neutral-50 rounded-2xl p-5 sm:p-6 sm:col-span-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <section aria-label={t('shippingDetails.title')} className={cn(
+        'flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between',
+        !embedded && 'bg-neutral-50 rounded-2xl p-5 sm:p-6',
+      )}
+    >
       <div className="min-w-0">
         <p className="text-xs text-neutral-500">{title ?? t('shippingDetails.title')}</p>
         {trackingNumber ? (

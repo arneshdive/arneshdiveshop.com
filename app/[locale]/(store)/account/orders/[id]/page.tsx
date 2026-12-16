@@ -395,14 +395,24 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
         </div>
       )}
 
+      {/* Where is my order: progress, then the parcel, in one card */}
+      <section className="bg-neutral-50 rounded-2xl p-5 sm:p-6 mb-8">
+        <OrderProgress order={order} payment={payment} embedded />
+        {showShippingSummary && (
+          <div className="mt-5 pt-5 border-t border-neutral-200">
+            <ShippingSummary orderId={order.id} order={order} trackingNumber={order.trackingNumber} embedded />
+          </div>
+        )}
+      </section>
+
       {/* Items Section */}
-      <div className="mb-8">
-        <h2 className="text-lg font-semibold tracking-tight mb-4">{t('orders.detail.items.title')}</h2>
-        <div className="space-y-4">
+      <section className="bg-neutral-50 rounded-2xl p-5 sm:p-6 mb-8">
+        <h2 className="font-semibold tracking-tight mb-4">{t('orders.detail.items.title')}</h2>
+        <div className="space-y-4 mb-5">
           {order.items.map((item) => (
             <div
               key={item.id}
-              className="flex gap-4 bg-neutral-50 rounded-xl p-4"
+              className="flex gap-4"
             >
               <div className="w-20 h-24 bg-neutral-100 rounded-xl overflow-hidden flex-shrink-0 flex items-center justify-center">
                 {item.product.images?.[0] && !failedImages.has(item.product.images[0]) ? (
@@ -444,39 +454,52 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
             </div>
           ))}
         </div>
-      </div>
 
-      {/* Order Summary */}
-      <div className="bg-neutral-50 rounded-2xl p-6 mb-8">
-        <div className="space-y-3">
-          <div className="flex justify-between text-sm">
-            <span className="text-neutral-500">{t('orders.detail.summary.subtotal')}</span>
-            <span className="font-medium">{formatRupiah(order.subtotalCents, order.currency as 'IDR' | 'USD')}</span>
-          </div>
-          <div className="flex justify-between text-sm">
-            <span className="text-neutral-500">{t('orders.detail.summary.shipping')}</span>
-            <span className="font-medium">{order.shippingCents > 0 ? formatRupiah(order.shippingCents, order.currency as 'IDR' | 'USD') : t('orders.detail.summary.free')}</span>
-          </div>
-          {order.discountCents > 0 && (
-            <div className="flex justify-between text-sm text-green-600">
-              <span>{t('orders.detail.summary.discount')}</span>
-              <span className="font-medium">-{formatRupiah(order.discountCents, order.currency as 'IDR' | 'USD')}</span>
+        {/* Order Summary */}
+        <div className="pt-5 border-t border-neutral-200">
+          <div className="space-y-3">
+            <div className="flex justify-between text-sm">
+              <span className="text-neutral-500">{t('orders.detail.summary.subtotal')}</span>
+              <span className="font-medium">{formatRupiah(order.subtotalCents, order.currency as 'IDR' | 'USD')}</span>
             </div>
-          )}
-          <div className="flex justify-between text-lg font-semibold pt-3 border-t border-neutral-200">
-            <span>{t('orders.total')}</span>
-            <span>{formatRupiah(order.totalCents, order.currency as 'IDR' | 'USD')}</span>
+            <div className="flex justify-between text-sm">
+              <span className="text-neutral-500">{t('orders.detail.summary.shipping')}</span>
+              <span className="font-medium">{order.shippingCents > 0 ? formatRupiah(order.shippingCents, order.currency as 'IDR' | 'USD') : t('orders.detail.summary.free')}</span>
+            </div>
+            {order.discountCents > 0 && (
+              <div className="flex justify-between text-sm text-green-600">
+                <span>{t('orders.detail.summary.discount')}</span>
+                <span className="font-medium">-{formatRupiah(order.discountCents, order.currency as 'IDR' | 'USD')}</span>
+              </div>
+            )}
+            <div className="flex justify-between text-lg font-semibold pt-3 border-t border-neutral-200">
+              <span>{t('orders.total')}</span>
+              <span>{formatRupiah(order.totalCents, order.currency as 'IDR' | 'USD')}</span>
+            </div>
           </div>
         </div>
-      </div>
+      </section>
 
       {/* Info Grid */}
       <div className="grid sm:grid-cols-2 gap-6 mb-8">
-        <OrderProgress order={order} payment={payment} />
-
-        {showShippingSummary && (
-          <ShippingSummary orderId={order.id} order={order} trackingNumber={order.trackingNumber} />
-        )}
+        {/* Shipping Info */}
+        <div className="bg-neutral-50 rounded-2xl p-6">
+          <h3 className="font-semibold tracking-tight mb-4">{t('orders.detail.shipping.title')}</h3>
+          <div className="space-y-3">
+            <div>
+              <p className="text-sm text-neutral-500 mb-1">{t('orders.detail.shipping.recipient')}</p>
+              <p className="font-medium">{customerName}</p>
+              {order.shippingPhone && (
+                <p className="text-sm text-neutral-400">{formatPhone(order.shippingPhone, order.shippingCountryCode)}</p>
+              )}
+            </div>
+            <div>
+              <p className="text-sm text-neutral-500 mb-1">{t('orders.detail.shipping.address')}</p>
+              <p className="text-sm">{fullAddress}</p>
+              <p className="text-sm text-neutral-400">{order.shippingCountry}</p>
+            </div>
+          </div>
+        </div>
 
         {/* Payment Status */}
         {payment && (
@@ -502,25 +525,6 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
             </div>
           </div>
         )}
-
-        {/* Shipping Info */}
-        <div className="bg-neutral-50 rounded-2xl p-6">
-          <h3 className="font-semibold tracking-tight mb-4">{t('orders.detail.shipping.title')}</h3>
-          <div className="space-y-3">
-            <div>
-              <p className="text-sm text-neutral-500 mb-1">{t('orders.detail.shipping.recipient')}</p>
-              <p className="font-medium">{customerName}</p>
-              {order.shippingPhone && (
-                <p className="text-sm text-neutral-400">{formatPhone(order.shippingPhone, order.shippingCountryCode)}</p>
-              )}
-            </div>
-            <div>
-              <p className="text-sm text-neutral-500 mb-1">{t('orders.detail.shipping.address')}</p>
-              <p className="text-sm">{fullAddress}</p>
-              <p className="text-sm text-neutral-400">{order.shippingCountry}</p>
-            </div>
-          </div>
-        </div>
 
         {/* Notes */}
         {order.notes && (

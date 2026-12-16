@@ -18,10 +18,12 @@ const STEP_ICON: Record<StepKey, string> = {
 interface OrderProgressProps {
   order: TimelineOrder;
   payment: TimelinePayment | null | undefined;
+  /** Rendered inside a parent card: no background or padding of its own. */
+  embedded?: boolean;
 }
 
 /** The customer-facing progress line. Read-only: it only reflects what admins and the payment gateway have recorded. */
-export function OrderProgress({ order, payment }: OrderProgressProps) {
+export function OrderProgress({ order, payment, embedded }: OrderProgressProps) {
   const t = useTranslations('account.orders.detail.progress');
   const format = useFormatter();
   const steps = buildOrderTimeline(order, payment);
@@ -44,8 +46,11 @@ export function OrderProgress({ order, payment }: OrderProgressProps) {
   };
 
   return (
-    <section aria-labelledby="order-progress-title" className="bg-neutral-50 rounded-2xl p-5 sm:p-6 sm:col-span-2">
-      <h3 id="order-progress-title" className="font-semibold tracking-tight mb-5">{t('title')}</h3>
+    <section
+      aria-labelledby="order-progress-title"
+      className={embedded ? undefined : 'bg-neutral-50 rounded-2xl p-5 sm:p-6'}
+    >
+      <h2 id="order-progress-title" className="font-semibold tracking-tight mb-5">{t('title')}</h2>
       <ol>
         {steps.map((step, index) => {
           const next = steps[index + 1];

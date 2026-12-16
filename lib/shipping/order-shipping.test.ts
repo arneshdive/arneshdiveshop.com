@@ -12,18 +12,23 @@ describe('getOrderShipping', () => {
     const info = getOrderShipping({
       shippingMethod: 'jne-reg', shippingWeightGrams: 2150, shippingService: 'REG', shippingServiceName: 'Reguler', shippingEtd: '1-2 hari', items,
     });
-    expect(info).toMatchObject({ courierName: 'JNE', service: 'REG', serviceName: 'Reguler', etd: '1-2 hari', totalGrams: 2150, billableKg: 3, weightIsEstimate: false });
+    expect(info).toMatchObject({ courierName: 'JNE', service: 'REG', serviceName: 'Reguler', etd: '1-2 hari', totalGrams: 2150, billableKg: 3, weightKnown: true });
     expect(info.lines.map((l) => l.totalGrams)).toEqual([350, 1200, 600]);
   });
 
-  it('works out a legacy order from the catalog and flags the weight as an estimate', () => {
+  it('never re-derives weight from the catalog for an order from before the snapshot', () => {
+    // The order was made when the fin weighed 500 g; the catalog now says 3 kg.
     const info = getOrderShipping({
-      shippingMethod: 'jne-reg',
-      items: [{ name: 'Masker', quantity: 2, product: { weightGrams: 300 } }, { name: 'Tanpa berat', quantity: 1, product: { weightGrams: null } }],
+      shippingMethod: 'jne-yes',
+      items: [{ name: 'Long Fins', quantity: 1 }, { name: 'Polespear', quantity: 1 }],
     });
-    expect(info).toMatchObject({ courierName: 'JNE', service: 'REG', totalGrams: 1100, weightIsEstimate: true });
-    expect(info.serviceName).toBe('Reguler');
+    expect(info).toMatchObject({ courierName: 'JNE', service: 'YES', totalGrams: null, billableKg: null, weightKnown: false });
+    expect(info.lines.every((line) => line.unitGrams == null && line.totalGrams == null)).toBe(true);
     expect(info.etd).toBeNull();
+  });
+
+  it('still recovers the service name of an older order from the method', () => {
+    expect(getOrderShipping({ shippingMethod: 'jne-reg', items: [] }).serviceName).toBe('Reguler');
   });
 
   it('survives an order without a shipping method', () => {
@@ -39,9 +44,10 @@ describe('getOrderShipping', () => {
     expect(shippingTitle(info)).toBe('FEDEX FedEx International Priority');
   });
 
-  it('is an estimate when only some items carry a snapshot', () => {
+  it('treats a half-snapshotted order as unknown rather than guessing the rest', () => {
     const info = getOrderShipping({ shippingMethod: 'jnt-ez', shippingWeightGrams: 500, items: [{ name: 'A', quantity: 1, weightGrams: 500 }, { name: 'B', quantity: 1 }] });
-    expect(info.weightIsEstimate).toBe(true);
+    expect(info.weightKnown).toBe(false);
+    expect(info.totalGrams).toBeNull();
   });
 });
 

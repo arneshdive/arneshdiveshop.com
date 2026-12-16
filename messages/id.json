@@ -510,7 +510,7 @@
           "service": "Layanan",
           "eta": "Estimasi tiba",
           "weight": "Berat paket",
-          "weightEstimate": "perkiraan",
+          "weightUnknown": "Tidak tercatat",
           "itemWeight": "Berat: {weight}",
           "viewDetails": "Lihat detail pengiriman",
           "pageTitle": "Detail Pengiriman",

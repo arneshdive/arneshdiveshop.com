@@ -43,8 +43,9 @@ export function ShippingDetailsCard({ order }: { order: OrderShippingSource }) {
           <div className="flex items-start justify-between gap-4">
             <dt className="text-neutral-500">{t('weight')}</dt>
             <dd className="font-medium text-right">
-              {formatWeight(info.totalGrams, locale)}
-              {info.weightIsEstimate && <span className="block text-xs font-normal text-neutral-500">{t('weightEstimate')}</span>}
+              {info.totalGrams == null
+                ? <span className="font-normal text-neutral-500">{t('weightUnknown')}</span>
+                : formatWeight(info.totalGrams, locale)}
             </dd>
           </div>
         </dl>

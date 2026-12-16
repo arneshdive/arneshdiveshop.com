@@ -510,7 +510,7 @@
           "service": "サービス",
           "eta": "お届け予定",
           "weight": "荷物の重量",
-          "weightEstimate": "概算",
+          "weightUnknown": "記録なし",
           "itemWeight": "重量：{weight}",
           "viewDetails": "配送の詳細を見る",
           "pageTitle": "配送の詳細",

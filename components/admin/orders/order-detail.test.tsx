@@ -143,7 +143,6 @@ describe('OrderDetail tracking field', () => {
     expect(screen.getByText('Reguler (REG)')).toBeTruthy();
     expect(screen.getByText('1-2 hari')).toBeTruthy();
     expect(screen.getByText('1,85 kg')).toBeTruthy();
-    expect(screen.queryByText('perkiraan')).toBeNull();
     expect(screen.queryByText('Rincian ongkir')).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'Lihat rincian ongkir' }));
@@ -153,14 +152,20 @@ describe('OrderDetail tracking field', () => {
     expect(screen.queryByText(/dibuat sebelum berat disimpan/)).toBeNull();
   });
 
-  it('marks the weight of an order from before the snapshot as an estimate', () => {
+  it('shows no weight for an order from before the snapshot, however the catalog reads now', () => {
     render(<OrderDetail order={makeOrder({
-      status: 'processing', shippingMethod: 'jne-reg', shippingCents: 2200000,
-      items: [{ id: 'i1', productId: 'p1', variantId: null, name: 'Masker', quantity: 2, priceCents: 1, product: { id: 'p1', name: 'Masker', slug: 'm', images: null, weightGrams: 300 }, variant: null }],
+      status: 'processing', shippingMethod: 'jne-yes', shippingCents: 9600000,
+      // The fin was 500 g when ordered and is 3 kg in the catalog now.
+      items: [{ id: 'i1', productId: 'p1', variantId: null, name: 'Long Fins', quantity: 1, priceCents: 1, product: { id: 'p1', name: 'Long Fins', slug: 'f', images: null, weightGrams: 3000 }, variant: null }],
     }, 'paid')} />);
-    expect(screen.getByText('perkiraan')).toBeTruthy();
+    expect(screen.getByText('Tidak tercatat')).toBeTruthy();
+    expect(screen.queryByText(/3 kg|3\.000/)).toBeNull();
+    expect(screen.queryByText(/· 3 kg/)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Lihat rincian ongkir' }));
-    expect(screen.getByText(/dibuat sebelum berat disimpan/)).toBeTruthy();
+    expect(screen.getByText(/tidak tercatat/)).toBeTruthy();
+    expect(screen.queryByText('Total berat')).toBeNull();
+    expect(screen.queryByText(/Setara per kg/)).toBeNull();
+    expect(screen.getByText(/Tarif dari kurir: JNE/)).toBeTruthy();
   });
 
   it('leaves the per-kg figure out for free shipping and international orders', () => {

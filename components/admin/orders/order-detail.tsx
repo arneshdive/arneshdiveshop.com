@@ -590,7 +590,7 @@ export function OrderDetail({ order, onStatusUpdate }: OrderDetailProps) {
               <div className="flex-1 min-w-0">
                 <p className="font-medium tracking-tight text-neutral-900 truncate">{item.name}</p>
                 <p className="text-sm text-neutral-500">
-                  {item.variant?.name && <>{item.variant.name} · </>}Qty: {item.quantity} · {formatWeight(shippingInfo.lines[index]?.unitGrams ?? 0)}
+                  {item.variant?.name && <>{item.variant.name} · </>}Qty: {item.quantity}{shippingInfo.lines[index]?.unitGrams != null && <> · {formatWeight(shippingInfo.lines[index].unitGrams)}</>}
                 </p>
               </div>
               <p className="text-sm font-medium text-neutral-700">{formatRupiah(item.priceCents * item.quantity, order.currency as 'IDR' | 'USD')}</p>

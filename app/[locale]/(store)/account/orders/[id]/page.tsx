@@ -431,7 +431,9 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
                   <p className="text-sm text-neutral-400">{item.variant.name}</p>
                 )}
                 <p className="text-sm text-neutral-400">{t('orders.qtyLabel', { count: item.quantity })}</p>
-                <p className="text-sm text-neutral-400">{t('orders.detail.shippingDetails.itemWeight', { weight: formatWeight(item.weightGrams ?? item.product.weightGrams ?? 500, locale) })}</p>
+                {order.shippingWeightGrams != null && item.weightGrams != null && (
+                  <p className="text-sm text-neutral-400">{t('orders.detail.shippingDetails.itemWeight', { weight: formatWeight(item.weightGrams, locale) })}</p>
+                )}
               </div>
               <div className="text-right flex flex-col justify-center">
                 <p className="font-semibold tracking-tight">{formatRupiah(item.priceCents, order.currency as 'IDR' | 'USD')}</p>

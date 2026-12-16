@@ -102,6 +102,7 @@ export const getShopSettings = unstable_cache(
         originPostalCode: null,
         originCountryCode: 'ID',
         activeCouriers: 'jne,jnt,sicepat',
+        orderNotificationEmails: null,
         instagram: null,
         instagramSeller: null,
         tiktok: null,

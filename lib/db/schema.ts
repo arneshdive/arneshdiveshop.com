@@ -563,6 +563,8 @@ export const shopSettings = pgTable('shop_settings', {
   originCountryCode: text('origin_country_code').notNull().default('ID'),
   // Active couriers for shipping
   activeCouriers: text('active_couriers').default('jne,jnt,sicepat'),
+  // Who gets the "new paid order" email: comma-separated. Empty = every admin.
+  orderNotificationEmails: text('order_notification_emails'),
   // Social media & marketplaces (full URLs; empty = the default link in
   // lib/social.ts). Edited in Admin -> Pengaturan, shown across the storefront.
   instagram: text('instagram'),

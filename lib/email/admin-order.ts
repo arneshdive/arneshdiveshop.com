@@ -4,7 +4,8 @@
 
 import { eq, inArray, isNull, and } from 'drizzle-orm';
 import { db } from '@/lib/db';
-import { orders, users } from '@/lib/db/schema';
+import { orders, shopSettings, users } from '@/lib/db/schema';
+import { parseEmailList } from './recipients';
 import { SITE_URL } from '@/lib/site-url';
 import { formatCurrency } from '@/lib/utils/format';
 import { describeShippingMethod } from '@/lib/shipping/couriers';
@@ -66,7 +67,7 @@ export function generateAdminOrderEmail(data: AdminOrderEmailData): { subject: s
 }
 
 /**
- * Emails every active admin that an order was paid. Best effort: never throws,
+ * Emails the configured recipients (or every active admin) that an order was paid. Best effort: never throws,
  * so a mail outage can't break payment handling.
  */
 export async function notifyAdminsOfPaidOrder(orderId: string): Promise<void> {
@@ -77,11 +78,21 @@ export async function notifyAdminsOfPaidOrder(orderId: string): Promise<void> {
     });
     if (!order) return;
 
-    const admins = await db
-      .select({ email: users.email })
-      .from(users)
-      .where(and(inArray(users.role, ['admin', 'super_admin']), isNull(users.blockedAt)));
-    if (admins.length === 0) return;
+    // Recipients set in Admin -> Pengaturan; with none set, every active admin.
+    const [settings] = await db
+      .select({ emails: shopSettings.orderNotificationEmails })
+      .from(shopSettings)
+      .where(eq(shopSettings.id, 'default'))
+      .limit(1);
+    let recipients = parseEmailList(settings?.emails).emails;
+    if (recipients.length === 0) {
+      const admins = await db
+        .select({ email: users.email })
+        .from(users)
+        .where(and(inArray(users.role, ['admin', 'super_admin']), isNull(users.blockedAt)));
+      recipients = admins.map((admin) => admin.email);
+    }
+    if (recipients.length === 0) return;
 
     const { subject, html, text } = generateAdminOrderEmail({
       orderNumber: order.orderNumber,
@@ -93,9 +104,9 @@ export async function notifyAdminsOfPaidOrder(orderId: string): Promise<void> {
       adminUrl: `${SITE_URL}/admin/orders`,
     });
 
-    const results = await Promise.all(admins.map((admin) => sendEmail({ to: admin.email, subject, html, text })));
+    const results = await Promise.all(recipients.map((to) => sendEmail({ to, subject, html, text })));
     results.forEach((result, i) => {
-      if (!result.success) console.error(`[admin-order-email] ${order.orderNumber} -> ${admins[i]?.email}: ${result.error}`);
+      if (!result.success) console.error(`[admin-order-email] ${order.orderNumber} -> ${recipients[i]}: ${result.error}`);
     });
   } catch (error) {
     console.error(`[admin-order-email] failed for order ${orderId}:`, error);

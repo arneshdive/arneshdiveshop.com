@@ -510,7 +510,7 @@
           "service": "Service",
           "eta": "Estimated arrival",
           "weight": "Package weight",
-          "weightEstimate": "estimate",
+          "weightUnknown": "Not recorded",
           "itemWeight": "Weight: {weight}",
           "viewDetails": "View shipping details",
           "pageTitle": "Shipping Details",

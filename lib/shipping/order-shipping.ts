@@ -1,12 +1,13 @@
 /**
  * What an order's shipping looks like to people: courier, service, estimate and
- * weight. Reads the snapshot taken at checkout; orders from before the snapshot
- * fall back to what can still be worked out, and say so (`weightIsEstimate`).
+ * weight. Reads the snapshot taken at checkout. Orders from before the snapshot
+ * keep their courier and service (recovered from `shippingMethod`) but have no
+ * weight: it is never re-derived from today's catalog (`weightKnown`).
  */
 
 import { SERVICE_INFO } from '@/lib/rajaongkir/service-names';
 import { domesticCouriers, getDomesticCourier } from './couriers';
-import { billableKg, DEFAULT_PRODUCT_WEIGHT_GRAMS } from './weight';
+import { billableKg } from './weight';
 
 export interface OrderShippingSource {
   shippingMethod?: string | null;
@@ -18,15 +19,15 @@ export interface OrderShippingSource {
     name: string;
     quantity: number;
     weightGrams?: number | null;
-    product?: { weightGrams?: number | null } | null;
   }[];
 }
 
 export interface OrderShippingLine {
   name: string;
   quantity: number;
-  unitGrams: number;
-  totalGrams: number;
+  /** null when the order has no weight snapshot. */
+  unitGrams: number | null;
+  totalGrams: number | null;
 }
 
 export interface OrderShippingInfo {
@@ -38,10 +39,16 @@ export interface OrderShippingInfo {
   serviceName: string | null;
   etd: string | null;
   lines: OrderShippingLine[];
-  totalGrams: number;
-  billableKg: number;
-  /** True for orders made before the weight snapshot: worked out from today's catalog. */
-  weightIsEstimate: boolean;
+  /** null for orders made before the weight snapshot existed. */
+  totalGrams: number | null;
+  billableKg: number | null;
+  /**
+   * False for orders made before the weight snapshot. Their real weight is not
+   * recoverable: today's catalog weight may have been edited since (a product
+   * once saved at 500 g and later corrected to 3 kg would otherwise rewrite
+   * what the customer was charged for), so none is shown.
+   */
+  weightKnown: boolean;
 }
 
 export function getOrderShipping(order: OrderShippingSource): OrderShippingInfo {
@@ -57,13 +64,14 @@ export function getOrderShipping(order: OrderShippingSource): OrderShippingInfo 
   const serviceName = order.shippingServiceName
     ?? (service ? SERVICE_INFO[`${code.toLowerCase()}_${service}`]?.name ?? null : null);
 
-  const snapshotted = order.items.length > 0 && order.items.every((item) => item.weightGrams != null);
-  const lines = order.items.map((item) => {
-    const unitGrams = item.weightGrams ?? item.product?.weightGrams ?? DEFAULT_PRODUCT_WEIGHT_GRAMS;
-    return { name: item.name, quantity: item.quantity, unitGrams, totalGrams: unitGrams * item.quantity };
+  const weightKnown = order.shippingWeightGrams != null
+    && order.items.length > 0
+    && order.items.every((item) => item.weightGrams != null);
+  const lines = order.items.map((item): OrderShippingLine => {
+    const unitGrams = weightKnown ? item.weightGrams ?? null : null;
+    return { name: item.name, quantity: item.quantity, unitGrams, totalGrams: unitGrams == null ? null : unitGrams * item.quantity };
   });
-  const summed = lines.reduce((total, line) => total + line.totalGrams, 0);
-  const totalGrams = order.shippingWeightGrams ?? summed;
+  const totalGrams = weightKnown ? order.shippingWeightGrams ?? null : null;
 
   return {
     courierName,
@@ -72,8 +80,8 @@ export function getOrderShipping(order: OrderShippingSource): OrderShippingInfo 
     etd: order.shippingEtd ?? null,
     lines,
     totalGrams,
-    billableKg: billableKg(totalGrams),
-    weightIsEstimate: order.shippingWeightGrams == null || !snapshotted,
+    billableKg: totalGrams == null ? null : billableKg(totalGrams),
+    weightKnown,
   };
 }
 

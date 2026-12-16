@@ -37,15 +37,17 @@ it('explains when there is no resi yet', () => {
   expect(screen.queryByRole('button', { name: 'Salin nomor resi' })).toBeNull();
 });
 
-it('shows service, estimate and weight, flagging an estimated weight', () => {
+it('shows service, estimate and weight', () => {
   render(withIntl(<ShippingDetailsCard order={order} />));
   expect(screen.getByText('Reguler (REG)')).toBeTruthy();
   expect(screen.getByText('1-2 hari')).toBeTruthy();
   expect(screen.getByText('1,85 kg')).toBeTruthy();
-  expect(screen.queryByText('perkiraan')).toBeNull();
-  cleanup();
-  render(withIntl(<ShippingDetailsCard order={{ shippingMethod: 'jne-reg', items: [{ name: 'A', quantity: 1, product: { weightGrams: 400 } }] }} />));
-  expect(screen.getByText('perkiraan')).toBeTruthy();
+});
+
+it('says the weight is not recorded for an order from before weights were saved', () => {
+  render(withIntl(<ShippingDetailsCard order={{ shippingMethod: 'jne-reg', items: [{ name: 'A', quantity: 1 }] }} />));
+  expect(screen.getByText('Tidak tercatat')).toBeTruthy();
+  expect(screen.queryByText(/kg|\d+ g$/)).toBeNull();
 });
 
 it('copes with an order that has no shipping method', () => {

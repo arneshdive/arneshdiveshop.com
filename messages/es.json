@@ -510,7 +510,7 @@
           "service": "Servicio",
           "eta": "Llegada estimada",
           "weight": "Peso del paquete",
-          "weightEstimate": "estimado",
+          "weightUnknown": "No registrado",
           "itemWeight": "Peso: {weight}",
           "viewDetails": "Ver detalles del envío",
           "pageTitle": "Detalles del envío",

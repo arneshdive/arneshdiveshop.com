@@ -2,8 +2,8 @@
 
 import { useEffect, useState, use } from 'react';
 import Image from 'next/image';
-import { useTranslations } from 'next-intl';
-import { Link } from '@/i18n/navigation';
+import { useLocale, useTranslations } from 'next-intl';
+import { Link, useRouter } from '@/i18n/navigation';
 import { Icon } from '@iconify/react';
 import { toast } from 'sonner';
 import { AnimatedButton } from '@/components/ui/animated-button';
@@ -14,7 +14,9 @@ import { productImageUrl } from '@/lib/utils/product-image';
 import type { OrderStatus, PaymentStatus } from '@/lib/db/schema';
 import { formatPhone } from '@/lib/phone';
 import { PayAgainButton, showPayAgain } from '@/components/account/pay-again-button';
-import { ShipmentTracking } from '@/components/account/shipment-tracking';
+import { OrderProgress } from '@/components/account/order-progress';
+import { ShippingSummary } from '@/components/account/shipping-summary';
+import { formatWeight } from '@/lib/shipping/order-shipping';
 
 interface OrderItem {
   id: string;
@@ -22,11 +24,13 @@ interface OrderItem {
   name: string;
   quantity: number;
   priceCents: number;
+  weightGrams?: number | null;
   product: {
     id: string;
     name: string;
     slug: string;
     images: string[] | null;
+    weightGrams?: number | null;
   };
   variant: {
     id: string;
@@ -54,6 +58,13 @@ interface Order {
   trackingCourier: string | null;
   trackingShipmentId: string | null;
   shippedAt: string | null;
+  deliveredAt?: string | null;
+  updatedAt?: string | null;
+  shippingMethod?: string | null;
+  shippingWeightGrams?: number | null;
+  shippingService?: string | null;
+  shippingServiceName?: string | null;
+  shippingEtd?: string | null;
   subtotalCents: number;
   shippingCents: number;
   taxCents: number;
@@ -88,18 +99,6 @@ interface ShopSettings {
   phone: string;
 }
 
-// Style config for customer-facing view. Labels come from translation keys
-// (account.orders.status.<value> / account.orders.paymentStatus.<value>)
-// rather than being hardcoded, since both are backend-enum-backed.
-const customerStatusConfig: Record<OrderStatus, { textClass: string; dotClass: string; pingClass: string }> = {
-  pending_payment: { textClass: 'text-amber-700', dotClass: 'bg-amber-500', pingClass: 'bg-amber-400' },
-  processing: { textClass: 'text-blue-700', dotClass: 'bg-blue-500', pingClass: 'bg-blue-400' },
-  shipped: { textClass: 'text-purple-700', dotClass: 'bg-purple-500', pingClass: 'bg-purple-400' },
-  delivered: { textClass: 'text-green-700', dotClass: 'bg-green-500', pingClass: 'bg-green-400' },
-  cancelled: { textClass: 'text-red-700', dotClass: 'bg-red-500', pingClass: 'bg-red-400' },
-  refunded: { textClass: 'text-red-700', dotClass: 'bg-red-500', pingClass: 'bg-red-400' },
-};
-
 const paymentStatusColor: Record<PaymentStatus, string> = {
   pending: 'text-amber-600',
   paid: 'text-green-600',
@@ -111,6 +110,8 @@ const paymentStatusColor: Record<PaymentStatus, string> = {
 
 export default function OrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const t = useTranslations('account');
+  const locale = useLocale();
+  const router = useRouter();
   const resolvedParams = use(params);
   const [order, setOrder] = useState<Order | null>(null);
   const [shopSettings, setShopSettings] = useState<ShopSettings | null>(null);
@@ -121,6 +122,11 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
   const handleImageError = (imageUrl: string) => {
     setFailedImages(prev => new Set([...prev, imageUrl]));
   };
+
+  // Tracking moved to its own page; old links and bookmarks ended in this hash.
+  useEffect(() => {
+    if (window.location.hash === '#shipment-tracking') router.replace(`/account/orders/${resolvedParams.id}/pengiriman`);
+  }, [router, resolvedParams.id]);
 
   useEffect(() => {
     async function fetchOrder() {
@@ -209,7 +215,10 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
     );
   }
 
-  const status = customerStatusConfig[order.status];
+  // The shipping line only matters once the order is paid for; before that (or
+  // after a cancellation without a parcel) there is nothing to look at.
+  const showShippingSummary = Boolean(order.trackingNumber)
+    || ['processing', 'shipped', 'delivered', 'refunded'].includes(order.status);
   const payment = order.payments[0];
   const isPendingPayment = payment?.status === 'pending' && order.status === 'pending_payment';
   const paymentStatusLabel = payment ? t(`orders.paymentStatus.${payment.status}`) : null;
@@ -422,6 +431,7 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
                   <p className="text-sm text-neutral-400">{item.variant.name}</p>
                 )}
                 <p className="text-sm text-neutral-400">{t('orders.qtyLabel', { count: item.quantity })}</p>
+                <p className="text-sm text-neutral-400">{t('orders.detail.shippingDetails.itemWeight', { weight: formatWeight(item.weightGrams ?? item.product.weightGrams ?? 500, locale) })}</p>
               </div>
               <div className="text-right flex flex-col justify-center">
                 <p className="font-semibold tracking-tight">{formatRupiah(item.priceCents, order.currency as 'IDR' | 'USD')}</p>
@@ -460,37 +470,11 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
 
       {/* Info Grid */}
       <div className="grid sm:grid-cols-2 gap-6 mb-8">
-        {(order.trackingNumber || order.status === 'shipped' || order.status === 'delivered') && (
-          <ShipmentTracking
-            key={`${order.id}:${order.trackingShipmentId ?? order.trackingNumber ?? ''}`}
-            orderId={order.id}
-            trackingNumber={order.trackingNumber}
-            courier={order.trackingCourier}
-            shippedAt={order.shippedAt}
-            delivered={order.status === 'delivered'}
-          />
-        )}
+        <OrderProgress order={order} payment={payment} />
 
-        {/* Order Status */}
-        <div className="bg-neutral-50 rounded-2xl p-6">
-          <h3 className="font-semibold tracking-tight mb-4">{t('orders.detail.status.title')}</h3>
-          <div className="flex items-center gap-3 mb-4">
-            <span className="relative flex h-3 w-3">
-              {isPendingPayment && (
-                <span className={cn('animate-ping absolute inline-flex h-full w-full rounded-full opacity-75', status.pingClass)} />
-              )}
-              <span className={cn('relative inline-flex rounded-full h-3 w-3', status.dotClass)} />
-            </span>
-            <span className={cn('font-medium', status.textClass)}>{t(`orders.status.${order.status}`)}</span>
-          </div>
-          {(order.status === 'processing' || order.status === 'pending_payment') && !order.trackingNumber && (
-            <p className="text-sm text-neutral-500">
-              {order.status === 'processing'
-                ? t('orders.detail.status.processingNote')
-                : t('orders.detail.status.waitingPayment')}
-            </p>
-          )}
-        </div>
+        {showShippingSummary && (
+          <ShippingSummary orderId={order.id} order={order} trackingNumber={order.trackingNumber} />
+        )}
 
         {/* Payment Status */}
         {payment && (

@@ -473,6 +473,52 @@
           "title": "Besoin d'Aide ?",
           "description": "Contactez notre service client si vous avez des questions sur votre commande.",
           "whatsapp": "Discuter via WhatsApp"
+        },
+        "progress": {
+          "title": "Statut de la commande",
+          "steps": {
+            "created": "Commande passée",
+            "payment": "Paiement confirmé",
+            "packing": "Préparation du colis",
+            "shipping": "En cours de livraison",
+            "delivered": "Commande reçue",
+            "cancelled": "Commande annulée",
+            "refunded": "Remboursée"
+          },
+          "paymentStopped": {
+            "paymentExpired": "Paiement expiré",
+            "paymentFailed": "Paiement échoué",
+            "paymentCancelled": "Paiement annulé"
+          },
+          "detail": {
+            "waitingPayment": "En attente du paiement",
+            "waitingConfirmation": "En attente de la confirmation du paiement",
+            "preparing": "Votre commande est en préparation",
+            "waitingShipment": "En attente d’expédition",
+            "inTransit": "Votre commande est en route",
+            "tracking": "N° de suivi : {number}",
+            "waitingArrival": "En attente de la fin de la livraison",
+            "arrived": "Votre commande est arrivée",
+            "paymentExpired": "Le délai de paiement est dépassé",
+            "paymentFailed": "Le paiement a été refusé",
+            "paymentCancelled": "Le paiement a été annulé"
+          }
+        },
+        "shippingDetails": {
+          "title": "Expédition",
+          "courier": "Transporteur",
+          "service": "Service",
+          "eta": "Arrivée estimée",
+          "weight": "Poids du colis",
+          "weightEstimate": "estimation",
+          "itemWeight": "Poids : {weight}",
+          "viewDetails": "Voir les détails de l’expédition",
+          "pageTitle": "Détails de l’expédition",
+          "backToOrder": "Retour à la commande",
+          "noCourier": "Aucune information sur le transporteur pour le moment.",
+          "noTracking": "Le numéro de suivi sera disponible dès l’expédition de la commande.",
+          "trackingNumber": "Numéro de suivi",
+          "etaDays": "{range} jours"
         }
       },
       "payAgain": {

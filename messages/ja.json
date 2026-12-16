@@ -473,6 +473,52 @@
           "title": "お困りですか?",
           "description": "ご注文についてご質問がある場合は、カスタマーサービスにお問い合わせください。",
           "whatsapp": "WhatsAppでチャット"
+        },
+        "progress": {
+          "title": "注文ステータス",
+          "steps": {
+            "created": "注文受付",
+            "payment": "お支払い確認済み",
+            "packing": "梱包中",
+            "shipping": "配送中",
+            "delivered": "お届け完了",
+            "cancelled": "注文キャンセル",
+            "refunded": "返金済み"
+          },
+          "paymentStopped": {
+            "paymentExpired": "お支払い期限切れ",
+            "paymentFailed": "お支払い失敗",
+            "paymentCancelled": "お支払いキャンセル"
+          },
+          "detail": {
+            "waitingPayment": "お支払い待ち",
+            "waitingConfirmation": "お支払いの確認待ち",
+            "preparing": "ご注文の準備中です",
+            "waitingShipment": "発送待ち",
+            "inTransit": "ご注文は配送中です",
+            "tracking": "追跡番号：{number}",
+            "waitingArrival": "配送完了待ち",
+            "arrived": "ご注文が届きました",
+            "paymentExpired": "お支払い期限が過ぎました",
+            "paymentFailed": "お支払いが承認されませんでした",
+            "paymentCancelled": "お支払いがキャンセルされました"
+          }
+        },
+        "shippingDetails": {
+          "title": "配送",
+          "courier": "配送業者",
+          "service": "サービス",
+          "eta": "お届け予定",
+          "weight": "荷物の重量",
+          "weightEstimate": "概算",
+          "itemWeight": "重量：{weight}",
+          "viewDetails": "配送の詳細を見る",
+          "pageTitle": "配送の詳細",
+          "backToOrder": "注文に戻る",
+          "noCourier": "配送業者の情報はまだありません。",
+          "noTracking": "追跡番号は発送後に表示されます。",
+          "trackingNumber": "追跡番号",
+          "etaDays": "{range}日"
         }
       },
       "payAgain": {

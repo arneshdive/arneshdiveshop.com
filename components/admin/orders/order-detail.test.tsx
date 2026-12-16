@@ -61,9 +61,16 @@ describe('OrderDetail timeline', () => {
     expect(screen.queryByText('Dalam Pengiriman')).toBeNull();
   });
 
-  it('adds "Dana Dikembalikan" for refunded orders', () => {
-    render(<OrderDetail order={makeOrder({ status: 'refunded' }, 'refunded')} />);
+  it('adds "Dana Dikembalikan" after a delivered order is refunded', () => {
+    render(<OrderDetail order={makeOrder({ status: 'refunded', shippedAt: '2026-11-20T00:00:00Z', deliveredAt: '2026-11-22T00:00:00Z' }, 'refunded')} />);
     expect(screen.getByText('Pesanan Diterima')).toBeTruthy();
+    expect(screen.getByText('Dana Dikembalikan')).toBeTruthy();
+  });
+
+  it('does not claim the parcel arrived when a refund came before shipping', () => {
+    render(<OrderDetail order={makeOrder({ status: 'refunded' }, 'refunded')} />);
+    expect(screen.queryByText('Pesanan Diterima')).toBeNull();
+    expect(screen.queryByText('Dalam Pengiriman')).toBeNull();
     expect(screen.getByText('Dana Dikembalikan')).toBeTruthy();
   });
 });
@@ -115,10 +122,56 @@ describe('OrderDetail tracking field', () => {
 
   it('shows the courier the buyer picked and flags it in the dropdown', () => {
     render(<OrderDetail order={makeOrder({ status: 'processing', shippingMethod: 'jnt-ez' }, 'paid')} />);
-    expect(screen.getByText('J&T Express EZ')).toBeTruthy();
+    expect(screen.getByText('Kurir pilihan pembeli').nextElementSibling?.textContent).toBe('J&T Express');
+    expect(screen.getByText('Layanan').nextElementSibling?.textContent).toBe('Express (EZ)');
     fireEvent.focus(screen.getByLabelText('Kurir'));
     const flagged = screen.getByRole('option', { name: /J&T Express/ });
     expect(flagged.textContent).toContain('Pilihan pembeli');
     expect(screen.getByRole('option', { name: /JNE/ }).textContent).not.toContain('Pilihan pembeli');
+  });
+
+  it('shows the snapshotted service, estimate and weight, and unfolds the cost breakdown', () => {
+    render(<OrderDetail order={makeOrder({
+      status: 'processing', shippingMethod: 'jne-reg', shippingCents: 2200000,
+      shippingWeightGrams: 1850, shippingService: 'REG', shippingServiceName: 'Reguler', shippingEtd: '1-2 hari',
+      items: [
+        { id: 'i1', productId: 'p1', variantId: null, name: 'Masker', quantity: 1, priceCents: 1, weightGrams: 350, product: { id: 'p1', name: 'Masker', slug: 'm', images: null }, variant: null },
+        { id: 'i2', productId: 'p2', variantId: null, name: 'Fin', quantity: 1, priceCents: 1, weightGrams: 1200, product: { id: 'p2', name: 'Fin', slug: 'f', images: null }, variant: null },
+        { id: 'i3', productId: 'p3', variantId: null, name: 'Snorkel', quantity: 1, priceCents: 1, weightGrams: 300, product: { id: 'p3', name: 'Snorkel', slug: 's', images: null }, variant: null },
+      ],
+    }, 'paid')} />);
+    expect(screen.getByText('Reguler (REG)')).toBeTruthy();
+    expect(screen.getByText('1-2 hari')).toBeTruthy();
+    expect(screen.getByText('1,85 kg')).toBeTruthy();
+    expect(screen.queryByText('perkiraan')).toBeNull();
+    expect(screen.queryByText('Rincian ongkir')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Lihat rincian ongkir' }));
+    expect(screen.getByText('Rincian ongkir')).toBeTruthy();
+    expect(screen.getByText('Dibulatkan ke atas (kurir menagih per kg)').nextElementSibling?.textContent).toBe('2 kg');
+    expect(screen.getByText(/Setara per kg/)).toBeTruthy();
+    expect(screen.queryByText(/dibuat sebelum berat disimpan/)).toBeNull();
+  });
+
+  it('marks the weight of an order from before the snapshot as an estimate', () => {
+    render(<OrderDetail order={makeOrder({
+      status: 'processing', shippingMethod: 'jne-reg', shippingCents: 2200000,
+      items: [{ id: 'i1', productId: 'p1', variantId: null, name: 'Masker', quantity: 2, priceCents: 1, product: { id: 'p1', name: 'Masker', slug: 'm', images: null, weightGrams: 300 }, variant: null }],
+    }, 'paid')} />);
+    expect(screen.getByText('perkiraan')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Lihat rincian ongkir' }));
+    expect(screen.getByText(/dibuat sebelum berat disimpan/)).toBeTruthy();
+  });
+
+  it('leaves the per-kg figure out for free shipping and international orders', () => {
+    const { unmount } = render(<OrderDetail order={makeOrder({ status: 'processing', shippingMethod: 'jne-reg', shippingCents: 0 }, 'paid')} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Lihat rincian ongkir' }));
+    expect(screen.queryByText(/Setara per kg/)).toBeNull();
+    unmount();
+
+    render(<OrderDetail order={makeOrder({ status: 'processing', shippingMethod: 'fedex-priority', shippingCents: 5000, currency: 'USD', shippingCountryCode: 'SG' }, 'paid')} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Lihat rincian ongkir' }));
+    expect(screen.queryByText(/Setara per kg/)).toBeNull();
+    expect(screen.queryByText(/Dibulatkan ke atas/)).toBeNull();
   });
 });

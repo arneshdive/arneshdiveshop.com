@@ -473,6 +473,52 @@
           "title": "Need Help?",
           "description": "Contact our customer service if you have any questions about your order.",
           "whatsapp": "Chat via WhatsApp"
+        },
+        "progress": {
+          "title": "Order Status",
+          "steps": {
+            "created": "Order Placed",
+            "payment": "Payment Confirmed",
+            "packing": "Being Packed",
+            "shipping": "In Transit",
+            "delivered": "Order Received",
+            "cancelled": "Order Cancelled",
+            "refunded": "Refunded"
+          },
+          "paymentStopped": {
+            "paymentExpired": "Payment Expired",
+            "paymentFailed": "Payment Failed",
+            "paymentCancelled": "Payment Cancelled"
+          },
+          "detail": {
+            "waitingPayment": "Waiting for payment",
+            "waitingConfirmation": "Waiting for payment confirmation",
+            "preparing": "Your order is being prepared",
+            "waitingShipment": "Waiting to ship",
+            "inTransit": "Your order is on its way",
+            "tracking": "Tracking no.: {number}",
+            "waitingArrival": "Waiting for delivery to finish",
+            "arrived": "Your order has arrived",
+            "paymentExpired": "The payment deadline has passed",
+            "paymentFailed": "The payment was declined",
+            "paymentCancelled": "The payment was cancelled"
+          }
+        },
+        "shippingDetails": {
+          "title": "Shipping",
+          "courier": "Courier",
+          "service": "Service",
+          "eta": "Estimated arrival",
+          "weight": "Package weight",
+          "weightEstimate": "estimate",
+          "itemWeight": "Weight: {weight}",
+          "viewDetails": "View shipping details",
+          "pageTitle": "Shipping Details",
+          "backToOrder": "Back to order",
+          "noCourier": "No courier information yet.",
+          "noTracking": "The tracking number will appear once the order ships.",
+          "trackingNumber": "Tracking number",
+          "etaDays": "{range} days"
         }
       },
       "payAgain": {

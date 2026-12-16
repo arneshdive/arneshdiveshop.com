@@ -94,12 +94,19 @@ export async function PATCH(
     // Update order status and create audit entry atomically. The neon-http
     // driver has no db.transaction() (it throws), but db.batch() runs both
     // statements in one DB transaction.
+    const now = new Date();
     const [[result]] = await db.batch([
       db
         .update(orders)
         .set({
           status: newStatus,
-          updatedAt: new Date(),
+          updatedAt: now,
+          // The progress line and the dashboard's "shipped for 7+ days" check
+          // both read these, so stamp them when the status first reaches them.
+          ...(newStatus === 'shipped' && !order.shippedAt ? { shippedAt: now } : {}),
+          ...(newStatus === 'delivered'
+            ? { deliveredAt: now, ...(order.shippedAt ? {} : { shippedAt: now }) }
+            : {}),
         })
         .where(eq(orders.id, orderId))
         .returning(),

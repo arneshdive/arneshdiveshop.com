@@ -473,6 +473,52 @@
           "title": "Butuh Bantuan?",
           "description": "Hubungi customer service kami jika ada pertanyaan tentang pesanan Anda.",
           "whatsapp": "Chat via WhatsApp"
+        },
+        "progress": {
+          "title": "Status Pesanan",
+          "steps": {
+            "created": "Pesanan Dibuat",
+            "payment": "Pembayaran Dikonfirmasi",
+            "packing": "Sedang Dikemas",
+            "shipping": "Dalam Pengiriman",
+            "delivered": "Pesanan Diterima",
+            "cancelled": "Pesanan Dibatalkan",
+            "refunded": "Dana Dikembalikan"
+          },
+          "paymentStopped": {
+            "paymentExpired": "Pembayaran Kedaluwarsa",
+            "paymentFailed": "Pembayaran Gagal",
+            "paymentCancelled": "Pembayaran Dibatalkan"
+          },
+          "detail": {
+            "waitingPayment": "Menunggu pembayaran",
+            "waitingConfirmation": "Menunggu konfirmasi pembayaran",
+            "preparing": "Pesanan sedang disiapkan",
+            "waitingShipment": "Menunggu pengiriman",
+            "inTransit": "Pesanan sedang dalam perjalanan",
+            "tracking": "Resi: {number}",
+            "waitingArrival": "Menunggu pengiriman selesai",
+            "arrived": "Pesanan telah sampai",
+            "paymentExpired": "Batas waktu pembayaran habis",
+            "paymentFailed": "Pembayaran ditolak",
+            "paymentCancelled": "Pembayaran dibatalkan"
+          }
+        },
+        "shippingDetails": {
+          "title": "Pengiriman",
+          "courier": "Kurir",
+          "service": "Layanan",
+          "eta": "Estimasi tiba",
+          "weight": "Berat paket",
+          "weightEstimate": "perkiraan",
+          "itemWeight": "Berat: {weight}",
+          "viewDetails": "Lihat detail pengiriman",
+          "pageTitle": "Detail Pengiriman",
+          "backToOrder": "Kembali ke pesanan",
+          "noCourier": "Belum ada informasi kurir.",
+          "noTracking": "Nomor resi akan tersedia setelah pesanan dikirim.",
+          "trackingNumber": "Nomor resi",
+          "etaDays": "{range} hari"
         }
       },
       "payAgain": {

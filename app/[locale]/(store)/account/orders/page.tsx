@@ -302,7 +302,7 @@ function OrderCard({ order, onChanged }: OrderCardProps) {
           )}
           {order.status === 'shipped' && (
             <AnimatedButton variant="outline" asChild className="px-4 py-2 text-sm">
-              <Link href={`/account/orders/${order.id}#shipment-tracking`}>
+              <Link href={`/account/orders/${order.id}/pengiriman`}>
                 {t('orders.trackShipment')}
               </Link>
             </AnimatedButton>

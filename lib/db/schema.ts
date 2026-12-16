@@ -414,6 +414,13 @@ export const orders = pgTable('orders', {
   shippingCountry: text('shipping_country').notNull(),
   shippingCountryCode: text('shipping_country_code'), // ISO-3166-1 alpha-2, e.g. 'ID', 'SG'
   shippingMethod: text('shipping_method'), // Courier and service selected at checkout
+  // Snapshot of what the customer was quoted, taken when the order is made so
+  // later catalog edits (product weights) can't rewrite history. Null on orders
+  // from before these existed.
+  shippingWeightGrams: integer('shipping_weight_grams'),
+  shippingService: text('shipping_service'), // e.g. 'REG'
+  shippingServiceName: text('shipping_service_name'), // e.g. 'Reguler'
+  shippingEtd: text('shipping_etd'), // e.g. '1-2 hari'
   notes: text('notes'), // Customer notes
   // Shipping tracking
   trackingNumber: text('tracking_number'), // Nomor resi
@@ -455,6 +462,7 @@ export const orderItems = pgTable('order_items', {
   name: text('name').notNull(), // Snapshot of product name at time of order
   quantity: integer('quantity').notNull(),
   priceCents: integer('price_cents').notNull(), // Snapshot of price at time of order
+  weightGrams: integer('weight_grams'), // Snapshot of ONE unit's weight; null on older orders
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
 

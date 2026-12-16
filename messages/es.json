@@ -473,6 +473,52 @@
           "title": "¿Necesitas Ayuda?",
           "description": "Contacta a nuestro servicio al cliente si tienes preguntas sobre tu pedido.",
           "whatsapp": "Chatear por WhatsApp"
+        },
+        "progress": {
+          "title": "Estado del pedido",
+          "steps": {
+            "created": "Pedido realizado",
+            "payment": "Pago confirmado",
+            "packing": "Preparando el paquete",
+            "shipping": "En camino",
+            "delivered": "Pedido recibido",
+            "cancelled": "Pedido cancelado",
+            "refunded": "Reembolsado"
+          },
+          "paymentStopped": {
+            "paymentExpired": "Pago caducado",
+            "paymentFailed": "Pago fallido",
+            "paymentCancelled": "Pago cancelado"
+          },
+          "detail": {
+            "waitingPayment": "Esperando el pago",
+            "waitingConfirmation": "Esperando la confirmación del pago",
+            "preparing": "Tu pedido se está preparando",
+            "waitingShipment": "Pendiente de envío",
+            "inTransit": "Tu pedido está en camino",
+            "tracking": "N.º de seguimiento: {number}",
+            "waitingArrival": "Esperando que termine la entrega",
+            "arrived": "Tu pedido ha llegado",
+            "paymentExpired": "Se agotó el plazo de pago",
+            "paymentFailed": "El pago fue rechazado",
+            "paymentCancelled": "El pago fue cancelado"
+          }
+        },
+        "shippingDetails": {
+          "title": "Envío",
+          "courier": "Transportista",
+          "service": "Servicio",
+          "eta": "Llegada estimada",
+          "weight": "Peso del paquete",
+          "weightEstimate": "estimado",
+          "itemWeight": "Peso: {weight}",
+          "viewDetails": "Ver detalles del envío",
+          "pageTitle": "Detalles del envío",
+          "backToOrder": "Volver al pedido",
+          "noCourier": "Aún no hay información del transportista.",
+          "noTracking": "El número de seguimiento aparecerá cuando se envíe el pedido.",
+          "trackingNumber": "Número de seguimiento",
+          "etaDays": "{range} días"
         }
       },
       "payAgain": {

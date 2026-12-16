@@ -13,6 +13,8 @@ import { createAccountFromCheckout, LoginRequiredError } from '@/lib/auth/seamle
 import { calculateShippingRates } from '@/lib/shipping/calculator';
 import { calculateInternationalShippingRates } from '@/lib/shipping/fedex';
 import { sendOrderEmail } from '@/lib/email';
+import { totalWeightGrams, unitWeightGrams } from '@/lib/shipping/weight';
+import type { ShippingRate } from '@/lib/rajaongkir/types';
 import { saveAddressFromOrder } from '@/lib/queries/addresses';
 import { MIDTRANS_EXPIRY_HOURS } from '@/lib/payment/midtrans';
 import {
@@ -304,6 +306,7 @@ export async function POST(request: NextRequest) {
     let subtotalCents: number;
     let shippingCents: number;
     let shippingLabel: string | undefined;
+    let chosenRate: ShippingRate | undefined;
 
     if (provider === 'paypal') {
       subtotalCents = session.cart.items.reduce(
@@ -345,6 +348,7 @@ export async function POST(request: NextRequest) {
       }
 
       shippingCents = selectedIntlRate.costCents;
+      chosenRate = selectedIntlRate;
     } else {
       // Re-derive the shipping cost from RajaOngkir (the same source of truth
       // the customer saw in the shipping method selector) rather than trusting
@@ -374,6 +378,7 @@ export async function POST(request: NextRequest) {
       }
 
       shippingCents = selectedRate.costCents;
+      chosenRate = selectedRate;
       shippingLabel = `${selectedRate.courier.toUpperCase()} ${selectedRate.name}`;
     }
 
@@ -469,6 +474,10 @@ export async function POST(request: NextRequest) {
       totalCents,
       idempotencyKey: checkoutSessionId, // Idempotency key to prevent duplicates
       shippingMethod: session.shippingMethod,
+      shippingWeightGrams: totalWeightGrams(session.cart.items),
+      shippingService: chosenRate?.service ?? null,
+      shippingServiceName: chosenRate?.name ?? null,
+      shippingEtd: chosenRate && chosenRate.etd && chosenRate.etd !== 'N/A' ? chosenRate.etd : null,
       shippingFirstName: session.fullName.split(' ')[0] || session.fullName,
       shippingLastName: session.fullName.split(' ').slice(1).join(' ') || '',
       shippingPhone: session.phone,
@@ -494,6 +503,7 @@ export async function POST(request: NextRequest) {
           : item.product.name,
         quantity: item.quantity,
         priceCents,
+        weightGrams: unitWeightGrams(item),
       });
     }
 

@@ -1,14 +1,9 @@
 import { getShopSettings } from '@/lib/queries/settings';
 import type { ShippingRate } from '@/lib/rajaongkir/types';
 
-const DEFAULT_PRODUCT_WEIGHT_GRAMS = 500;
+import { totalWeightGrams, type WeighableItem } from './weight';
 
-interface CartItemForShipping {
-  quantity: number;
-  product?: {
-    weightGrams?: number | null;
-  } | null;
-}
+type CartItemForShipping = WeighableItem;
 
 export interface InternationalDestination {
   address1: string;
@@ -40,10 +35,7 @@ function gramsToKg(grams: number): number {
 }
 
 function calculateTotalWeightGrams(items: CartItemForShipping[]): number {
-  return items.reduce((total, item) => {
-    const weight = item.product?.weightGrams ?? DEFAULT_PRODUCT_WEIGHT_GRAMS;
-    return total + weight * item.quantity;
-  }, 0);
+  return totalWeightGrams(items);
 }
 
 class FedExProvider {

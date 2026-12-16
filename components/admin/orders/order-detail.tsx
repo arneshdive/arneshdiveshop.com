@@ -12,7 +12,10 @@ import type { OrderStatus } from '@/lib/db/schema';
 import { formatPhone } from '@/lib/phone';
 import { FieldLabel, baseInputStyles } from '@/components/admin/input';
 import { Combobox } from '@/components/admin/combobox';
-import { describeShippingMethod, domesticCourierCodes, domesticCouriers, getDomesticCourier } from '@/lib/shipping/couriers';
+import { buildOrderTimeline, type StepDetail, type StepKey, type StepState as StepStateShared, type TimelineStep as SharedTimelineStep } from '@/lib/orders/timeline';
+import { ShippingCard, ShippingCostRow } from '@/components/admin/orders/order-shipping';
+import { formatWeight, getOrderShipping } from '@/lib/shipping/order-shipping';
+import { domesticCourierCodes, domesticCouriers, getDomesticCourier } from '@/lib/shipping/couriers';
 
 type PaymentStatus = 'pending' | 'paid' | 'failed' | 'expired' | 'cancelled' | 'refunded';
 
@@ -56,7 +59,12 @@ interface ApiOrder {
   trackingCourier?: string | null;
   trackingShipmentId?: string | null;
   shippingMethod?: string | null;
+  shippingWeightGrams?: number | null;
+  shippingService?: string | null;
+  shippingServiceName?: string | null;
+  shippingEtd?: string | null;
   shippedAt: string | null;
+  deliveredAt?: string | null;
   subtotalCents: number;
   shippingCents: number;
   taxCents: number;
@@ -90,11 +98,13 @@ interface ApiOrder {
     name: string;
     quantity: number;
     priceCents: number;
+    weightGrams?: number | null;
     product: {
       id: string;
       name: string;
       slug: string;
       images: string[] | null;
+      weightGrams?: number | null;
     };
     variant: { id: string; name: string } | null;
   }>;
@@ -117,97 +127,67 @@ interface OrderDetailProps {
 // cancelled and refunded orders won't ship; the API enforces the same rule.
 const TRACKING_EDITABLE: OrderStatus[] = ['processing', 'shipped', 'delivered'];
 
-type StepState = 'done' | 'current' | 'upcoming' | 'failed';
+type StepState = StepStateShared;
 
 interface TimelineStep {
-  key: 'created' | 'payment' | 'packing' | 'shipping' | 'delivered' | 'cancelled' | 'refunded';
+  key: StepKey;
   icon: string;
   label: string;
   detail?: string;
   state: StepState;
 }
 
-const PAYMENT_FAILURE: Partial<Record<PaymentStatus, { label: string; detail: string }>> = {
-  expired: { label: 'Pembayaran Kedaluwarsa', detail: 'Batas waktu pembayaran habis' },
-  failed: { label: 'Pembayaran Gagal', detail: 'Pembayaran ditolak' },
-  cancelled: { label: 'Pembayaran Dibatalkan', detail: 'Pembayaran dibatalkan' },
+const STEP_ICON: Record<StepKey, string> = {
+  created: 'solar:cart-check-linear',
+  payment: 'solar:wallet-money-linear',
+  packing: 'solar:box-linear',
+  shipping: 'solar:delivery-linear',
+  delivered: 'solar:check-circle-linear',
+  cancelled: 'solar:close-circle-linear',
+  refunded: 'solar:refresh-linear',
 };
 
-/**
- * Turns the order into the steps shown under "Status Pesanan".
- *
- * A normal order walks the five steps. When it stops early (payment expired
- * or failed, or the order was cancelled) the step where it stopped turns red
- * and the steps after it are dropped, since they will never happen.
- */
+const STEP_LABEL: Record<StepKey, string> = {
+  created: 'Pesanan Dibuat',
+  payment: 'Pembayaran Dikonfirmasi',
+  packing: 'Sedang Dikemas',
+  shipping: 'Dalam Pengiriman',
+  delivered: 'Pesanan Diterima',
+  cancelled: 'Pesanan Dibatalkan',
+  refunded: 'Dana Dikembalikan',
+};
+
+/** Wording for the steps the order stopped at when payment didn't go through. */
+const PAYMENT_FAILURE_LABEL: Partial<Record<StepDetail, { label: string; detail: string }>> = {
+  paymentExpired: { label: 'Pembayaran Kedaluwarsa', detail: 'Batas waktu pembayaran habis' },
+  paymentFailed: { label: 'Pembayaran Gagal', detail: 'Pembayaran ditolak' },
+  paymentCancelled: { label: 'Pembayaran Dibatalkan', detail: 'Pembayaran dibatalkan' },
+};
+
+function stepDetailText(step: SharedTimelineStep): string | undefined {
+  switch (step.detail) {
+    case 'date': return step.date ? formatDate(step.date) : undefined;
+    case 'waitingPayment': return 'Menunggu pembayaran';
+    case 'waitingConfirmation': return 'Menunggu konfirmasi pembayaran';
+    case 'preparing': return 'Pesanan sedang disiapkan';
+    case 'waitingShipment': return 'Menunggu pengiriman';
+    case 'inTransit': return 'Pesanan sedang dalam perjalanan';
+    case 'tracking': return `Resi: ${step.trackingNumber}`;
+    case 'waitingArrival': return 'Menunggu pengiriman selesai';
+    case 'arrived': return 'Pesanan telah sampai';
+    default: return PAYMENT_FAILURE_LABEL[step.detail]?.detail;
+  }
+}
+
+/** The order's progress, worded for the admin; the logic lives in lib/orders/timeline. */
 function buildTimeline(order: ApiOrder): TimelineStep[] {
-  const payment = order.payments[0];
-  const paid = payment?.status === 'paid' || payment?.status === 'refunded'
-    || ['processing', 'shipped', 'delivered', 'refunded'].includes(order.status);
-  const shipped = Boolean(order.shippedAt) || ['shipped', 'delivered', 'refunded'].includes(order.status);
-  const delivered = order.status === 'delivered' || order.status === 'refunded';
-
-  // Index of the furthest step the order reached.
-  const reached = delivered ? 4 : shipped ? 3 : paid ? 2 : 0;
-
-  const created: Omit<TimelineStep, 'state'> = {
-    key: 'created', icon: 'solar:cart-check-linear', label: 'Pesanan Dibuat', detail: formatDate(order.createdAt),
-  };
-  const paymentStep: Omit<TimelineStep, 'state'> = {
-    key: 'payment', icon: 'solar:wallet-money-linear', label: 'Pembayaran Dikonfirmasi',
-    detail: paid ? (payment?.paidAt ? formatDate(payment.paidAt) : undefined) : 'Menunggu pembayaran',
-  };
-  const steps: Omit<TimelineStep, 'state'>[] = [
-    created,
-    paymentStep,
-    {
-      key: 'packing', icon: 'solar:box-linear', label: 'Sedang Dikemas',
-      detail: paid ? 'Pesanan sedang disiapkan' : 'Menunggu konfirmasi pembayaran',
-    },
-    {
-      key: 'shipping', icon: 'solar:delivery-linear', label: 'Dalam Pengiriman',
-      detail: shipped
-        ? (order.trackingNumber ? `Resi: ${order.trackingNumber}` : 'Pesanan sedang dalam perjalanan')
-        : 'Menunggu pengiriman',
-    },
-    {
-      key: 'delivered', icon: 'solar:check-circle-linear', label: 'Pesanan Diterima',
-      detail: delivered ? 'Pesanan telah sampai' : 'Menunggu pengiriman selesai',
-    },
-  ];
-
-  const paymentFailure = !paid && payment ? PAYMENT_FAILURE[payment.status] : undefined;
-
-  if (paymentFailure) {
-    return [
-      { ...created, state: 'done' },
-      { ...paymentStep, ...paymentFailure, icon: 'solar:close-circle-linear', state: 'failed' },
-    ];
-  }
-
-  if (order.status === 'cancelled') {
-    return [
-      ...steps.slice(0, reached + 1).map(step => ({ ...step, state: 'done' as const })),
-      {
-        key: 'cancelled', icon: 'solar:close-circle-linear', label: 'Pesanan Dibatalkan',
-        detail: formatDate(order.updatedAt), state: 'failed',
-      },
-    ];
-  }
-
-  const timeline: TimelineStep[] = steps.map((step, index) => ({
-    ...step,
-    state: index <= reached ? 'done' : index === reached + 1 ? 'current' : 'upcoming',
+  return buildOrderTimeline(order, order.payments[0]).map((step) => ({
+    key: step.key,
+    icon: STEP_ICON[step.key],
+    label: PAYMENT_FAILURE_LABEL[step.detail]?.label ?? STEP_LABEL[step.key],
+    detail: stepDetailText(step),
+    state: step.state,
   }));
-
-  if (order.status === 'refunded') {
-    timeline.push({
-      key: 'refunded', icon: 'solar:refresh-linear', label: 'Dana Dikembalikan',
-      detail: formatDate(order.updatedAt), state: 'done',
-    });
-  }
-
-  return timeline;
 }
 
 interface TrackingFieldProps {
@@ -417,7 +397,7 @@ export function OrderDetail({ order, onStatusUpdate }: OrderDetailProps) {
     }
   };
 
-  const buyerCourierLabel = describeShippingMethod(order.shippingMethod);
+  const shippingInfo = getOrderShipping(order);
 
   return (
     <div className="h-full overflow-y-auto">
@@ -432,13 +412,6 @@ export function OrderDetail({ order, onStatusUpdate }: OrderDetailProps) {
           {status.label}
         </span>
       </div>
-
-      {buyerCourierLabel && (
-        <p className="mb-4 text-sm text-neutral-600">
-          <span className="text-xs font-semibold uppercase tracking-wider text-neutral-500">Kurir pilihan pembeli</span>{' '}
-          <span className="font-medium text-neutral-900">{buyerCourierLabel}</span>
-        </p>
-      )}
 
       {/* Tracking number: one field to both read and change it. Hidden when
           the order can't ship (unpaid/cancelled) unless a number already exists. */}
@@ -568,8 +541,9 @@ export function OrderDetail({ order, onStatusUpdate }: OrderDetailProps) {
         </div>
       </div>
 
-      {/* Shipping Address */}
-      <div className="bg-neutral-50 rounded-2xl p-5 mb-6">
+      {/* Shipping address + what the buyer chose to ship with */}
+      <div className="grid grid-cols-2 gap-4 mb-6">
+      <div className="bg-neutral-50 rounded-2xl p-5">
         <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-500 mb-3">Alamat Pengiriman</h3>
         <p className="font-medium tracking-tight text-neutral-900">{order.shippingFirstName} {order.shippingLastName}</p>
         <p className="text-sm text-neutral-600 mt-2">
@@ -582,12 +556,14 @@ export function OrderDetail({ order, onStatusUpdate }: OrderDetailProps) {
           <p className="text-sm text-neutral-600 mt-2">{formatPhone(order.shippingPhone, order.shippingCountryCode)}</p>
         )}
       </div>
+      <ShippingCard order={order} />
+      </div>
 
       {/* Order Items */}
       <div className="bg-neutral-50 rounded-2xl p-5 mb-6">
         <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-500 mb-4">Item Pesanan</h3>
         <div className="space-y-4">
-          {order.items.map((item) => {
+          {order.items.map((item, index) => {
             // Pulled out of the JSX so the narrowing survives into onError:
             // a property access re-widens inside a closure, a const does not.
             const thumbnailSource = item.product.images?.[0];
@@ -614,7 +590,7 @@ export function OrderDetail({ order, onStatusUpdate }: OrderDetailProps) {
               <div className="flex-1 min-w-0">
                 <p className="font-medium tracking-tight text-neutral-900 truncate">{item.name}</p>
                 <p className="text-sm text-neutral-500">
-                  {item.variant?.name && <>{item.variant.name} · </>}Qty: {item.quantity}
+                  {item.variant?.name && <>{item.variant.name} · </>}Qty: {item.quantity} · {formatWeight(shippingInfo.lines[index]?.unitGrams ?? 0)}
                 </p>
               </div>
               <p className="text-sm font-medium text-neutral-700">{formatRupiah(item.priceCents * item.quantity, order.currency as 'IDR' | 'USD')}</p>
@@ -631,10 +607,7 @@ export function OrderDetail({ order, onStatusUpdate }: OrderDetailProps) {
             <span className="text-neutral-500">Subtotal</span>
             <span className="text-neutral-700">{formatRupiah(order.subtotalCents, order.currency as 'IDR' | 'USD')}</span>
           </div>
-          <div className="flex items-center justify-between text-sm">
-            <span className="text-neutral-500">Ongkos Kirim</span>
-            <span className="text-neutral-700">{order.shippingCents === 0 ? 'Gratis' : formatRupiah(order.shippingCents, order.currency as 'IDR' | 'USD')}</span>
-          </div>
+          <ShippingCostRow order={order} />
           {order.discountCents > 0 && (
             <div className="flex items-center justify-between text-sm">
               <span className="text-neutral-500">Diskon</span>

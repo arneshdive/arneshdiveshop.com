@@ -23,6 +23,7 @@ export interface OrderWithItems extends Order {
       name: string;
       slug: string;
       images: string[] | null;
+      weightGrams: number | null;
     };
     variant: {
       id: string;
@@ -162,6 +163,7 @@ export async function createOrderFromCheckout(input: CreateOrderInput): Promise<
               name: true,
               slug: true,
               images: true,
+              weightGrams: true,
             },
           },
           variant: {
@@ -332,6 +334,7 @@ export async function createOrderFromCheckout(input: CreateOrderInput): Promise<
                 name: true,
                 slug: true,
                 images: true,
+                weightGrams: true,
               },
             },
             variant: {
@@ -384,6 +387,7 @@ export async function getOrderById(orderId: string): Promise<OrderWithItems | nu
               name: true,
               slug: true,
               images: true,
+              weightGrams: true,
             },
           },
           variant: {
@@ -425,6 +429,7 @@ export async function getOrderByNumber(orderNumber: string): Promise<OrderWithIt
               name: true,
               slug: true,
               images: true,
+              weightGrams: true,
             },
           },
           variant: {
@@ -493,6 +498,7 @@ export async function listOrders(options: OrderListOptions = {}): Promise<{
               name: true,
               slug: true,
               images: true,
+              weightGrams: true,
             },
           },
           variant: {
@@ -559,6 +565,7 @@ export async function getCustomerOrders(customerId: string): Promise<OrderWithIt
               name: true,
               slug: true,
               images: true,
+              weightGrams: true,
             },
           },
           variant: {

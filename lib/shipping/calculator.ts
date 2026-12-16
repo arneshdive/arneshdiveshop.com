@@ -6,24 +6,16 @@ import { getActiveCouriers } from '@/lib/queries/settings';
 import { getServiceInfo } from '@/lib/rajaongkir/service-names';
 import type { ShippingRate } from '@/lib/rajaongkir/types';
 
-const DEFAULT_PRODUCT_WEIGHT_GRAMS = 500;
+import { totalWeightGrams, type WeighableItem } from './weight';
 
-interface CartItemForShipping {
-  quantity: number;
-  product?: {
-    weightGrams?: number | null;
-  } | null;
-}
+type CartItemForShipping = WeighableItem;
 
 /**
  * Calculate total package weight in grams
  * Uses product weight if set, otherwise defaults to 500g
  */
 export function calculateTotalWeight(items: CartItemForShipping[]): number {
-  return items.reduce((total, item) => {
-    const weight = item.product?.weightGrams ?? DEFAULT_PRODUCT_WEIGHT_GRAMS;
-    return total + (weight * item.quantity);
-  }, 0);
+  return totalWeightGrams(items);
 }
 
 /**

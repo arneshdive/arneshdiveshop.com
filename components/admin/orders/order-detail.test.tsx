@@ -98,7 +98,9 @@ describe('OrderDetail tracking field', () => {
         status: 'shipped', trackingNumber: 'JNE123', trackingCourier: 'jne', trackingShipmentId: shipmentId,
       }, 'paid')} />);
 
-      fireEvent.change(screen.getByLabelText('Kurir'), { target: { value: 'sicepat' } });
+      fireEvent.focus(screen.getByLabelText('Kurir'));
+      fireEvent.change(screen.getByLabelText('Kurir'), { target: { value: 'sice' } });
+      fireEvent.click(screen.getByRole('option', { name: 'SiCepat' }));
       fireEvent.change(screen.getByLabelText('Resi'), { target: { value: '00123' } });
       fireEvent.click(screen.getByRole('button', { name: 'Simpan' }));
 
@@ -109,5 +111,14 @@ describe('OrderDetail tracking field', () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+
+  it('shows the courier the buyer picked and flags it in the dropdown', () => {
+    render(<OrderDetail order={makeOrder({ status: 'processing', shippingMethod: 'jnt-ez' }, 'paid')} />);
+    expect(screen.getByText('J&T Express EZ')).toBeTruthy();
+    fireEvent.focus(screen.getByLabelText('Kurir'));
+    const flagged = screen.getByRole('option', { name: /J&T Express/ });
+    expect(flagged.textContent).toContain('Pilihan pembeli');
+    expect(screen.getByRole('option', { name: /JNE/ }).textContent).not.toContain('Pilihan pembeli');
   });
 });

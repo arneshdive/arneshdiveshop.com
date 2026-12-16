@@ -16,6 +16,7 @@ import { and, eq, inArray } from 'drizzle-orm';
 import { db, orders, payments, orderStatusHistory, checkoutSessions } from '@/lib/db';
 import type { PaymentStatus, OrderStatus } from '@/lib/db/schema';
 import { sendOrderEmail } from '@/lib/email';
+import { notifyAdminsOfPaidOrder } from '@/lib/email/admin-order';
 import { getMidtransProvider, type MidtransTransactionStatus } from './midtrans';
 import {
   currentMidtransOrderId,
@@ -282,6 +283,7 @@ async function runSideEffects(order: OrderForEffects, paymentStatus: PaymentStat
         console.error(`[midtrans-sync] confirmation email failed for ${order.orderNumber}:`, error);
       }
     }
+    await notifyAdminsOfPaidOrder(order.id);
     return;
   }
 

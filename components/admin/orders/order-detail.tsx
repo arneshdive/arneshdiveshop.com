@@ -10,8 +10,9 @@ import { cn } from '@/lib/utils/cn';
 import { productImageUrl } from '@/lib/utils/product-image';
 import type { OrderStatus } from '@/lib/db/schema';
 import { formatPhone } from '@/lib/phone';
-import { FieldLabel, Select, baseInputStyles } from '@/components/admin/input';
-import { domesticCourierCodes, domesticCouriers, getDomesticCourier } from '@/lib/shipping/couriers';
+import { FieldLabel, baseInputStyles } from '@/components/admin/input';
+import { Combobox } from '@/components/admin/combobox';
+import { describeShippingMethod, domesticCourierCodes, domesticCouriers, getDomesticCourier } from '@/lib/shipping/couriers';
 
 type PaymentStatus = 'pending' | 'paid' | 'failed' | 'expired' | 'cancelled' | 'refunded';
 
@@ -285,13 +286,14 @@ function TrackingField({ orderId, current, currentCourier, suggestedCourier, shi
   return (
     <form className="flex flex-col gap-3 mb-6 sm:flex-row sm:flex-wrap sm:items-end" onSubmit={(event) => { event.preventDefault(); void save(); }}>
       {domestic && (
-        <Select
+        <Combobox
           label="Kurir"
           options={courierOptions}
           value={courier}
-          onChange={(event) => setCourier(event.target.value)}
+          onChange={setCourier}
+          highlightId={suggestedCourier}
           disabled={isSaving}
-          className="text-sm"
+          className="sm:w-52"
         />
       )}
       <div className="flex-1 min-w-0 sm:min-w-44">
@@ -415,6 +417,8 @@ export function OrderDetail({ order, onStatusUpdate }: OrderDetailProps) {
     }
   };
 
+  const buyerCourierLabel = describeShippingMethod(order.shippingMethod);
+
   return (
     <div className="h-full overflow-y-auto">
       <div className="p-6">
@@ -428,6 +432,13 @@ export function OrderDetail({ order, onStatusUpdate }: OrderDetailProps) {
           {status.label}
         </span>
       </div>
+
+      {buyerCourierLabel && (
+        <p className="mb-4 text-sm text-neutral-600">
+          <span className="text-xs font-semibold uppercase tracking-wider text-neutral-500">Kurir pilihan pembeli</span>{' '}
+          <span className="font-medium text-neutral-900">{buyerCourierLabel}</span>
+        </p>
+      )}
 
       {/* Tracking number: one field to both read and change it. Hidden when
           the order can't ship (unpaid/cancelled) unless a number already exists. */}

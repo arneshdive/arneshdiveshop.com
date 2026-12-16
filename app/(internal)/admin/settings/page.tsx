@@ -28,6 +28,7 @@ interface ShopSettingsData {
   phone: string;
   whatsapp: string;
   businessHours: string;
+  orderNotificationEmails: string;
   rajaongkirCityId: string | null;
   rajaongkirCityName: string | null;
   originPostalCode: string | null;
@@ -46,6 +47,7 @@ export default function SettingsPage() {
     phone: '',
     whatsapp: '',
     businessHours: '',
+    orderNotificationEmails: '',
     rajaongkirCityId: null,
     rajaongkirCityName: null,
     originPostalCode: null,
@@ -94,6 +96,7 @@ export default function SettingsPage() {
             phone: data.phone || '',
             whatsapp: data.whatsapp || '',
             businessHours: data.businessHours || '',
+            orderNotificationEmails: (data.orderNotificationEmails || '').split(',').filter(Boolean).join(', '),
             rajaongkirCityId: data.rajaongkirCityId || null,
             rajaongkirCityName: data.rajaongkirCityName || null,
             originPostalCode: data.originPostalCode || null,
@@ -261,6 +264,17 @@ export default function SettingsPage() {
               />
             </div>
           </div>
+
+          <Textarea
+            label="Email penerima notifikasi pesanan"
+            value={settings.orderNotificationEmails}
+            onChange={(e) => setSettings({ ...settings, orderNotificationEmails: e.target.value })}
+            placeholder="admin@tokoanda.com, gudang@tokoanda.com"
+            rows={2}
+          />
+          <p className="-mt-2 text-xs text-neutral-500">
+            Dapat email setiap ada pesanan yang sudah dibayar. Pisahkan dengan koma. Kalau kosong, email dikirim ke semua admin.
+          </p>
 
           <Textarea
             label="Jam operasional"

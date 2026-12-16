@@ -8,6 +8,7 @@ import {
   revertCheckoutSessionToPending,
 } from '@/lib/queries/checkout';
 import { sendOrderEmail } from '@/lib/email';
+import { notifyAdminsOfPaidOrder } from '@/lib/email/admin-order';
 
 interface PayPalCaptureResource {
   id: string;
@@ -147,6 +148,7 @@ export async function POST(request: NextRequest) {
             });
           }
 
+          await notifyAdminsOfPaidOrder(order.id);
           await completeCheckoutSession(checkoutSession.id);
           // Cart was already emptied when the order was created - it may hold
           // the customer's next shopping by now, so leave it alone.

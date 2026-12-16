@@ -16,3 +16,16 @@ export function getDomesticCourier(value: string | null | undefined): DomesticCo
   const code = value?.trim().toLowerCase();
   return code && Object.hasOwn(domesticCouriers, code) ? (code as DomesticCourier) : null;
 }
+
+/**
+ * Human label for the `courier-service` id saved on an order at checkout,
+ * e.g. "jne-reg" -> "JNE REG", "fedex-priority" -> "FEDEX PRIORITY".
+ */
+export function describeShippingMethod(value: string | null | undefined): string | null {
+  const raw = value?.trim();
+  if (!raw) return null;
+  const [code = '', ...service] = raw.split('-');
+  const courier = getDomesticCourier(code);
+  const name = courier ? domesticCouriers[courier].name : code.toUpperCase();
+  return [name, service.join(' ').toUpperCase()].filter(Boolean).join(' ');
+}

@@ -5,6 +5,7 @@ import { getSession } from '@/lib/auth/session';
 import { db, orders } from '@/lib/db';
 import { assignShipment, getOrderTracking } from '@/lib/queries/order-tracking';
 import { getCustomerIdByUserId } from '@/lib/queries/orders';
+import { markOrderDelivered } from '@/lib/orders/mark-delivered';
 import { domesticCourierCodes, getDomesticCourier } from '@/lib/shipping/couriers';
 
 const updateTrackingSchema = z.object({
@@ -34,6 +35,12 @@ export async function GET(_request: NextRequest, { params }: RouteParams) {
     }
 
     const tracking = order.trackingNumber ? await getOrderTracking(order, order.trackingNumber) : null;
+    // The courier already reports the parcel as delivered: close the order too.
+    if (order.status === 'shipped' && tracking?.state === 'tracked' && tracking.snapshot?.status === 'delivered') {
+      await markOrderDelivered(order.id, 'tracking', 'Otomatis: kurir melaporkan paket sudah diterima').catch((error) => {
+        console.error('Failed to auto-complete delivered order:', error);
+      });
+    }
     return NextResponse.json({ tracking }, { headers: { 'Cache-Control': 'private, no-store' } });
   } catch (error) {
     console.error('Error loading order tracking:', error);

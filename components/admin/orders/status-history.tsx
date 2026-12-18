@@ -10,8 +10,16 @@ interface StatusHistoryEntry {
   status: string;
   note: string | null;
   changedBy: string | null;
+  source?: string | null;
   createdAt: string | Date;
 }
+
+// Only the changes that were not made by an admin are worth calling out.
+const SOURCE_LABEL: Record<string, string> = {
+  customer: 'Pembeli',
+  tracking: 'Otomatis · kurir',
+  auto_timeout: 'Otomatis · batas waktu',
+};
 
 interface StatusHistoryProps {
   history: StatusHistoryEntry[];
@@ -78,6 +86,11 @@ export function StatusHistory({ history, isLoading }: StatusHistoryProps) {
                   }`}>
                     {statusConfig?.label || entry.status}
                   </span>
+                  {entry.source && SOURCE_LABEL[entry.source] && (
+                    <span className="text-xs px-2 py-0.5 bg-amber-50 text-amber-700 rounded-full">
+                      {SOURCE_LABEL[entry.source]}
+                    </span>
+                  )}
                   {isLatest && (
                     <span className="text-xs px-2 py-0.5 bg-neutral-900 text-white rounded-full">
                       Terbaru

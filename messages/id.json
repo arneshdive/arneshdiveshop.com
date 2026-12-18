@@ -519,6 +519,13 @@
           "noTracking": "Nomor resi akan tersedia setelah pesanan dikirim.",
           "trackingNumber": "Nomor resi",
           "etaDays": "{range} hari"
+        },
+        "confirmReceived": {
+          "button": "Pesanan sudah saya terima",
+          "hint": "Sudah menerima paketnya? Konfirmasi di sini agar pesanan ditandai selesai.",
+          "error": "Gagal mengonfirmasi. Coba lagi.",
+          "autoTracking": "Dikonfirmasi otomatis berdasarkan data kurir.",
+          "autoTimeout": "Dikonfirmasi otomatis oleh sistem karena tidak ada pembaruan pengiriman dalam beberapa hari. Jika paket belum sampai, hubungi kami."
         }
       },
       "payAgain": {

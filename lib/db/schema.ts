@@ -11,6 +11,7 @@ import {
 } from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
 import type { TrackingSnapshot, TrackingLookupState } from '@/lib/shipping/tracking-types';
+import type { DeliverySource, StatusChangeSource } from '@/lib/orders/delivery-source';
 
 // ============================================================================
 // Enums
@@ -428,6 +429,8 @@ export const orders = pgTable('orders', {
   trackingShipmentId: text('tracking_shipment_id'),
   shippedAt: timestamp('shipped_at'), // When order was shipped
   deliveredAt: timestamp('delivered_at'), // When order was delivered
+  // Who marked it delivered: null on orders from before this existed.
+  deliveredSource: text('delivered_source').$type<DeliverySource>(),
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 });
@@ -474,6 +477,8 @@ export const orderStatusHistory = pgTable('order_status_history', {
   status: orderStatusEnum('status').notNull(),
   note: text('note'),
   changedBy: text('changed_by').references(() => users.id, { onDelete: 'set null' }),
+  // Who made the change; null on rows from before this existed.
+  source: text('source').$type<StatusChangeSource>(),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
 

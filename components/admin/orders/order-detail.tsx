@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { toast } from 'sonner';
 import { formatRupiah, formatDate, toTitleCase } from '@/lib/utils/format';
 import { orderStatusConfig } from '@/lib/constants/order-status';
+import { isSystemSource } from '@/lib/orders/delivery-source';
 import { cn } from '@/lib/utils/cn';
 import { productImageUrl } from '@/lib/utils/product-image';
 import type { OrderStatus } from '@/lib/db/schema';
@@ -65,6 +66,7 @@ interface ApiOrder {
   shippingEtd?: string | null;
   shippedAt: string | null;
   deliveredAt?: string | null;
+  deliveredSource?: string | null;
   subtotalCents: number;
   shippingCents: number;
   taxCents: number;
@@ -412,6 +414,14 @@ export function OrderDetail({ order, onStatusUpdate }: OrderDetailProps) {
           {status.label}
         </span>
       </div>
+
+      {order.status === 'delivered' && isSystemSource(order.deliveredSource) && (
+        <p className="mb-6 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          {order.deliveredSource === 'tracking'
+            ? 'Selesai otomatis oleh sistem: kurir melaporkan paket sudah diterima. Bukan konfirmasi dari pembeli.'
+            : 'Selesai otomatis oleh sistem: tidak ada pembaruan pengiriman dalam beberapa hari dan pembeli tidak mengonfirmasi. Paket belum tentu sudah sampai.'}
+        </p>
+      )}
 
       {/* Tracking number: one field to both read and change it. Hidden when
           the order can't ship (unpaid/cancelled) unless a number already exists. */}

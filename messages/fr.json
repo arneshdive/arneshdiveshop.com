@@ -519,6 +519,13 @@
           "noTracking": "Le numéro de suivi sera disponible dès l’expédition de la commande.",
           "trackingNumber": "Numéro de suivi",
           "etaDays": "{range} jours"
+        },
+        "confirmReceived": {
+          "button": "J'ai reçu ma commande",
+          "hint": "Vous avez reçu votre colis ? Confirmez ici pour que la commande soit marquée comme terminée.",
+          "error": "Confirmation impossible. Veuillez réessayer.",
+          "autoTracking": "Confirmé automatiquement d'après les données du transporteur.",
+          "autoTimeout": "Confirmé automatiquement par le système, sans mise à jour de livraison depuis plusieurs jours. Si votre colis n'est pas arrivé, contactez-nous."
         }
       },
       "payAgain": {

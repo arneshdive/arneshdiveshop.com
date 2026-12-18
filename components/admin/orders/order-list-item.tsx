@@ -3,11 +3,13 @@ import { id } from 'date-fns/locale';
 import { formatRupiah } from '@/lib/utils/format';
 import { orderStatusConfig } from '@/lib/constants/order-status';
 import type { OrderStatus } from '@/lib/db/schema';
+import { isSystemSource } from '@/lib/orders/delivery-source';
 
 interface ApiOrder {
   id: string;
   orderNumber: string;
   status: OrderStatus;
+  deliveredSource?: string | null;
   totalCents: number;
   currency: string;
   createdAt: string;
@@ -48,6 +50,7 @@ export function OrderListItem({
         </div>
         <span className={`text-xs font-medium px-2.5 py-1 rounded-full ${status.color} ${status.bgColor}`}>
           {status.label}
+          {order.status === 'delivered' && isSystemSource(order.deliveredSource) && ' · Otomatis'}
         </span>
       </div>
       <div className="flex items-center justify-between text-sm">

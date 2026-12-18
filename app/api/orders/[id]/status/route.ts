@@ -105,7 +105,7 @@ export async function PATCH(
           // both read these, so stamp them when the status first reaches them.
           ...(newStatus === 'shipped' && !order.shippedAt ? { shippedAt: now } : {}),
           ...(newStatus === 'delivered'
-            ? { deliveredAt: now, ...(order.shippedAt ? {} : { shippedAt: now }) }
+            ? { deliveredAt: now, deliveredSource: 'admin' as const, ...(order.shippedAt ? {} : { shippedAt: now }) }
             : {}),
         })
         .where(eq(orders.id, orderId))
@@ -115,6 +115,7 @@ export async function PATCH(
         status: newStatus,
         note: note || null,
         changedBy: session.userId,
+        source: 'admin',
       }),
     ]);
 

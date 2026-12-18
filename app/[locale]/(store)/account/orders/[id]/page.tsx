@@ -59,6 +59,7 @@ interface Order {
   trackingShipmentId: string | null;
   shippedAt: string | null;
   deliveredAt?: string | null;
+  deliveredSource?: string | null;
   updatedAt?: string | null;
   shippingMethod?: string | null;
   shippingWeightGrams?: number | null;
@@ -117,6 +118,8 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
   const [shopSettings, setShopSettings] = useState<ShopSettings | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState(false);
+  const [confirmError, setConfirmError] = useState(false);
   const [failedImages, setFailedImages] = useState<Set<string>>(new Set());
 
   const handleImageError = (imageUrl: string) => {
@@ -241,6 +244,23 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
   const billCode = payment?.metadata?.biller_code as string | undefined;
   const paymentDeadline = payment?.expiredAt ? new Date(payment.expiredAt) : null;
   const redirectUrl = payment?.metadata?.redirectUrl as string | undefined;
+
+  const handleConfirmReceived = async () => {
+    if (!order || confirming) return;
+    setConfirming(true);
+    setConfirmError(false);
+    try {
+      const response = await fetch(`/api/orders/${order.id}/confirm-received`, { method: 'POST' });
+      if (!response.ok) throw new Error('confirm failed');
+      const refreshed = await fetch(`/api/orders/${order.id}`, { cache: 'no-store' }).catch(() => null);
+      const data = await refreshed?.json().catch(() => null);
+      if (data?.order) setOrder(data.order);
+    } catch {
+      setConfirmError(true);
+    } finally {
+      setConfirming(false);
+    }
+  };
 
   const handleBayarSekarang = () => {
     if (!redirectUrl) {
@@ -398,6 +418,28 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
       {/* Where is my order: progress, then the parcel, in one card */}
       <section className="bg-neutral-50 rounded-2xl p-5 sm:p-6 mb-8">
         <OrderProgress order={order} payment={payment} embedded />
+        {order.status === 'shipped' && (
+          <div className="mt-5 pt-5 border-t border-neutral-200">
+            <p className="text-sm text-neutral-600 mb-3">{t('orders.detail.confirmReceived.hint')}</p>
+            <AnimatedButton
+              onClick={handleConfirmReceived}
+              disabled={confirming}
+              className="w-full py-3 text-sm uppercase tracking-wider"
+            >
+              {t('orders.detail.confirmReceived.button')}
+            </AnimatedButton>
+            {confirmError && (
+              <p role="alert" className="text-sm text-red-600 mt-2">{t('orders.detail.confirmReceived.error')}</p>
+            )}
+          </div>
+        )}
+        {order.status === 'delivered' && (order.deliveredSource === 'tracking' || order.deliveredSource === 'auto_timeout') && (
+          <p className="mt-4 text-sm text-neutral-500">
+            {t(order.deliveredSource === 'tracking'
+              ? 'orders.detail.confirmReceived.autoTracking'
+              : 'orders.detail.confirmReceived.autoTimeout')}
+          </p>
+        )}
         {showShippingSummary && (
           <div className="mt-5 pt-5 border-t border-neutral-200">
             <ShippingSummary orderId={order.id} order={order} trackingNumber={order.trackingNumber} embedded />

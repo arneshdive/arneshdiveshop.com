@@ -519,6 +519,13 @@
           "noTracking": "The tracking number will appear once the order ships.",
           "trackingNumber": "Tracking number",
           "etaDays": "{range} days"
+        },
+        "confirmReceived": {
+          "button": "I received my order",
+          "hint": "Got your parcel? Confirm here so the order is marked complete.",
+          "error": "Couldn't confirm. Please try again.",
+          "autoTracking": "Confirmed automatically from courier data.",
+          "autoTimeout": "Confirmed automatically by the system because there were no shipping updates for several days. If your parcel hasn't arrived, please contact us."
         }
       },
       "payAgain": {

@@ -15,7 +15,7 @@ function leafPaths(value: unknown, prefix = ''): string[] {
 // A key missing from one language makes next-intl throw on that page, so the
 // order pages' keys must exist in every language.
 describe('order page messages', () => {
-  const scopes = ['progress', 'shippingDetails'] as const;
+  const scopes = ['progress', 'shippingDetails', 'confirmReceived'] as const;
   for (const scope of scopes) {
     it(`has the same ${scope} keys in every language`, () => {
       const reference = leafPaths(id.account.orders.detail[scope]).sort();

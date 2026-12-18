@@ -4,6 +4,10 @@
     {
       "path": "/api/cron/indexnow",
       "schedule": "5 1 * * *"
+    },
+    {
+      "path": "/api/cron/orders-delivery",
+      "schedule": "30 1 * * *"
     }
   ]
 }

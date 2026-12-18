@@ -519,6 +519,13 @@
           "noTracking": "El número de seguimiento aparecerá cuando se envíe el pedido.",
           "trackingNumber": "Número de seguimiento",
           "etaDays": "{range} días"
+        },
+        "confirmReceived": {
+          "button": "He recibido mi pedido",
+          "hint": "¿Ya recibiste tu paquete? Confírmalo aquí para marcar el pedido como completado.",
+          "error": "No se pudo confirmar. Inténtalo de nuevo.",
+          "autoTracking": "Confirmado automáticamente con los datos del transportista.",
+          "autoTimeout": "Confirmado automáticamente por el sistema porque no hubo actualizaciones de envío durante varios días. Si tu paquete no ha llegado, contáctanos."
         }
       },
       "payAgain": {
